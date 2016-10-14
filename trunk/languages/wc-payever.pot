@@ -1,0 +1,403 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: payever - WooCommerce Gateway v1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2015-11-19 16:52:20+0000\n"
+"Last-Translator: admin <admin@woopayever.loc>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: CSL v1.x\n"
+"X-Poedit-Language: English\n"
+"X-Poedit-Country: UNITED STATES\n"
+"X-Poedit-SourceCharset: utf-8\n"
+"X-Poedit-KeywordsList: __;_e;__ngettext:1,2;_n:1,2;__ngettext_noop:1,2;_n_noop:1,2;_c,_nc:4c,1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;_nx_noop:4c,1,2;\n"
+"X-Poedit-Basepath: ../\n"
+"X-Poedit-Bookmarks: \n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Textdomain-Support: yes"
+
+#: includes/admin/class-wc-payever-settings.php:61
+#: includes/admin/class-wc-payever-settings.php:65
+#@ wc-payever
+msgid "Get default data"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:147
+#: includes/admin/class-wc-payever-settings.php:165
+#@ wc-payever
+msgid "Global Configuration"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:171
+#@ wc-payever
+msgid "Enable / Disable Test Mode"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:172
+#@ wc-payever
+msgid "Enable Test Mode"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:178
+#@ wc-payever
+msgid "Client Secrect *"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:179
+#@ wc-payever
+msgid "Client Secrect Key."
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:185
+#@ wc-payever
+msgid "Client ID *"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:186
+#@ wc-payever
+msgid "Client ID Key."
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:192
+#@ wc-payever
+msgid "Slug *"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:193
+#@ wc-payever
+msgid "Slug"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:200
+#@ wc-payever
+msgid "payever logo path"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:201
+#@ wc-payever
+msgid "payever logo path."
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:207
+#: includes/admin/class-wc-payever-settings.php:208
+#@ wc-payever
+msgid "Display payment name"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:215
+#: includes/admin/class-wc-payever-settings.php:216
+#@ wc-payever
+msgid "Display payment icon"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:222
+#@ wc-payever
+msgid "Display payment description"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:223
+#@ wc-payever
+msgid "Take description automatically"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:229
+#: includes/admin/class-wc-payever-settings.php:230
+#@ wc-payever
+msgid "Enable more info link"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:236
+#@ wc-payever
+msgid "Redirect to payever"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:237
+#@ wc-payever
+msgid "Check to get redirected to payever on a new page or leave blank to use an iframe."
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:243
+#@ wc-payever
+msgid "Debug"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:247
+#, php-format
+#@ wc-payever
+msgid "payever payment events debug in the mentioned path <code>%s.txt</code>"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:250
+#@ wc-payever
+msgid "Log"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:254
+#, php-format
+#@ wc-payever
+msgid "payever payment events log in the mentioned path <code>%s.txt</code>"
+msgstr ""
+
+#: includes/admin/class-wc-payever-settings.php:300
+#@ wc-payever
+msgid "Please fill in all the mandatory fields"
+msgstr ""
+
+#: includes/class-wc-payever-functions.php:87
+#@ wc-payever
+msgid "payever transaction details"
+msgstr ""
+
+#: includes/class-wc-payever-functions.php:204
+#@ wc-payever
+msgid "Please fill in the Slug"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:25
+#, php-format
+#@ wc-payever
+msgid "WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>.Kindly %s install & activate it %s "
+msgstr ""
+
+#: woocommerce-payever-gateway.php:39
+#: woocommerce-payever-gateway.php:113
+#: woocommerce-payever.php:179
+#: woocommerce-payever.php:218
+#: woocommerce-payever.php:257
+#: woocommerce-payever.php:296
+#: woocommerce-payever.php:335
+#: woocommerce-payever.php:374
+#: woocommerce-payever.php:413
+#@ wc-payever
+msgid "Processed payever Credit Card"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:44
+#, php-format
+#@ wc-payever
+msgid "Processed payever Credit Card <span class=\"count\">(%s)</span>"
+msgid_plural "Processed payever Credit Card <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: woocommerce-payever-gateway.php:48
+#: woocommerce-payever-gateway.php:114
+#: woocommerce-payever.php:180
+#: woocommerce-payever.php:219
+#: woocommerce-payever.php:258
+#: woocommerce-payever.php:297
+#: woocommerce-payever.php:336
+#: woocommerce-payever.php:375
+#: woocommerce-payever.php:414
+#@ wc-payever
+msgid "Processed payever Direct Debit"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:53
+#, php-format
+#@ wc-payever
+msgid "Processed payever Direct Debit <span class=\"count\">(%s)</span>"
+msgid_plural "Processed payever Direct Debit <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: woocommerce-payever-gateway.php:57
+#: woocommerce-payever-gateway.php:115
+#: woocommerce-payever.php:181
+#: woocommerce-payever.php:220
+#: woocommerce-payever.php:259
+#: woocommerce-payever.php:298
+#: woocommerce-payever.php:337
+#: woocommerce-payever.php:376
+#: woocommerce-payever.php:415
+#@ wc-payever
+msgid "Processed payever Invoice"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:62
+#, php-format
+#@ wc-payever
+msgid "Processed payever Invoice <span class=\"count\">(%s)</span>"
+msgid_plural "Processed payever Invoice <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: woocommerce-payever-gateway.php:66
+#: woocommerce-payever-gateway.php:116
+#: woocommerce-payever.php:182
+#: woocommerce-payever.php:221
+#: woocommerce-payever.php:260
+#: woocommerce-payever.php:299
+#: woocommerce-payever.php:338
+#: woocommerce-payever.php:377
+#: woocommerce-payever.php:416
+#@ wc-payever
+msgid "Processed payever Payment"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:71
+#, php-format
+#@ wc-payever
+msgid "Processed payever Payment <span class=\"count\">(%s)</span>"
+msgid_plural "Processed payever Payment <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: woocommerce-payever-gateway.php:75
+#: woocommerce-payever-gateway.php:117
+#: woocommerce-payever.php:183
+#: woocommerce-payever.php:222
+#: woocommerce-payever.php:261
+#: woocommerce-payever.php:300
+#: woocommerce-payever.php:339
+#: woocommerce-payever.php:378
+#: woocommerce-payever.php:417
+#@ wc-payever
+msgid "Processed payever Paypal"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:80
+#, php-format
+#@ wc-payever
+msgid "Processed payever Paypal <span class=\"count\">(%s)</span>"
+msgid_plural "Processed payever Paypal <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: woocommerce-payever-gateway.php:84
+#: woocommerce-payever-gateway.php:118
+#: woocommerce-payever.php:184
+#: woocommerce-payever.php:223
+#: woocommerce-payever.php:262
+#: woocommerce-payever.php:301
+#: woocommerce-payever.php:340
+#: woocommerce-payever.php:379
+#: woocommerce-payever.php:418
+#@ wc-payever
+msgid "Processed payever Santander Installment"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:89
+#, php-format
+#@ wc-payever
+msgid "Processed payever <span class=\"count\">(%s)</span>"
+msgid_plural "Processed payever <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: woocommerce-payever-gateway.php:93
+#: woocommerce-payever-gateway.php:119
+#: woocommerce-payever.php:185
+#: woocommerce-payever.php:224
+#: woocommerce-payever.php:263
+#: woocommerce-payever.php:302
+#: woocommerce-payever.php:341
+#: woocommerce-payever.php:380
+#: woocommerce-payever.php:419
+#@ wc-payever
+msgid "Processed payever Sofort Banking"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:98
+#, php-format
+#@ wc-payever
+msgid "Processed payever Sofort Banking <span class=\"count\">(%s)</span>"
+msgid_plural "Processed payever Sofort Banking <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: woocommerce-payever-gateway.php:152
+#@ wc-payever
+msgid "Configuration"
+msgstr ""
+
+#: woocommerce-payever.php:150
+#@ wc-payever
+msgid "Enable / Disable"
+msgstr ""
+
+#: woocommerce-payever.php:152
+#, php-format
+#@ wc-payever
+msgid "Enable %s"
+msgstr ""
+
+#: woocommerce-payever.php:156
+#@ wc-payever
+msgid "Payment Title <sup>*</sup>"
+msgstr ""
+
+#: woocommerce-payever.php:163
+#@ wc-payever
+msgid "Description <sup>*</sup>"
+msgstr ""
+
+#: woocommerce-payever.php:172
+#: woocommerce-payever.php:211
+#: woocommerce-payever.php:250
+#: woocommerce-payever.php:289
+#: woocommerce-payever.php:328
+#: woocommerce-payever.php:367
+#: woocommerce-payever.php:406
+#@ wc-payever
+msgid "New order status"
+msgstr ""
+
+#: woocommerce-payever.php:178
+#: woocommerce-payever.php:217
+#: woocommerce-payever.php:256
+#: woocommerce-payever.php:295
+#: woocommerce-payever.php:334
+#: woocommerce-payever.php:373
+#: woocommerce-payever.php:412
+#@ wc-payever
+#@ default
+msgid "-- Please Select --"
+msgstr ""
+
+#: woocommerce-payever.php:194
+#: woocommerce-payever.php:233
+#: woocommerce-payever.php:272
+#: woocommerce-payever.php:311
+#: woocommerce-payever.php:350
+#: woocommerce-payever.php:389
+#: woocommerce-payever.php:428
+#@ wc-payever
+msgid "Minimum Order Total <sup>*</sup>"
+msgstr ""
+
+#: woocommerce-payever.php:201
+#: woocommerce-payever.php:240
+#: woocommerce-payever.php:279
+#: woocommerce-payever.php:318
+#: woocommerce-payever.php:357
+#: woocommerce-payever.php:396
+#: woocommerce-payever.php:435
+#@ wc-payever
+msgid "Maximum Order Total <sup>*</sup>"
+msgstr ""
+
+#: woocommerce-payever.php:644
+#@ wc-payever
+msgid "Thank you for choosing payever payment."
+msgstr ""
+
+#: woocommerce-payever.php:681
+#@ wc-payever
+msgid "After the successful verification, you will be redirected to payever secure order page to proceed with the payment"
+msgstr ""
+
+#: woocommerce-payever.php:689
+#@ wc-payever
+msgid "Pay"
+msgstr ""
+
+#: woocommerce-payever.php:689
+#@ wc-payever
+msgid "Cancel"
+msgstr ""
+

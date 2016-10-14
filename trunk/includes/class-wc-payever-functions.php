@@ -1,0 +1,555 @@
+<?php
+ if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Exit if accessed directly
+ }
+
+
+ class Payever_Functions {
+
+    protected static $_instance = null;
+    public $global_settings;
+
+    /**
+     * Returns instance of payever_Functions class
+     *
+     * @param none
+     * @return object
+     */
+    public static function instance() {
+        if ( is_null( self::$_instance ) ) {
+            self::$_instance = new self();
+        }
+        return self::$_instance;
+    }
+
+    public function __construct() {
+        $this->global_settings = wc_payever_global_configurations();
+        if ( ! is_admin() ) :
+            add_action( 'wp_enqueue_scripts', array( &$this, 'enqueue_styles' ) );
+        endif;
+    }
+
+
+     function enqueue_styles() {
+         wp_register_style('payever_admin', PE_Fns()->pe_plugin_url() . '/assets/css/payever_frontend.css', '');
+         wp_enqueue_style('payever_admin');
+     }
+
+    /**
+     * Get the plugin url.
+     *
+     * @param none
+     * @return string
+     */
+    function pe_plugin_url() {
+        return untrailingslashit( plugins_url( '/woocommerce-payever-gateway' ) ); // !!!!!!!!!!!!!!!!!
+    }
+
+    /**
+     * Get the plugin path.
+     *
+     * @param none
+     * @return string
+     */
+    function pe_plugin_path() {
+        return untrailingslashit( plugin_dir_path( PE_PLUGIN_FILE ) );
+    }
+ }
+
+ /**
+  * Creates instance for the class payever_Functions
+  *
+  * @param none
+  * @return object
+  */
+ function PE_Fns() {
+    return Payever_Functions::instance();
+ }
+
+ PE_Fns();
+
+ if ( WOOCOMMERCE_VERSION < '2.3.0' ) {
+    add_action( 'woocommerce_order_details_after_order_table','wc_payever_display_transaction_info' ) ;
+ } else {
+    add_action( 'woocommerce_order_items_table', 'wc_payever_align_transaction_info' );
+ }
+
+ /**
+  * Calls from the hook "woocommerce_order_details_after_order_table"
+  * To display the customer notes for the order in the success page
+  *
+  * @param object $order
+  * @return void
+  */
+ function wc_payever_display_transaction_info( $order ) {
+    global $payever_payments;
+    if ( in_array( $order->payment_method, $payever_payments ) && $order->customer_note ) {
+        echo wpautop( '<h2>' . __( 'payever transaction details', 'wc-payever' ) . '</h2>' );
+        echo wpautop( wptexturize( $order->customer_note ) );
+    }
+ }
+
+ /**
+  * Calls from the hook "woocommerce_order_items_table"
+  * To align the customer notes in the order success page
+  *
+  * @param object $order
+  * @return void
+  */
+ function wc_payever_align_transaction_info( $order ) {
+    global $payever_payments;
+    if ( in_array( $order->payment_method, $payever_payments ) && $order->customer_note ) {
+        $order->customer_note = wpautop( $order->customer_note );
+    }
+ }
+
+ /**
+  * Clears the sessions on each page fragments
+  *
+  * @param none
+  * @return void
+  */
+ function wc_payever_clear_session_fragments() {
+    if ( isset( WC()->session->payever_thankyou_page ) )
+        unset( WC()->session->payever_thankyou_page );
+    if ( isset( WC()->session->payever_receipt_page ) )
+        unset( WC()->session->payever_receipt_page );
+    if ( isset( $_SESSION['payever_email_notes'] ) )
+        unset( $_SESSION['payever_email_notes'] );
+ }
+
+
+ /**
+  * Customize the admin error messages on global validation
+  *
+  * @param none
+  * @return void
+  */
+ function wc_payever_custom_admin_redirect() {
+    $get = $_GET;
+    $redirect = get_admin_url() . 'admin.php?' . http_build_query( $get );
+    if ( isset( $get['wc_error'] ) ) {
+        $redirect = remove_query_arg( 'wc_error' );
+        echo '<script type="text/javascript">
+            var url = "'.$redirect.'"
+            jQuery("form").attr("action",url);
+          </script>';
+    }
+ }
+
+ /**
+  * Redirects to the given url
+  *
+  * @param string $type
+  * @param string $url
+  * @return array
+  */
+ function wc_payever_redirect( $url = '' ) {
+    if ( empty( $url ) ) {
+        $url = WC()->cart->get_checkout_url();
+    }
+    return array(
+        'result'   => 'success',
+        'redirect' => $url
+    );
+ }
+
+ /**
+  * To display the success and failure messages from woocommerce session
+  *
+  * @param string $message
+  * @param string $message_type
+  * @return void
+  */
+ function wc_payever_display_info( $message, $message_type = 'error' ) {
+
+    switch ( $message_type ) {
+        case 'error':
+            $_SESSION['errors'][] = $message;
+            wc_add_notice( $message, 'error' );
+            break;
+        case 'message':
+            $_SESSION['messages'][] = $message;
+            wc_add_notice( $message );
+            break;
+        case 'info':
+            $_SESSION['info'][] = $message;
+            wc_add_notice( $message );
+            break;
+    }
+ }
+
+ function wc_payever_clear_info() {
+     wc_clear_notices();
+     $_SESSION['errors']   = array();
+     $_SESSION['messages'] = array();
+     $_SESSION['info']     = array();
+ }
+
+function getPayeverApi()
+{
+    $settings = array(
+        'client_id' => get_option('payever_client_id'),
+        'client_secrect' => get_option('payever_client_secrect'),
+        'environment' => get_option('payever_environment')
+    );
+
+    switch ($settings['environment']) {
+        case 0:
+            $environment = payeverApi::LIVE_MODE;
+            break;
+        case 1:
+            $environment = payeverApi::SANDBOX_MODE;
+            break;
+        case 2:
+            $environment = payeverApi::STAGE_MODE;
+            break;
+    }
+
+    return new payeverApi($settings['client_id'], $settings['client_secrect'], $environment);
+}
+
+ /**
+  * Validates the payever global configuration
+  *
+  * @param array $options
+  * @return boolean
+  */
+ function wc_payever_global_validation( $option ) {
+
+     global $payever_payments;
+     $slug = isset($option['slug']) ? $option['slug'] : '';
+     $payeverApi = getPayeverApi();
+     //$payeverApi->authenticationRequest();
+     $paymentOptions = $payeverApi->getListPaymentOptions($slug, 'wooCommerce');
+
+     $errors = $payeverApi->getErrors();
+     if(!empty($paymentOptions)) {
+         $responseResult = $paymentOptions->result;
+         $preparedPaymentOptions = wc_prepare_payment_options($responseResult);
+     } else {
+         $errors[] = __('Result with settings from API is empty, please check your Client Secrect, Client ID and Slug.', 'wc-payever');
+     }
+
+     if(empty($slug)) {
+         $errors[] = __('Please fill in the Slug', 'wc-payever');
+     }
+
+     if(count($errors)) {
+         return $errors;
+     }
+
+     foreach($payever_payments as $payever_payment) {
+         $paymentCode = str_replace("payever_", "", $payever_payment);
+         if (!array_key_exists($paymentCode, $preparedPaymentOptions)) {
+             $preparedPaymentOptions[$paymentCode] = array(
+                 "enabled" => false
+             );
+         }
+     }
+
+     $optionsKeys = array(0 => 'title', 1 => 'description', 2 => 'min_order_total', 3 => 'max_order_total',  4 => 'variable_fee', 5 => 'fee', 6 => 'accept_fee');
+     foreach($payever_payments as $payever_payment) {
+         $needUpdate = false;
+         $paymentData = get_option( 'woocommerce_'.$payever_payment.'_settings' );
+         $paymentCode = str_replace("payever_", "", $payever_payment);
+         $paymentData["enabled"] = "yes";
+         update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
+
+         if($preparedPaymentOptions[$paymentCode]["enabled"] == "active") {
+             foreach($optionsKeys as $key) {
+                 if(empty($paymentData[$key])) {
+                     $paymentData[$key] = $preparedPaymentOptions[$paymentCode][$key];
+                     $needUpdate = true;
+                 }
+             }
+
+             if($needUpdate) {
+                 update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
+             }
+
+             $option_name = 'woocommerce_'.$payever_payment.'_icon';
+             $upload_dir = wp_upload_dir();
+             $payever_dirname = $upload_dir['basedir'].'/payever';
+             if( ! file_exists( $payever_dirname ) )
+                 wp_mkdir_p( $payever_dirname );
+
+             $save_path = $payever_dirname.'/'.$paymentCode.'.png';
+             $saved_url = $upload_dir['baseurl'].'/payever/'.$paymentCode.'.png';
+             $thumbnail = $preparedPaymentOptions[$paymentCode]['icon'] ;
+             $error = false;
+
+             $fp = fopen($save_path, 'w+');
+             $ch = curl_init($thumbnail);
+             curl_setopt($ch, CURLOPT_HEADER, 0);
+             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+             curl_setopt($ch, CURLOPT_TIMEOUT, 100);
+             curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 300);
+             curl_setopt($ch, CURLOPT_HTTP_VERSION, 1.1);
+             curl_setopt($ch, CURLOPT_FILE, $fp);
+             curl_exec($ch);
+             curl_close($ch);
+             fclose($fp);
+
+             if (file_exists($save_path)) {
+                 if ( get_option($option_name) ) {
+                     update_option($option_name, $saved_url);
+                 } else {
+                     add_option($option_name, $saved_url, '', 'no');
+                 }
+             } else {
+                 $thumbnail_url = PE_Fns()->pe_plugin_url() . '/assets/images/'.$paymentCode.'.png';
+                 if ( get_option($option_name) ) {
+                     update_option($option_name, $thumbnail_url);
+                 } else {
+                     add_option($option_name, $thumbnail_url, '', 'no');
+                 }
+                 //$error = true;
+             }
+         } else {
+             $paymentData["enabled"] = "no";
+             update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
+         }
+     }
+
+     /*$attachments = array('/homepages/40/d595034375/htdocs/clickandbuilds/DieChiliSinfonie/wp-content/uploads/wc-logs/debugpayeverpayments-0ffac3bf8176d8255678b89f1616330b.log.txt');
+     $headers = 'From: My Name <myname@mydomain.com>' . "\r\n";
+
+     wp_mail('gnusmusigor@mail.ru', 'Тема', 'Содержание', $headers, $attachments);*/
+
+     if($error) {
+         //wc_payever_display_info(sprintf(__('Failed to update thumbnails for payment methods, permission denied in %s', 'wc-payever'), $payever_dirname));
+         $errors[] = sprintf(__('Failed to update thumbnails for payment methods, permission denied in %s', 'wc-payever'), $payever_dirname);
+         return $errors;
+     }
+
+     return false;
+ }
+
+function wc_get_active_payments($paymentOptions) {
+
+    $activePayments = array();
+    foreach($paymentOptions as $paymentOption) {
+        $activePayments[] = $paymentOption->payment_method;
+    }
+
+    return $activePayments;
+}
+
+function wc_prepare_payment_options($paymentOptions) {
+
+    $lang = explode("_", get_locale());
+    $lang = $lang[0];
+    $preparedPaymentOptions = array();
+    foreach($paymentOptions as $paymentOption) {
+        $translationData = groupByLang($paymentOption->translations);
+        if (!in_array($lang, array_keys($translationData['name']))) {
+            $lang = 'en';
+        }
+
+        $paymentData = get_option( 'woocommerce_'.$paymentOption->payment_method.'_settings' );
+        $preparedPaymentOptions[$paymentOption->payment_method] = array(
+            'enabled' => $paymentOption->status,
+            'title' => $translationData['name'][$lang],
+            'description' => trim(wp_strip_all_tags (!empty($translationData['descriptionOffer'][$lang]) ? $translationData['descriptionOffer'][$lang] : $paymentOption->description_offer)),
+            'min_order_total' => $paymentOption->min,
+            'max_order_total' => $paymentOption->max,
+            'icon' => $paymentOption->thumbnail1,
+            //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
+            'accept_fee' => isset($paymentData['accept_fee']) && $paymentData['accept_fee'] == 'yes' ? 'yes' : 'no',
+            'variable_fee' => $paymentOption->variable_fee,
+            'fee' => $paymentOption->fixed_fee
+        );
+    }
+
+    return $preparedPaymentOptions;
+}
+
+function groupByLang($translations) {
+    $data = array();
+    foreach ($translations AS $arrayData) {
+        if (!empty($arrayData->content)) {
+            $data[$arrayData->field][$arrayData->locale] = $arrayData->content;
+        }
+    }
+    return $data;
+}
+
+ /**
+  * Validates the reference fields for Invoice and Prepayment
+  *
+  * @param array $option
+  * @return boolean
+  */
+ function wc_payever_reference_validation( $option ) {
+
+     $global_configurations = wc_payever_global_configurations();
+     $slug = $global_configurations['slug'];
+     $payeverApi = getPayeverApi();
+     $paymentOptions = $payeverApi->getListPaymentOptions($slug, 'wooCommerce');
+
+     $errors = $payeverApi->getErrors();
+     if(!empty($paymentOptions)) {
+         $responseResult = $paymentOptions->result;
+         $activePayments = wc_get_active_payments($responseResult);
+     } else {
+         $errors[] = __('Result with settings from API is empty, please check your Client Secrect, Client ID and Slug.', 'wc-payever');
+     }
+
+     if(empty($slug)) {
+         $errors[] = __('Please fill in the Slug', 'wc-payever');
+     }
+     if(count($errors)) {
+         return $errors;
+     }
+
+     foreach($option as $key => $opt) {
+         if( strpos($key, '_min_order_total') !== false) {
+             $paymentCode = str_replace("woocommerce_payever_", "", $key);
+             $paymentCode = str_replace("_min_order_total", "", $paymentCode);
+         }
+     }
+
+     if (!in_array($paymentCode, $activePayments)
+         && isset($option['woocommerce_payever_'.$paymentCode.'_enabled'])
+         && $option['woocommerce_payever_'.$paymentCode.'_enabled'] == 1) {
+         $paymentData = get_option( 'woocommerce_payever_'.$paymentCode.'_settings' );
+         $paymentData["enabled"] = "no";
+         update_option( 'woocommerce_payever_'.$paymentCode.'_settings', $paymentData );
+         $errors[] = __('This method is not active in your payever account.', 'wc-payever');
+         return $errors;
+     }
+
+     return false;
+ }
+
+
+ /**
+  * Fetch the global configuration values from the database
+  *
+  * @param boolean $return_data
+  * @return array
+  */
+ function wc_payever_global_configurations()
+ {
+     $payeverApi = getPayeverApi();
+     $configuration_data =  array(
+        'environment'                  => get_option( 'payever_environment' ),
+        'client_secrect'               => get_option( 'payever_client_secrect' ),
+        'client_id'                    => get_option( 'payever_client_id' ),
+        'slug'                         => get_option( 'payever_slug' ),
+        'payever_logo_path'            => get_option( 'payever_logo_path' ),
+        'display_payment_name'         => get_option( 'payever_display_payment_name' ),
+        'display_payment_icon'         => get_option( 'payever_display_payment_icon' ),
+        'display_payment_description'  => get_option( 'payever_display_payment_description' ),
+        'enable_more_info_link'        => get_option( 'payever_enable_more_info_link' ),
+        'redirect_to_payever'          => get_option( 'payever_redirect_to_payever' ),
+        'active_overlay'               => get_option( 'payever_active_overlay' ),
+        'shop_id'                      => get_option( 'payever_shop_id' ),
+        'installment_slug'             => get_option( 'payever_installment_slug' ),
+        'debug_log'                    => get_option( 'payever_debug_log' ),
+        'log'                          => get_option( 'payever_log' ),
+        'payever_url'                  => $payeverApi->getBaseURL(),
+        //'ui_mode'                      => get_option( 'ui_mode' ),
+    );
+
+    return $configuration_data;
+ }
+
+ function wc_payever_status_mapping() {
+    return array(
+        'STATUS_IN_PROCESS' => 'on-hold',
+        'STATUS_ACCEPTED'   => 'processing',
+        'STATUS_PAID'       => 'processing',
+        'STATUS_DECLINED'   => 'failed',
+        'STATUS_CANCELLED'  => 'cancelled',
+        'STATUS_FAILED'     => 'cancelled',
+        'STATUS_REFUNDED'   => 'refunded',
+        'STATUS_NEW'        => 'pending'
+    );
+ }
+
+ /**
+  * Forms the payever payment details
+  *
+  * @param none
+  * @return array
+  */
+ function wc_payever_payment_details() {
+    return array(
+        'payever_paymill_directdebit' => array(
+            'payment_key'     => 'paymill_directdebit',
+            'payment_name'    => 'Direct Debit',
+            'payment_logo'    => 'lastschrift_smll11.png',
+            'currency'        => array('EUR'),
+            'countries'       => array('DE'),
+        ),
+        'payever_sofort' => array(
+            'payment_key'        => 'sofort',
+            'payment_name'       => 'Sofort Banking',
+            'payment_logo'       => 'Sofort_small1.png',
+            'currency'           => array('EUR'),
+            'countries'          => array('BE', 'NL', 'CH', 'HU', 'DE', 'AT', 'SK', 'GB', 'IT', 'PL', 'ES'),
+        ),
+        'payever_paymill_creditcard' => array(
+            'payment_key'       => 'paymill_creditcard',
+            'payment_name'      => 'Paymill Credit Card',
+            'payment_logo'      => 'payever_stripe1.png',
+            'currency'          => array('EUR'),
+            'countries'         => array('any'),
+        ),
+        'payever_santander_installment_no' => array(
+            'payment_key'       => 'santander_installment_no',
+            'payment_name'      => 'Santander Ratenkauf Nordics',
+            'payment_logo'      => 'Santander2.png',
+            'currency'          => array('EUR', 'NOK'),
+            'countries'         => array('NO'),
+        ),
+        'payever_santander_installment_dk' => array(
+            'payment_key'       => 'santander_installment_dk',
+            'payment_name'      => 'Santander Ratenkauf Denmark',
+            'payment_logo'      => 'Santander2.png',
+            'currency'          => array('DKK'),
+            'countries'         => array('DK'),
+        ),
+        'payever_santander_installment' => array(
+            'payment_key'       => 'santander_installment',
+            'payment_name'      => 'Santander Installment',
+            'payment_logo'      => 'Santander2.png',
+            'currency'          => array('EUR'),
+            'countries'         => array('DE'),
+        ),
+        'payever_santander_invoice_no' => array(
+            'payment_key'       => 'santander_invoice_no',
+            'payment_name'      => 'Santander Invoice Nordics',
+            'payment_logo'      => 'Santander2.png',
+            'currency'          => array('EUR', 'NOK'),
+            'countries'         => array('NO'),
+        ),
+        'payever_paypal' => array(
+            'payment_key'       => 'paypal',
+            'payment_name'      => 'Paypal',
+            'payment_logo'      => 'paypal_small1.png',
+            'currency'          => array('EUR', 'GBP', 'USD'),
+            'countries'         => array('any'),
+        ),
+        'payever_invoice' => array(
+            'payment_key'     => 'invoice',
+            'payment_name'    => 'Invoice',
+            'payment_logo'    => 'rechnung1.png',
+            'currency'        => array('EUR'),
+            'countries'       => array('DE'),
+        ),
+        'payever_stripe' => array(
+            'payment_key'    => 'stripe',
+            'payment_name'   => 'Credit Card',
+            'payment_logo'   => 'payever_stripe1.png',
+            'currency'       => array('EUR', 'GBP', 'USD'),
+            'countries'      => array('any'),
+        )
+    );
+ }
+
+?>
