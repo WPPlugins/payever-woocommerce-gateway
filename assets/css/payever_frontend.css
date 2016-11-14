@@ -30,6 +30,7 @@ input[idr*=payment_method_payever] {
 .payment_method_payever_santander_installment,
 .payment_method_payever_santander_installment_no,
 .payment_method_payever_santander_installment_dk,
+.payment_method_payever_santander_installment_no,
 .payment_method_payever_paypal,
 .payment_method_payever_invoice,
 .payment_method_payever_stripe {

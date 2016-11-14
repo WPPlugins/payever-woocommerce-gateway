@@ -514,6 +514,13 @@ function groupByLang($translations) {
             'currency'          => array('DKK'),
             'countries'         => array('DK'),
         ),
+        'payever_santander_installment_se' => array(
+            'payment_key'       => 'santander_installment_se',
+            'payment_name'      => 'Santander Ratenkauf Sweden',
+            'payment_logo'      => 'Santander2.png',
+            'currency'          => array('SEK'),
+            'countries'         => array('SE'),
+        ),
         'payever_santander_installment' => array(
             'payment_key'       => 'santander_installment',
             'payment_name'      => 'Santander Installment',

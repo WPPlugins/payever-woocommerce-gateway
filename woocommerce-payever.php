@@ -78,6 +78,10 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 exit;
                 break;
             case 'notice':
+                if(empty($orderId)) {
+                    $orderId = wc_get_order_id_by_meta_value('payment_id', $paymentId);
+                }
+                $this->addToLog('shop_order: ' . print_r($orderId, true));
                 $callback_url = $this->payeverRetrievePayment($orderId, $paymentId, $at);
                 echo $callback_url;
                 exit();
@@ -173,9 +177,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
         $payeverApi = $this->getPayeverApi();
         $auth = $payeverApi->authenticationRequest(payeverApi::API_PAYMENT_INFO);
-        if(empty($at)) {
-            $at = $auth->access_token;
-        }
+        $at = $auth->access_token;
+
         $errors = $payeverApi->getErrors();
         $request = $payeverApi->getRequests();
 
@@ -215,7 +218,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                     $order->update_status($status_mapping[$response_status]);
                 }
 
-                $santanders = array('santander_installment', 'santander_installment_no', 'santander_installment_dk', 'santander_invoice_no');
+                $santanders = array('santander_installment', 'santander_installment_no', 'santander_installment_dk', 'santander_installment_se', 'santander_invoice_no');
                 if (in_array(trim($retrievePayment->result->payment_type), $santanders)) {
                     update_post_meta( $orderId, 'Santander application number', $retrievePayment->result->payment_details->application_number );
                 }
@@ -255,6 +258,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                         case 'santander_installment':
                         case 'santander_installment_no':
                         case 'santander_installment_dk':
+                        case 'santander_installment_se':
                         case 'santander_invoice_no':
                             $errorCode = __('Unfortunately, the application was not successfull. Please choose another payment option to pay for your order.', 'wc-payever');
                             break;

@@ -19,7 +19,7 @@ class payeverApi {
 
     const API_URL_LIVE       = 'https://mein.payever.de/';
 	const API_URL_SANDBOX    = 'https://sandbox.payever.de/';
-    const API_URL_STAGE      = 'https://stage.payever.de/';
+    const API_URL_STAGE      = 'https://showroom1.payever.de/';
 
     const API_SUB_URL_AUTH   = 'oauth/v2/token';
 	const API_SUB_CREATE_PAYMENT   = 'api/payment';

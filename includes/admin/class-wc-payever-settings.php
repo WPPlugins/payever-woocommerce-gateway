@@ -209,8 +209,8 @@ class Payever_Settings
                     'type'  => 'select',
                     'options' => array(
                         '0' => __('Live', 'wc-payever'),
-                        '1' => __('Sandbox', 'wc-payever'),
-                        '2' => __('Stage', 'wc-payever')
+                        '1' => __('Sandbox', 'wc-payever')/*,
+                        '2' => __('Stage', 'wc-payever')*/
                     )
                 ),
                 array(

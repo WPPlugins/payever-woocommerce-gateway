@@ -3,7 +3,7 @@
 Plugin Name: payever - WooCommerce Gateway
 Plugin URI: http://payever.de/
 Description: Extends WooCommerce by Adding the payever Gateway.
-Version: 1.2.2
+Version: 1.3.0
 Author: payever
 Author URI: http://payever.de/
 */
@@ -13,7 +13,7 @@ Author URI: http://payever.de/
 add_action('plugins_loaded', 'wc_payever_init', 0);
 
 
-$payever_payments = array('payever_paymill_directdebit', 'payever_sofort', 'payever_paymill_creditcard', 'payever_santander_installment', 'payever_santander_installment_no', 'payever_santander_installment_dk', 'payever_santander_invoice_no', 'payever_paypal', 'payever_invoice', 'payever_stripe');
+$payever_payments = array('payever_paymill_directdebit', 'payever_sofort', 'payever_paymill_creditcard', 'payever_santander_installment', 'payever_santander_installment_no', 'payever_santander_installment_dk', 'payever_santander_installment_se', 'payever_santander_invoice_no', 'payever_paypal', 'payever_invoice', 'payever_stripe');
 /**
  * Check if WooCommerce is active, and if it isn't, disable payever payments.
  */
@@ -84,6 +84,7 @@ function wc_payever_init()
         $methods['payever_santander_installment']    = 'WC_Gateway_Payever_Santanderinstallment';
         $methods['payever_santander_installment_no'] = 'WC_Gateway_Payever_Santanderinstallment_No';
         $methods['payever_santander_installment_dk'] = 'WC_Gateway_Payever_Santanderinstallment_Dk';
+        $methods['payever_santander_installment_se'] = 'WC_Gateway_Payever_Santanderinstallment_Se';
         $methods['payever_santander_invoice_no']     = 'WC_Gateway_Payever_Santanderinvoice';
         $methods['payever_paypal']                   = 'WC_Gateway_Payever_Paypal';
         $methods['payever_invoice']                  = 'WC_Gateway_Payever_Invoice';

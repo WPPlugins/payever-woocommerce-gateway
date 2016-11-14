@@ -73,8 +73,14 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 = 1.2.2 =
 * Start version of plugin.
 
+= 1.3.0 =
+* Added Santander Installment Sweden.
+
 == Upgrade Notice ==
 
 = 1.2.2 =
 * Start version of plugin.
+
+= 1.3.0 =
+* Added Santander Installment Sweden.
 
