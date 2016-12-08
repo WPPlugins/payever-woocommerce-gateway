@@ -191,8 +191,9 @@ function getPayeverApi()
     $settings = array(
         'client_id' => get_option('payever_client_id'),
         'client_secrect' => get_option('payever_client_secrect'),
-        'environment' => get_option('payever_environment')
+        'environment' => isset($_REQUEST['payever_environment']) ? $_REQUEST['payever_environment'] : get_option('payever_environment')
     );
+
 
     switch ($settings['environment']) {
         case 0:
@@ -497,7 +498,7 @@ function groupByLang($translations) {
             'payment_key'       => 'paymill_creditcard',
             'payment_name'      => 'Paymill Credit Card',
             'payment_logo'      => 'payever_stripe1.png',
-            'currency'          => array('EUR'),
+            'currency'          => array('any'),
             'countries'         => array('any'),
         ),
         'payever_santander_installment_no' => array(
@@ -513,13 +514,6 @@ function groupByLang($translations) {
             'payment_logo'      => 'Santander2.png',
             'currency'          => array('DKK'),
             'countries'         => array('DK'),
-        ),
-        'payever_santander_installment_se' => array(
-            'payment_key'       => 'santander_installment_se',
-            'payment_name'      => 'Santander Ratenkauf Sweden',
-            'payment_logo'      => 'Santander2.png',
-            'currency'          => array('SEK'),
-            'countries'         => array('SE'),
         ),
         'payever_santander_installment' => array(
             'payment_key'       => 'santander_installment',
@@ -539,7 +533,7 @@ function groupByLang($translations) {
             'payment_key'       => 'paypal',
             'payment_name'      => 'Paypal',
             'payment_logo'      => 'paypal_small1.png',
-            'currency'          => array('EUR', 'GBP', 'USD'),
+            'currency'          => array('any'),
             'countries'         => array('any'),
         ),
         'payever_invoice' => array(
@@ -553,7 +547,7 @@ function groupByLang($translations) {
             'payment_key'    => 'stripe',
             'payment_name'   => 'Credit Card',
             'payment_logo'   => 'payever_stripe1.png',
-            'currency'       => array('EUR', 'GBP', 'USD'),
+            'currency'       => array('any'),
             'countries'      => array('any'),
         )
     );

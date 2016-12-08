@@ -4,8 +4,8 @@ Donate link: https://payever.de/
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
 
 Requires at least: 3.8
-Tested up to: 3.8
-Stable tag: 1.2.2
+Tested up to: 4.7
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,3 +84,11 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 = 1.3.0 =
 * Added Santander Installment Sweden.
 
+= 1.3.1 =
+* Solved bug with currency. 
+
+= 1.3.2 =
+* Solved bug with sychronization. Testing for PHP7.
+
+= 1.3.3 =
+* Tested up to wordpress 4.7 and solved bug with icons.

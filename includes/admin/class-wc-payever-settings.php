@@ -98,7 +98,7 @@ class Payever_Settings
     protected function manualSaveGlobalSettings($request) {
 
         $globalSettings = array(
-            'payever_environment' => 'no',
+            'payever_environment' => '',
             'payever_client_secrect' => '',
             'payever_client_id' => '',
             'payever_slug' =>  '',

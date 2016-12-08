@@ -476,7 +476,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             $is_available = false;
         }
 
-        if (!in_array(get_woocommerce_currency(), $this->payment_details[$this->current_payment_id]['currency'])) {
+        $allowed_currency = $this->payment_details[$this->current_payment_id]['currency'];
+        if (!in_array(get_woocommerce_currency(), $allowed_currency) && !in_array('any', $allowed_currency)) {
             $is_available = false;
         }
 
@@ -910,7 +911,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             "success_url"    => $redirect_url . "type=success&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
             "failure_url"    => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
             "cancel_url"     => $redirect_url . "type=cancel",
-            "notice_url"     => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token
+            "notice_url"     => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
+            "plugin_version" => "1.3.3"
         );
     }
 
