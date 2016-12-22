@@ -401,19 +401,28 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             'accept_fee'      => array(
                 'title'   => __('Enable / Disable Fee', 'wc-payever'),
                 'type'    => 'checkbox',
-                'label'   => __('Accept Fee', 'wc-payever'),
+                'label'   => __('Merchant covers fees', 'wc-payever'),
+                'custom_attributes' => array(
+                    'onclick' => "return false;",
+                ),
                 'default' => ''
             ),
             'fee'  => array(
                 'title'    => __('Fixed Fee', 'wc-payever'),
                 'type'     => 'text',
                 'desc_tip' => true,
+                'custom_attributes' => array(
+                    'readonly' => "readonly"
+                ),
                 'default'  => ''
             ),
             'variable_fee'  => array(
                 'title'    => __('Variable Fee', 'wc-payever'),
                 'type'     => 'text',
                 'desc_tip' => true,
+                'custom_attributes' => array(
+                    'readonly' => "readonly"
+                ),
                 'default'  => ''
             ),
             'min_order_total'  => array(
@@ -545,7 +554,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
     {
         if($this->global_settings['display_payment_name'] == 'yes') {
 
-            if($this->accept_fee == 'yes') {
+            if($this->accept_fee == 'no') {
                 $fixedFee = $this->fee;
                 $variableFee = $this->variable_fee;
 
@@ -864,7 +873,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         $redirect_url .= strpos($redirect_url, "?") ? '&' : '?';
 
         $fee = WC()->cart->fee_total;
-        if($fee > 0) {
+        /*if($fee > 0) {
             $products[] = array(
                 'name'        => 'Fee',
                 'price'       => round($fee, 2),
@@ -872,7 +881,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 //'VatRate'     => 10,
                 'quantity'    => 1
             );
-        }
+        }*/
 
         /*if($customer_order->get_total_shipping() > 0) {
             $products[] = array(
@@ -892,7 +901,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         $addressNumber = $customer_order->billing_address_2;
         $this->payment_parameters = array(
             "channel"        => 'wooCommerce',
-            "amount"         => number_format($this->amount, 2, '.', ''),
+            "amount"         => number_format(($this->amount - $fee), 2, '.', ''),
             "fee"            => number_format($customer_order->get_total_shipping(), 2, '.', ''),
             "order_id"       => $customer_order->id,
             "currency"       => get_woocommerce_currency(),
@@ -902,9 +911,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             "last_name"      => $customer_order->billing_last_name,
             "city"           => $customer_order->billing_city,
             "zip"            => $customer_order->billing_postcode,
-            //"street"         => $address . (!empty($addressNumber) ? ', ' . $addressNumber : '') . ', ' . $customer_order->billing_postcode . ', ' . $customer_order->billing_city . ', ' . $customer_order->billing_country,
-            "street"         => $customer_order->billing_address_1,
-            "street_number"  => $customer_order->billing_address_2 ? $customer_order->billing_address_2 : $customer_order->billing_address_1,
+            "street"         => $customer_order->billing_address_1 . ' ' . $customer_order->billing_address_2 ,
             "country"        => $customer_order->billing_country,
             "email"          => $customer_order->billing_email,
             "phone"          => $customer_order->billing_phone,
@@ -912,7 +919,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             "failure_url"    => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
             "cancel_url"     => $redirect_url . "type=cancel",
             "notice_url"     => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "plugin_version" => "1.3.3"
+            "plugin_version" => "1.3.5"
         );
     }
 

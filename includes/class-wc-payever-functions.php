@@ -251,7 +251,6 @@ function getPayeverApi()
 
      $optionsKeys = array(0 => 'title', 1 => 'description', 2 => 'min_order_total', 3 => 'max_order_total',  4 => 'variable_fee', 5 => 'fee', 6 => 'accept_fee');
      foreach($payever_payments as $payever_payment) {
-         $needUpdate = false;
          $paymentData = get_option( 'woocommerce_'.$payever_payment.'_settings' );
          $paymentCode = str_replace("payever_", "", $payever_payment);
          $paymentData["enabled"] = "yes";
@@ -259,15 +258,10 @@ function getPayeverApi()
 
          if($preparedPaymentOptions[$paymentCode]["enabled"] == "active") {
              foreach($optionsKeys as $key) {
-                 if(empty($paymentData[$key])) {
-                     $paymentData[$key] = $preparedPaymentOptions[$paymentCode][$key];
-                     $needUpdate = true;
-                 }
+                 $paymentData[$key] = $preparedPaymentOptions[$paymentCode][$key];
              }
 
-             if($needUpdate) {
-                 update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
-             }
+             update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
 
              $option_name = 'woocommerce_'.$payever_payment.'_icon';
              $upload_dir = wp_upload_dir();
@@ -345,24 +339,39 @@ function wc_prepare_payment_options($paymentOptions) {
     $lang = $lang[0];
     $preparedPaymentOptions = array();
     foreach($paymentOptions as $paymentOption) {
-        $translationData = groupByLang($paymentOption->translations);
-        if (!in_array($lang, array_keys($translationData['name']))) {
-            $lang = 'en';
-        }
-
         $paymentData = get_option( 'woocommerce_'.$paymentOption->payment_method.'_settings' );
-        $preparedPaymentOptions[$paymentOption->payment_method] = array(
-            'enabled' => $paymentOption->status,
-            'title' => $translationData['name'][$lang],
-            'description' => trim(wp_strip_all_tags (!empty($translationData['descriptionOffer'][$lang]) ? $translationData['descriptionOffer'][$lang] : $paymentOption->description_offer)),
-            'min_order_total' => $paymentOption->min,
-            'max_order_total' => $paymentOption->max,
-            'icon' => $paymentOption->thumbnail1,
-            //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
-            'accept_fee' => isset($paymentData['accept_fee']) && $paymentData['accept_fee'] == 'yes' ? 'yes' : 'no',
-            'variable_fee' => $paymentOption->variable_fee,
-            'fee' => $paymentOption->fixed_fee
-        );
+        if($paymentOption->translations) {
+            $translationData = groupByLang($paymentOption->translations);
+            if (!in_array($lang, array_keys($translationData['name']))) {
+                $lang = 'en';
+            }
+
+            $preparedPaymentOptions[$paymentOption->payment_method] = array(
+                'enabled' => $paymentOption->status,
+                'title' => $translationData['name'][$lang],
+                'description' => trim(wp_strip_all_tags (!empty($translationData['descriptionOffer'][$lang]) ? $translationData['descriptionOffer'][$lang] : $paymentOption->description_offer)),
+                'min_order_total' => $paymentOption->min,
+                'max_order_total' => $paymentOption->max,
+                'icon' => $paymentOption->thumbnail1,
+                //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
+                'accept_fee' => ($paymentOption->accept_fee) ? 'yes' : 'no',
+                'variable_fee' => $paymentOption->variable_fee,
+                'fee' => $paymentOption->fixed_fee
+            );
+        } else {
+            $preparedPaymentOptions[$paymentOption->payment_method] = array(
+                'enabled' => $paymentOption->status,
+                'title' => $paymentOption->name,
+                'description' => trim(wp_strip_all_tags ($paymentOption->description_offer)),
+                'min_order_total' => $paymentOption->min,
+                'max_order_total' => $paymentOption->max,
+                'icon' => $paymentOption->thumbnail1,
+                //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
+                'accept_fee' => ($paymentOption->accept_fee) ? 'yes' : 'no',
+                'variable_fee' => $paymentOption->variable_fee,
+                'fee' => $paymentOption->fixed_fee
+            );
+        }
     }
 
     return $preparedPaymentOptions;
@@ -514,6 +523,13 @@ function groupByLang($translations) {
             'payment_logo'      => 'Santander2.png',
             'currency'          => array('DKK'),
             'countries'         => array('DK'),
+        ),
+        'payever_santander_installment_se' => array(
+            'payment_key'       => 'santander_installment_se',
+            'payment_name'      => 'Santander Ratenkauf Sweden',
+            'payment_logo'      => 'Santander2.png',
+            'currency'          => array('SEK'),
+            'countries'         => array('SE'),
         ),
         'payever_santander_installment' => array(
             'payment_key'       => 'santander_installment',

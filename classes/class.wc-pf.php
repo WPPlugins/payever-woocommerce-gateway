@@ -81,7 +81,7 @@ class WC_Payever_Fees {
 
             $extra_charge_name              = 'payever Fee';
             $paymentData = get_option( 'woocommerce_'.$current_gateway.'_settings' );
-            if(strpos($current_gateway, 'payever_') !== false && $paymentData['accept_fee'] == "yes") {
+            if(strpos($current_gateway, 'payever_') !== false && $paymentData['accept_fee'] == "no") {
                 $paymentData = get_option( 'woocommerce_'.$current_gateway.'_settings' );
                 $fee = $paymentData['fee'];
                 $variable_fee = $paymentData['variable_fee'];
