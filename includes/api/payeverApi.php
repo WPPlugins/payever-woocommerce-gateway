@@ -389,8 +389,11 @@ class payeverApi {
 		}
 	}
 
-    public function getListPaymentOptions($slug, $channel) {
+    public function getListPaymentOptions($slug, $channel, $lang = '') {
         $url = $this->getListPaymentOptionsURL($slug, $channel);
+		if(!empty($lang)) {
+			$url .= "?_locale=$lang";
+		}
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);

@@ -220,9 +220,13 @@ function getPayeverApi()
 
      global $payever_payments;
      $slug = isset($option['slug']) ? $option['slug'] : '';
+
+     $lang = explode("_", get_locale());
+     $lang = $lang[0];
+
      $payeverApi = getPayeverApi();
      //$payeverApi->authenticationRequest();
-     $paymentOptions = $payeverApi->getListPaymentOptions($slug, 'wooCommerce');
+     $paymentOptions = $payeverApi->getListPaymentOptions($slug, 'wooCommerce', $lang);
 
      $errors = $payeverApi->getErrors();
      if(!empty($paymentOptions)) {
@@ -334,44 +338,21 @@ function wc_get_active_payments($paymentOptions) {
 }
 
 function wc_prepare_payment_options($paymentOptions) {
-
-    $lang = explode("_", get_locale());
-    $lang = $lang[0];
     $preparedPaymentOptions = array();
     foreach($paymentOptions as $paymentOption) {
-        $paymentData = get_option( 'woocommerce_'.$paymentOption->payment_method.'_settings' );
-        if($paymentOption->translations) {
-            $translationData = groupByLang($paymentOption->translations);
-            if (!in_array($lang, array_keys($translationData['name']))) {
-                $lang = 'en';
-            }
-
-            $preparedPaymentOptions[$paymentOption->payment_method] = array(
-                'enabled' => $paymentOption->status,
-                'title' => $translationData['name'][$lang],
-                'description' => trim(wp_strip_all_tags (!empty($translationData['descriptionOffer'][$lang]) ? $translationData['descriptionOffer'][$lang] : $paymentOption->description_offer)),
-                'min_order_total' => $paymentOption->min,
-                'max_order_total' => $paymentOption->max,
-                'icon' => $paymentOption->thumbnail1,
-                //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
-                'accept_fee' => ($paymentOption->accept_fee) ? 'yes' : 'no',
-                'variable_fee' => $paymentOption->variable_fee,
-                'fee' => $paymentOption->fixed_fee
-            );
-        } else {
-            $preparedPaymentOptions[$paymentOption->payment_method] = array(
-                'enabled' => $paymentOption->status,
-                'title' => $paymentOption->name,
-                'description' => trim(wp_strip_all_tags ($paymentOption->description_offer)),
-                'min_order_total' => $paymentOption->min,
-                'max_order_total' => $paymentOption->max,
-                'icon' => $paymentOption->thumbnail1,
-                //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
-                'accept_fee' => ($paymentOption->accept_fee) ? 'yes' : 'no',
-                'variable_fee' => $paymentOption->variable_fee,
-                'fee' => $paymentOption->fixed_fee
-            );
-        }
+        //$paymentData = get_option( 'woocommerce_'.$paymentOption->payment_method.'_settings' );
+        $preparedPaymentOptions[$paymentOption->payment_method] = array(
+            'enabled' => $paymentOption->status,
+            'title' => $paymentOption->name,
+            'description' => trim(wp_strip_all_tags ($paymentOption->description_offer)),
+            'min_order_total' => $paymentOption->min,
+            'max_order_total' => $paymentOption->max,
+            'icon' => $paymentOption->thumbnail1,
+            //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
+            'accept_fee' => ($paymentOption->accept_fee) ? 'yes' : 'no',
+            'variable_fee' => $paymentOption->variable_fee,
+            'fee' => $paymentOption->fixed_fee
+        );
     }
 
     return $preparedPaymentOptions;
