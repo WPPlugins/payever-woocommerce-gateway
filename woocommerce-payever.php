@@ -17,7 +17,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
     public function __construct()
     {
-
         $this->current_payment_id = $this->id;
         $this->payment_details = wc_payever_payment_details();
         $this->global_settings = wc_payever_global_configurations();
@@ -25,7 +24,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         $this->payever_admin_payment_settings();
         $this->init_settings();
         $this->assign_payment_configuration_data();
-
 
         $this->debug_log = ($this->global_settings['debug_log'] == 'yes') ? true : false;
         if ($this->debug_log) {
@@ -39,7 +37,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
         //add_action('init', array($this, 'check_payever_callback'));
         add_action('woocommerce_api_payever_export_products', array(&$this, 'export_products'));
-        add_action('woocommerce_api_'.strtolower(get_class($this)), array(&$this, 'check_payever_callback'));
+        add_action('woocommerce_api_' . strtolower(get_class($this)), array(&$this, 'check_payever_callback'));
         if (version_compare(WOOCOMMERCE_VERSION, '2.0.0', '>=')) {
             add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
         } else {
@@ -52,7 +50,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
         wc_payever_clear_session_fragments();
     }
-
 
     function check_payever_callback()
     {
@@ -78,7 +75,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 exit;
                 break;
             case 'notice':
-                if(empty($orderId)) {
+                if (empty($orderId)) {
                     $orderId = wc_get_order_id_by_meta_value('payment_id', $paymentId);
                 }
                 $this->addToLog('shop_order: ' . print_r($orderId, true));
@@ -87,11 +84,11 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 exit();
                 break;
             case 'express':
-                $destination['country']   = sanitize_text_field($params['info']['billing']['country']);
-                $destination['state']     = '';
-                $destination['postcode']  = intval($params['info']['billing']['zipcode']);
-                $destination['city']      = sanitize_text_field($params['info']['billing']['city']);
-                $destination['address']   = sanitize_text_field($params['info']['billing']['street']);
+                $destination['country'] = sanitize_text_field($params['info']['billing']['country']);
+                $destination['state'] = '';
+                $destination['postcode'] = intval($params['info']['billing']['zipcode']);
+                $destination['city'] = sanitize_text_field($params['info']['billing']['city']);
+                $destination['address'] = sanitize_text_field($params['info']['billing']['street']);
                 $destination['address_2'] = '';
 
                 $this->shippingRates = $this->getShippingRates($destination);
@@ -107,37 +104,37 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 $this->addToLog('Cart decoded: ' . print_r($cartItems, true));
                 $old_cart = $woocommerce->cart->get_cart();
                 $woocommerce->cart->empty_cart();
-                foreach($cartItems as $cartItem) {
+                foreach ($cartItems as $cartItem) {
                     $item = json_decode($cartItem['item'], true);
 
                     //$this->addToLog('Item: ' . print_r($item, true));
-                    if($item['product_type'] == 'variable') {
-                        $woocommerce->cart->add_to_cart( $item['id'], $item['quantity'], $item['variation_id'], $item['attributes']);
+                    if ($item['product_type'] == 'variable') {
+                        $woocommerce->cart->add_to_cart($item['id'], $item['quantity'], $item['variation_id'], $item['attributes']);
                     } else {
-                        $woocommerce->cart->add_to_cart( $item['id'], $item['quantity']);
+                        $woocommerce->cart->add_to_cart($item['id'], $item['quantity']);
                     }
                 }
 
-                $destination['country']   = sanitize_text_field($params['?country']);
-                $destination['state']     = '';
-                $destination['postcode']  = intval($params['zip']);
-                $destination['city']      = sanitize_text_field($params['city']);
-                $destination['address']   = sanitize_text_field($params['street']);
+                $destination['country'] = sanitize_text_field($params['?country']);
+                $destination['state'] = '';
+                $destination['postcode'] = intval($params['zip']);
+                $destination['city'] = sanitize_text_field($params['city']);
+                $destination['address'] = sanitize_text_field($params['street']);
                 $destination['address_2'] = sanitize_text_field($params['street_number']);
 
                 $shippingRates = $this->getShippingRates($destination);
                 //$this->addToLog('Package rates for calculate shipping: ' . print_r($shippingRates, true));
                 $data = array();
-                foreach($shippingRates as $shipping) {
+                foreach ($shippingRates as $shipping) {
                     $cost = $shipping->cost;
-                    foreach($shipping->taxes as $tax) {
+                    foreach ($shipping->taxes as $tax) {
                         $cost += $tax;
                     }
                     $data['shipping'][] = array(
-                        'id'=> $shipping->id,
-                        'name'=> $shipping->label,
+                        'id' => $shipping->id,
+                        'name' => $shipping->label,
                         'description' => $shipping->label,
-                        'price'=> array(
+                        'price' => array(
                             'brutto' => $cost
                         )
                     );
@@ -150,18 +147,19 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         }
     }
 
-    public function getShippingRates($destination) {
+    public function getShippingRates($destination)
+    {
 
         global $woocommerce;
-        $package['contents']                 = $woocommerce->cart->get_cart();    // Items in the package
-        $package['contents_cost']            = 0;            // Cost of items in the package, set below
-        $package['applied_coupons']          = $woocommerce->cart->applied_coupons;
-        $package['user']['ID']               = get_current_user_id();
-        $package['destination']              = $destination;
+        $package['contents'] = $woocommerce->cart->get_cart();    // Items in the package
+        $package['contents_cost'] = 0;            // Cost of items in the package, set below
+        $package['applied_coupons'] = $woocommerce->cart->applied_coupons;
+        $package['user']['ID'] = get_current_user_id();
+        $package['destination'] = $destination;
 
-        foreach ( $woocommerce->cart->get_cart() as $item ) {
-            if ( $item['data']->needs_shipping() ) {
-                if ( isset( $item['line_total'] ) ) {
+        foreach ($woocommerce->cart->get_cart() as $item) {
+            if ($item['data']->needs_shipping()) {
+                if (isset($item['line_total'])) {
                     $package['contents_cost'] += $item['line_total'] + $item['line_tax'];
                 }
             }
@@ -171,7 +169,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         return $package['rates'];
     }
 
-    public function payeverRetrievePayment($orderId, $paymentId, $at) {
+    public function payeverRetrievePayment($orderId, $paymentId, $at)
+    {
 
         $callback_url = esc_url(WC()->cart->get_cart_url());
 
@@ -189,7 +188,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         if (empty($errors)) {
             $retrievePayment = $payeverApi->retrievePayment($paymentId, $at);
             $request = $payeverApi->getRequests();
-            $payment_type = 'payever_'.$retrievePayment->result->payment_type;
+            $payment_type = 'payever_' . $retrievePayment->result->payment_type;
 
             $this->addToLog('The retrieve payment url: ' . $request['retrievePayment']);
 
@@ -198,31 +197,31 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 $this->addToLog('The retrieve payment response: ' . print_r($retrievePayment, true));
 
                 $isProgress = false;
-                if(isset($retrievePayment->result->payment_details->specific_status)) {
+                if (isset($retrievePayment->result->payment_details->specific_status)) {
                     $response_status = $retrievePayment->result->payment_details->specific_status;
-                    if($response_status == 'STATUS_SANTANDER_IN_PROCESS' && $response_status == 'PENDING') {
+                    if ($response_status == 'STATUS_SANTANDER_IN_PROCESS' && $response_status == 'PENDING') {
                         $isProgress = true;
                     }
                 } else {
                     $response_status = $retrievePayment->result->status;
                 }
                 $response_status = $payeverApi->getPayeverStatus($response_status);
-                if($response_status == false) {
+                if ($response_status == false) {
                     $response_status = $retrievePayment->result->status;
                 }
                 $status_mapping = wc_payever_status_mapping();
 
                 if (version_compare(WOOCOMMERCE_VERSION, '2.2.0', '>=')) {
-                    $order->update_status('wc-'.$status_mapping[$response_status]);
+                    $order->update_status('wc-' . $status_mapping[$response_status]);
                 } else {
                     $order->update_status($status_mapping[$response_status]);
                 }
 
                 $santanders = array('santander_installment', 'santander_installment_no', 'santander_installment_dk', 'santander_installment_se', 'santander_invoice_no');
                 if (in_array(trim($retrievePayment->result->payment_type), $santanders)) {
-                    update_post_meta( $orderId, 'Santander application number', $retrievePayment->result->payment_details->application_number );
+                    update_post_meta($orderId, 'Santander application number', $retrievePayment->result->payment_details->application_number);
                 }
-                update_post_meta( $orderId, 'payment_id', $paymentId );
+                update_post_meta($orderId, 'payment_id', $paymentId);
 
                 $isError = false;
                 switch ($response_status) {
@@ -252,7 +251,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                         break;
                 }
 
-                if($isError) {
+                if ($isError) {
 
                     switch ($retrievePayment->result->payment_type) {
                         case 'santander_installment':
@@ -275,13 +274,13 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 } else {
 
                     $callback_url = $this->get_return_url($order);
-                    $isReduced = get_post_meta( $orderId, 'payever_order_stock_reduced', true );
-                    if ( !$isReduced ) {
+                    $isReduced = get_post_meta($orderId, 'payever_order_stock_reduced', true);
+                    if (!$isReduced) {
                         $order->reduce_order_stock();
-                        add_post_meta( $orderId, 'payever_order_stock_reduced', '1', true );
+                        add_post_meta($orderId, 'payever_order_stock_reduced', '1', true);
                     }
 
-                    if($isProgress) {
+                    if ($isProgress) {
                         wc_payever_clear_info();
                         wc_payever_display_info('Status is in process', 'message');
                     }
@@ -298,26 +297,28 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         return $callback_url;
     }
 
-    public function getActualShippingRate($shipping) {
+    public function getActualShippingRate($shipping)
+    {
 
         $methods = $this->shippingRates;
         return $methods[$shipping['id']];
     }
 
-    public function createOrder($params) {
+    public function createOrder($params)
+    {
 
-        if(isset($params['payment']['id'])) {
+        if (isset($params['payment']['id'])) {
             $address = array(
                 'first_name' => sanitize_text_field($params['info']['personal']['firstname']),
-                'last_name'  => sanitize_text_field($params['info']['personal']['lastname']),
-                'company'    => '',
-                'email'      => sanitize_email($params['info']['personal']['email']),
-                'address_1'  => sanitize_text_field($params['info']['billing']['street']),
-                'address_2'  => '',
-                'city'       => sanitize_text_field($params['info']['billing']['city']),
-                'state'      => '',
-                'postcode'   => intval($params['info']['billing']['zipcode']),
-                'country'    => sanitize_text_field($params['info']['billing']['country'])
+                'last_name' => sanitize_text_field($params['info']['personal']['lastname']),
+                'company' => '',
+                'email' => sanitize_email($params['info']['personal']['email']),
+                'address_1' => sanitize_text_field($params['info']['billing']['street']),
+                'address_2' => '',
+                'city' => sanitize_text_field($params['info']['billing']['city']),
+                'state' => '',
+                'postcode' => intval($params['info']['billing']['zipcode']),
+                'country' => sanitize_text_field($params['info']['billing']['country'])
             );
 
             $order = wc_create_order();
@@ -325,24 +326,24 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 $code = json_decode(stripslashes_deep($item['code']), true);
                 //$this->addToLog('Code: ' . print_r($code, true));
                 $args = array();
-                if($code['product_type'] == 'variable') {
+                if ($code['product_type'] == 'variable') {
                     $args['variation'] = $code['attributes'];
                     $product = new WC_Product_Variation($code['variation_id']);
                 } else {
-                    $product = get_product( $code['id']);
+                    $product = get_product($code['id']);
                 }
 
-                $order->add_product( $product, $item['quantity'], $args ); //(get_product with id and next is for quantity)
+                $order->add_product($product, $item['quantity'], $args); //(get_product with id and next is for quantity)
             }
-            $order->set_address( $address, 'billing' );
-            $order->set_address( $address, 'shipping' );
+            $order->set_address($address, 'billing');
+            $order->set_address($address, 'shipping');
             $order->calculate_totals();
 
             $shipping_rate = $this->getActualShippingRate($params['shipping']);
             $this->addToLog('Shipping rate: ' . print_r($shipping_rate, true));
 
-            if($shipping_rate)
-                $order->add_shipping( $shipping_rate );
+            if ($shipping_rate)
+                $order->add_shipping($shipping_rate);
 
             $order->set_payment_method($this);
 
@@ -353,7 +354,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
     public function web_redirect($url)
     {
-
         echo "<html><head><script language=\"javascript\">
                 <!--
                 parent.document.location.href=\"{$url}\";
@@ -380,62 +380,62 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
     {
 
         $this->form_fields = array(
-            'enabled'      => array(
-                'title'   => __('Enable / Disable', 'wc-payever'),
-                'type'    => 'checkbox',
-                'label'   => sprintf(__('Enable %s', 'wc-payever'), $this->payment_details[$this->current_payment_id]['payment_name']),
+            'enabled' => array(
+                'title' => __('Enable / Disable', 'wc-payever'),
+                'type' => 'checkbox',
+                'label' => sprintf(__('Enable %s', 'wc-payever'), $this->payment_details[$this->current_payment_id]['payment_name']),
                 'default' => ''
             ),
-            'title'        => array(
-                'title'       => __('Payment Title <sup>*</sup>', 'wc-payever'),
-                'type'        => 'text',
+            'title' => array(
+                'title' => __('Payment Title <sup>*</sup>', 'wc-payever'),
+                'type' => 'text',
                 'description' => '',
-                'default'     => '',
+                'default' => '',
             ),
-            'description'  => array(
-                'title'       => __('Description <sup>*</sup>', 'wc-payever'),
-                'type'        => 'textarea',
+            'description' => array(
+                'title' => __('Description <sup>*</sup>', 'wc-payever'),
+                'type' => 'textarea',
                 'description' => '',
-                'default'     => ''
+                'default' => ''
             ),
-            'accept_fee'      => array(
-                'title'   => __('Enable / Disable Fee', 'wc-payever'),
-                'type'    => 'checkbox',
-                'label'   => __('Merchant covers fees', 'wc-payever'),
+            'accept_fee' => array(
+                'title' => __('Enable / Disable Fee', 'wc-payever'),
+                'type' => 'checkbox',
+                'label' => __('Merchant covers fees', 'wc-payever'),
                 'custom_attributes' => array(
                     'onclick' => "return false;",
                 ),
                 'default' => ''
             ),
-            'fee'  => array(
-                'title'    => __('Fixed Fee', 'wc-payever'),
-                'type'     => 'text',
+            'fee' => array(
+                'title' => __('Fixed Fee', 'wc-payever'),
+                'type' => 'text',
                 'desc_tip' => true,
                 'custom_attributes' => array(
                     'readonly' => "readonly"
                 ),
-                'default'  => ''
+                'default' => ''
             ),
-            'variable_fee'  => array(
-                'title'    => __('Variable Fee', 'wc-payever'),
-                'type'     => 'text',
+            'variable_fee' => array(
+                'title' => __('Variable Fee', 'wc-payever'),
+                'type' => 'text',
                 'desc_tip' => true,
                 'custom_attributes' => array(
                     'readonly' => "readonly"
                 ),
-                'default'  => ''
+                'default' => ''
             ),
-            'min_order_total'  => array(
-                'title'    => __('Minimum Order Total <sup>*</sup>', 'wc-payever'),
-                'type'     => 'text',
+            'min_order_total' => array(
+                'title' => __('Minimum Order Total <sup>*</sup>', 'wc-payever'),
+                'type' => 'text',
                 'desc_tip' => true,
-                'default'  => ''
+                'default' => ''
             ),
-            'max_order_total'  => array(
-                'title'    => __('Maximum Order Total <sup>*</sup>', 'wc-payever'),
-                'type'     => 'text',
+            'max_order_total' => array(
+                'title' => __('Maximum Order Total <sup>*</sup>', 'wc-payever'),
+                'type' => 'text',
                 'desc_tip' => true,
-                'default'  => ''
+                'default' => ''
             )
         );
     }
@@ -460,8 +460,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         $this->fee = floatval($this->settings['fee']);
         $this->variable_fee = floatval($this->settings['variable_fee']);
 
-        $this->min_amount =  floatval($this->settings['min_order_total']);
-        $this->max_amount =  floatval($this->settings['max_order_total']);
+        $this->min_amount = floatval($this->settings['min_order_total']);
+        $this->max_amount = floatval($this->settings['max_order_total']);
     }
 
     /**
@@ -476,28 +476,28 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         $is_available = ('yes' === $this->enabled) ? true : false;
         $countries = $this->payment_details[$this->current_payment_id]['countries'];
 
-        //if (wc_get_page_id( 'checkout' ) == get_the_ID()) {
-        $billing_country = $woocommerce->customer->get_country();
-        $shipping_country = $woocommerce->customer->get_shipping_country();
+        if (wc_get_page_id('checkout') == get_the_ID()) {
+            $billing_country = $woocommerce->customer->get_country();
+            $shipping_country = $woocommerce->customer->get_shipping_country();
 
 
-        if (WC()->cart && 0 < $this->get_order_total() && 0 < $this->max_amount && $this->max_amount < $this->get_order_total() || $this->min_amount >= 0 && $this->min_amount > $this->get_order_total()) {
-            $is_available = false;
+            if (WC()->cart && 0 < $this->get_order_total() && 0 < $this->max_amount && $this->max_amount < $this->get_order_total() || $this->min_amount >= 0 && $this->min_amount > $this->get_order_total()) {
+                $is_available = false;
+            }
+
+            $allowed_currency = $this->payment_details[$this->current_payment_id]['currency'];
+            if (!in_array(get_woocommerce_currency(), $allowed_currency) && !in_array('any', $allowed_currency)) {
+                $is_available = false;
+            }
+
+            if (!in_array($billing_country, $countries) && !in_array('any', $countries)) {
+                $is_available = false;
+            }
+
+            if (!in_array($shipping_country, $countries) && !in_array('any', $countries)) {
+                $is_available = false;
+            }
         }
-
-        $allowed_currency = $this->payment_details[$this->current_payment_id]['currency'];
-        if (!in_array(get_woocommerce_currency(), $allowed_currency) && !in_array('any', $allowed_currency)) {
-            $is_available = false;
-        }
-
-        if (!in_array($billing_country, $countries) && !in_array('any', $countries)) {
-            $is_available = false;
-        }
-
-        if (!in_array($shipping_country, $countries) && !in_array('any', $countries)) {
-            $is_available = false;
-        }
-        //}
 
         return $is_available;
     }
@@ -507,19 +507,20 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
      *
      * @return float
      */
-    protected function get_order_total() {
+    protected function get_order_total()
+    {
 
         $total = 0;
-        $order_id = absint( get_query_var( 'order-pay' ));
+        $order_id = absint(get_query_var('order-pay'));
 
         // Gets order total from "pay for order" page.
-        if ( 0 < $order_id ) {
-            $order = wc_get_order( $order_id );
-            $total = (float) $order->get_total();
+        if (0 < $order_id) {
+            $order = wc_get_order($order_id);
+            $total = (float)$order->get_total();
 
             // Gets order total from cart/checkout.
-        } elseif ( 0 < WC()->cart->total ) {
-            $total = (float) WC()->cart->total;
+        } elseif (0 < WC()->cart->total) {
+            $total = (float)WC()->cart->total;
         }
 
         return $total;
@@ -534,11 +535,11 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
      */
     public function get_icon()
     {
-        if($this->global_settings['display_payment_icon'] == 'yes') {
-            $option_name = 'woocommerce_'.$this->current_payment_id.'_icon' ;
-            if ( get_option($option_name) ) {
+        if ($this->global_settings['display_payment_icon'] == 'yes') {
+            $option_name = 'woocommerce_' . $this->current_payment_id . '_icon';
+            if (get_option($option_name)) {
                 $icon = get_option($option_name);
-                $icon_html =  '<img src="' . $icon . '" alt="' . $this->title . '" class="payever_icon" title="' . $this->title . '" /> ';
+                $icon_html = '<img src="' . $icon . '" alt="' . $this->title . '" class="payever_icon" title="' . $this->title . '" /> ';
 
                 return apply_filters('woocommerce_gateway_icon', $icon_html, $this->id);
             }
@@ -552,18 +553,18 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
      */
     public function get_title()
     {
-        if($this->global_settings['display_payment_name'] == 'yes') {
+        if ($this->global_settings['display_payment_name'] == 'yes') {
 
-            if($this->accept_fee == 'no') {
+            if ($this->accept_fee == 'no') {
                 $fixedFee = $this->fee;
                 $variableFee = $this->variable_fee;
 
-                if($fixedFee > 0 && $variableFee > 0) {
+                if ($fixedFee > 0 && $variableFee > 0) {
                     $fixedFee = wp_strip_all_tags(wc_price($fixedFee));
                     $feeLabel = "({$variableFee}% + {$fixedFee})";
-                } elseif($fixedFee == 0 && $variableFee > 0) {
+                } elseif ($fixedFee == 0 && $variableFee > 0) {
                     $feeLabel = "(+ {$variableFee}%)";
-                } elseif($fixedFee > 0 && $variableFee == 0) {
+                } elseif ($fixedFee > 0 && $variableFee == 0) {
                     $fixedFee = wp_strip_all_tags(wc_price($fixedFee));
                     $feeLabel = "(+ {$fixedFee})";
                 } else {
@@ -573,7 +574,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 $feeLabel = "";
             }
 
-            $title = $this->title.' '.$feeLabel;
+            $title = $this->title . ' ' . $feeLabel;
         } else {
             $title = $this->title;
         }
@@ -589,8 +590,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
     public function get_description()
     {
         $description = $this->description;
-        if(!empty($description) && ($this->global_settings['display_payment_description'] == 'yes')) {
-            return apply_filters( 'woocommerce_gateway_description', $description, $this->id );
+        if (!empty($description) && ($this->global_settings['display_payment_description'] == 'yes')) {
+            return apply_filters('woocommerce_gateway_description', $description, $this->id);
         }
     }
 
@@ -616,7 +617,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
     public function payment_fields()
     {
         $description = $this->description;
-        if(!empty($description) && ($this->global_settings['display_payment_description'] == 'yes')) {
+        if (!empty($description) && ($this->global_settings['display_payment_description'] == 'yes')) {
             echo $description;
         }
     }
@@ -772,7 +773,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         }
     }
 
-    private function addToLog($message) {
+    private function addToLog($message)
+    {
         if ($this->debug_log) {
             $this->payever_debug_log->add('debugpayeverpayments', $message);
         }
@@ -818,14 +820,14 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             $qty = $item['item_meta']['_qty'][0];
 
             $products[] = array(
-                'name'        => $item['name'],
-                'price'       => round((($priceEx + $tax) / $qty), 2),
-                'priceNetto'  => round($priceEx / $qty, 2),
-                'VatRate'     => round($tax/$priceEx * 100, 2),
-                'quantity'    => $qty,
+                'name' => $item['name'],
+                'price' => round((($priceEx + $tax) / $qty), 2),
+                'priceNetto' => round($priceEx / $qty, 2),
+                'VatRate' => round($tax / $priceEx * 100, 2),
+                'quantity' => $qty,
                 'description' => $post->post_excerpt,
-                'thumbnail'   => $thumbnail_url,
-                'url'         => get_permalink($item['item_meta']['_product_id'][0])
+                'thumbnail' => $thumbnail_url,
+                'url' => get_permalink($item['item_meta']['_product_id'][0])
             );
         }
         /*} else {
@@ -847,26 +849,26 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         }*/
 
         $discount = WC()->cart->discount_cart;
-        if(isset(WC()->cart->discount_cart_tax)) {
+        if (isset(WC()->cart->discount_cart_tax)) {
             $discount += WC()->cart->discount_cart_tax;
         }
 
-        if($discount) {
+        if ($discount) {
             $products[] = array(
-                'name'        => 'Discount',
-                'price'       => round($discount, 2)*(-1),
+                'name' => 'Discount',
+                'price' => round($discount, 2) * (-1),
                 //'priceNetto'  => round($discount * 0.9, 2)*(-1),
                 //'VatRate'     => 10,
-                'quantity'    => 1,
+                'quantity' => 1,
                 'description' => '',
-                'thumbnail'   => '',
-                'url'         => ''
+                'thumbnail' => '',
+                'url' => ''
             );
         }
 
         $sum = 0;
         foreach ($products as $product) {
-            $sum += $product['price']*$product['quantity'];
+            $sum += $product['price'] * $product['quantity'];
         }
 
         $redirect_url = WC()->api_request_url(strtolower(get_class($this)));
@@ -900,30 +902,31 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         $address = $customer_order->billing_address_1;
         $addressNumber = $customer_order->billing_address_2;
         $this->payment_parameters = array(
-            "channel"        => 'wooCommerce',
-            "amount"         => number_format(($this->amount - $fee), 2, '.', ''),
-            "fee"            => number_format($customer_order->get_total_shipping(), 2, '.', ''),
-            "order_id"       => $customer_order->id,
-            "currency"       => get_woocommerce_currency(),
-            "cart"           => $products,
+            "channel" => 'wooCommerce',
+            "amount" => number_format(($this->amount - $fee), 2, '.', ''),
+            "fee" => number_format($customer_order->get_total_shipping(), 2, '.', ''),
+            "order_id" => $customer_order->id,
+            "currency" => get_woocommerce_currency(),
+            "cart" => $products,
             'payment_method' => $payment_method,
-            "first_name"     => $customer_order->billing_first_name,
-            "last_name"      => $customer_order->billing_last_name,
-            "city"           => $customer_order->billing_city,
-            "zip"            => $customer_order->billing_postcode,
-            "street"         => $customer_order->billing_address_1 . ' ' . $customer_order->billing_address_2 ,
-            "country"        => $customer_order->billing_country,
-            "email"          => $customer_order->billing_email,
-            "phone"          => $customer_order->billing_phone,
-            "success_url"    => $redirect_url . "type=success&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "failure_url"    => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "cancel_url"     => $redirect_url . "type=cancel",
-            "notice_url"     => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "plugin_version" => "1.3.6"
+            "first_name" => $customer_order->billing_first_name,
+            "last_name" => $customer_order->billing_last_name,
+            "city" => $customer_order->billing_city,
+            "zip" => $customer_order->billing_postcode,
+            "street" => $customer_order->billing_address_1 . ' ' . $customer_order->billing_address_2,
+            "country" => $customer_order->billing_country,
+            "email" => $customer_order->billing_email,
+            "phone" => $customer_order->billing_phone,
+            "success_url" => $redirect_url . "type=success&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
+            "failure_url" => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
+            "cancel_url" => $redirect_url . "type=cancel",
+            "notice_url" => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
+            "plugin_version" => "1.3.7"
         );
     }
 
-    function export_products() {
+    function export_products()
+    {
 
         /*$post = array(
             'post_author' => $user_id,
