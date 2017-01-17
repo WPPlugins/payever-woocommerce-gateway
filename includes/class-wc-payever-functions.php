@@ -249,13 +249,19 @@ function getPayeverApi()
          $paymentCode = str_replace("payever_", "", $payever_payment);
          $paymentData["enabled"] = "yes";
          update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
+         $can_update = false;
 
          if($preparedPaymentOptions[$paymentCode]["enabled"] == "active") {
              foreach($optionsKeys as $key) {
-                 $paymentData[$key] = $preparedPaymentOptions[$paymentCode][$key];
+                 if(empty(trim($paymentData[$key]))) {
+                     $paymentData[$key] = $preparedPaymentOptions[$paymentCode][$key];
+                     $can_update = true;
+                 }
              }
 
-             update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
+             if($can_update) {
+                 update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
+             }
 
              $option_name = 'woocommerce_'.$payever_payment.'_icon';
              $upload_dir = wp_upload_dir();
@@ -452,6 +458,59 @@ function groupByLang($translations) {
     );
  }
 
+ function wc_payever_payment_titles() {
+     return array(
+         'paymill_directdebit' => array(
+             'en' => 'Direct Debit',
+             'de' => 'Lastschrift'
+         ),
+         'payever_sofort' => array(
+             'en' => 'Sofort Banking',
+             'de' => 'Sofort'
+         ),
+         'paymill_creditcard' => array(
+             'en' => 'Paymill Credit Card',
+             'de' => 'Paymill Kreditkarte'
+         ),
+         'paymill_creditcard' => array(
+             'en' => 'Paymill Credit Card',
+             'de' => 'Paymill Kreditkarte'
+         ),
+         'santander_installment_no' => array(
+             'en' => 'Santander Installment Nordics',
+             'de' => 'Santander Ratenkauf Nordics'
+         ),
+         'santander_installment_dk' => array(
+             'en' => 'Santander Installment Denmark',
+             'de' => 'Santander Ratenkauf Denmark'
+         ),
+         'santander_installment_se' => array(
+             'en' => 'Santander Installment Sweden',
+             'de' => 'Santander Ratenkauf Sweden'
+         ),
+         'santander_installment' => array(
+             'en' => 'Santander Installment',
+             'de' => 'Santander Ratenkauf'
+         ),
+         'santander_invoice_no' => array(
+             'en' => 'Santander Invoice Nordics',
+             'de' => 'Santander Faktura'
+         ),
+         'paypal' => array(
+             'en' => 'PayPal',
+             'de' => 'PayPal'
+         ),
+         'invoice' => array(
+             'en' => 'Invoice',
+             'de' => 'Rechnungskauf'
+         ),
+         'stripe' => array(
+             'en' => 'Credit Card',
+             'de' => 'Kreditkarte'
+         )
+     );
+ }
+
  /**
   * Forms the payever payment details
   *
@@ -459,80 +518,85 @@ function groupByLang($translations) {
   * @return array
   */
  function wc_payever_payment_details() {
+
+    $lang = explode("_", get_locale());
+    $lang = $lang[0];
+    $titles = wc_payever_payment_titles();
+
     return array(
         'payever_paymill_directdebit' => array(
             'payment_key'     => 'paymill_directdebit',
-            'payment_name'    => 'Direct Debit',
+            'payment_name'    => $titles['paymill_directdebit'][$lang],
             'payment_logo'    => 'lastschrift_smll11.png',
             'currency'        => array('EUR'),
             'countries'       => array('DE'),
         ),
         'payever_sofort' => array(
             'payment_key'        => 'sofort',
-            'payment_name'       => 'Sofort Banking',
+            'payment_name'       => $titles['sofort'][$lang],
             'payment_logo'       => 'Sofort_small1.png',
             'currency'           => array('EUR'),
             'countries'          => array('BE', 'NL', 'CH', 'HU', 'DE', 'AT', 'SK', 'GB', 'IT', 'PL', 'ES'),
         ),
         'payever_paymill_creditcard' => array(
             'payment_key'       => 'paymill_creditcard',
-            'payment_name'      => 'Paymill Credit Card',
+            'payment_name'      => $titles['paymill_creditcard'][$lang],
             'payment_logo'      => 'payever_stripe1.png',
             'currency'          => array('any'),
             'countries'         => array('any'),
         ),
         'payever_santander_installment_no' => array(
             'payment_key'       => 'santander_installment_no',
-            'payment_name'      => 'Santander Ratenkauf Nordics',
+            'payment_name'      => $titles['santander_installment_no'][$lang],
             'payment_logo'      => 'Santander2.png',
             'currency'          => array('EUR', 'NOK'),
             'countries'         => array('NO'),
         ),
         'payever_santander_installment_dk' => array(
             'payment_key'       => 'santander_installment_dk',
-            'payment_name'      => 'Santander Ratenkauf Denmark',
+            'payment_name'      => $titles['santander_installment_dk'][$lang],
             'payment_logo'      => 'Santander2.png',
             'currency'          => array('DKK'),
             'countries'         => array('DK'),
         ),
         'payever_santander_installment_se' => array(
             'payment_key'       => 'santander_installment_se',
-            'payment_name'      => 'Santander Ratenkauf Sweden',
+            'payment_name'      => $titles['santander_installment_se'][$lang],
             'payment_logo'      => 'Santander2.png',
             'currency'          => array('SEK'),
             'countries'         => array('SE'),
         ),
         'payever_santander_installment' => array(
             'payment_key'       => 'santander_installment',
-            'payment_name'      => 'Santander Installment',
+            'payment_name'      => $titles['santander_installment'][$lang],
             'payment_logo'      => 'Santander2.png',
             'currency'          => array('EUR'),
             'countries'         => array('DE'),
         ),
         'payever_santander_invoice_no' => array(
             'payment_key'       => 'santander_invoice_no',
-            'payment_name'      => 'Santander Invoice Nordics',
+            'payment_name'      => $titles['santander_invoice_no'][$lang],
             'payment_logo'      => 'Santander2.png',
             'currency'          => array('EUR', 'NOK'),
             'countries'         => array('NO'),
         ),
         'payever_paypal' => array(
             'payment_key'       => 'paypal',
-            'payment_name'      => 'Paypal',
+            'payment_name'      => $titles['paypal'][$lang],
             'payment_logo'      => 'paypal_small1.png',
             'currency'          => array('any'),
             'countries'         => array('any'),
         ),
         'payever_invoice' => array(
             'payment_key'     => 'invoice',
-            'payment_name'    => 'Invoice',
+            'payment_name'    => $titles['invoice'][$lang],
             'payment_logo'    => 'rechnung1.png',
             'currency'        => array('EUR'),
             'countries'       => array('DE'),
         ),
         'payever_stripe' => array(
             'payment_key'    => 'stripe',
-            'payment_name'   => 'Credit Card',
+            'payment_name'   => $titles['stripe'][$lang],
             'payment_logo'   => 'payever_stripe1.png',
             'currency'       => array('any'),
             'countries'      => array('any'),
