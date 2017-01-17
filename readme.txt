@@ -108,5 +108,7 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 = 1.3.8 =
 * Corrected plugin url.
 
+= 1.3.9 =
+* Changed plugin url.
 
 

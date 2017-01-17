@@ -42,7 +42,7 @@
      * @return string
      */
     function pe_plugin_url() {
-        return untrailingslashit( plugins_url( '', __FILE__ ));
+        return untrailingslashit( plugins_url( 'payever-woocommerce-gateway' ));
     }
  }
 

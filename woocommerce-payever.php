@@ -81,7 +81,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 $this->addToLog('shop_order: ' . print_r($orderId, true));
                 $callback_url = $this->payeverRetrievePayment($orderId, $paymentId, $at);
                 echo $callback_url;
-                exit();
+                exit;
                 break;
             case 'express':
                 $destination['country'] = sanitize_text_field($params['info']['billing']['country']);
@@ -921,7 +921,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             "failure_url" => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
             "cancel_url" => $redirect_url . "type=cancel",
             "notice_url" => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "plugin_version" => "1.3.8"
+            "plugin_version" => "1.3.9"
         );
     }
 
