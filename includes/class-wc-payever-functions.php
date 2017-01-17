@@ -42,17 +42,7 @@
      * @return string
      */
     function pe_plugin_url() {
-        return untrailingslashit( plugins_url( '/woocommerce-payever-gateway' ) ); // !!!!!!!!!!!!!!!!!
-    }
-
-    /**
-     * Get the plugin path.
-     *
-     * @param none
-     * @return string
-     */
-    function pe_plugin_path() {
-        return untrailingslashit( plugin_dir_path( PE_PLUGIN_FILE ) );
+        return untrailingslashit( plugins_url( '', __FILE__ ));
     }
  }
 
