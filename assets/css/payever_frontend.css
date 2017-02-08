@@ -7,7 +7,6 @@ label[for*=payment_method_payever] {
     display: inline-block;
     height: 25px;
     line-height: 25px;
-    width: 100%;
 }
 
 input[idr*=payment_method_payever] {

@@ -3,7 +3,6 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
-
 class Payever_Payment_Gateway extends WC_Payment_Gateway
 {
     var $payever_log;
@@ -17,6 +16,9 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
     public function __construct()
     {
+        if ( ! isset( $_SESSION ) )
+            session_start();
+
         $this->current_payment_id = $this->id;
         $this->payment_details = wc_payever_payment_details();
         $this->global_settings = wc_payever_global_configurations();
@@ -38,6 +40,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         //add_action('init', array($this, 'check_payever_callback'));
         add_action('woocommerce_api_payever_export_products', array(&$this, 'export_products'));
         add_action('woocommerce_api_' . strtolower(get_class($this)), array(&$this, 'check_payever_callback'));
+        add_action('woocommerce_api_synchronization', array(&$this, 'synchronization'));
         if (version_compare(WOOCOMMERCE_VERSION, '2.0.0', '>=')) {
             add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
         } else {
@@ -48,7 +51,45 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         add_action('woocommerce_thankyou_' . $this->current_payment_id, array(&$this, 'thankyou_page'));
         add_action('woocommerce_receipt_' . $this->current_payment_id, array(&$this, 'receipt_page'));
 
+        add_action( 'admin_notices', array(&$this, 'synchronization_admin_notices') );
+
         wc_payever_clear_session_fragments();
+    }
+
+    function synchronization() {
+        $validation = wc_payever_global_validation($this->global_settings);
+        if ($validation) {
+            $error_messages = '';
+            for($i = 0; $i < count($validation); $i++) {
+                if($i > 0) {
+                    $error_messages .= ' and ';
+                }
+                $error_messages .= __($validation[$i], 'wc-payever');
+            }
+        }
+        if(!empty($error_messages)) {
+            $_SESSION['payever_error_msg'] = $error_messages;
+        } else {
+            $_SESSION['payever_msg'] = __( 'Your settings have been synchronized with your payever account.', 'wc-payever' );
+        }
+        $this->web_redirect(admin_url('admin.php?page=wc-settings&tab=payever_settings'));
+        exit();
+    }
+
+    function synchronization_admin_notices() {
+        if ( array_key_exists( 'payever_error_msg', $_SESSION )) {?>
+            <div class="error">
+                <p><?php echo $_SESSION['payever_error_msg']; ?></p>
+            </div>
+            <?php unset( $_SESSION['payever_error_msg'] );
+        } elseif ( array_key_exists( 'payever_msg', $_SESSION )) { ?>
+            <div class="notice notice-success is-dismissible">
+                <p><?php echo $_SESSION['payever_msg']; ?></p>
+            </div>
+            <?php unset( $_SESSION['payever_msg'] ); ?>
+        <?php }
+        ?>
+        <?php
     }
 
     function check_payever_callback()
@@ -149,10 +190,9 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
     public function getShippingRates($destination)
     {
-
         global $woocommerce;
         $package['contents'] = $woocommerce->cart->get_cart();    // Items in the package
-        $package['contents_cost'] = 0;            // Cost of items in the package, set below
+        $package['contents_cost'] = 0;                            // Cost of items in the package, set below
         $package['applied_coupons'] = $woocommerce->cart->applied_coupons;
         $package['user']['ID'] = get_current_user_id();
         $package['destination'] = $destination;
@@ -199,15 +239,15 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 $isProgress = false;
                 if (isset($retrievePayment->result->payment_details->specific_status)) {
                     $response_status = $retrievePayment->result->payment_details->specific_status;
-                    if ($response_status == 'STATUS_SANTANDER_IN_PROCESS' && $response_status == 'PENDING') {
-                        $isProgress = true;
-                    }
                 } else {
                     $response_status = $retrievePayment->result->status;
                 }
                 $response_status = $payeverApi->getPayeverStatus($response_status);
                 if ($response_status == false) {
                     $response_status = $retrievePayment->result->status;
+                }
+                if ($response_status == 'STATUS_IN_PROCESS') {
+                    $isProgress = true;
                 }
                 $status_mapping = wc_payever_status_mapping();
 
@@ -299,7 +339,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
     public function getActualShippingRate($shipping)
     {
-
         $methods = $this->shippingRates;
         return $methods[$shipping['id']];
     }
@@ -737,7 +776,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                             message: "' . esc_js(__('After the successful verification, you will be redirected to payever secure order page to proceed with the payment', 'wc-payever')) . '",
                             baseZ: 99999,
                             overlayCSS: { background: "#fff", opacity: 0.6 },
-                            css: { padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"}
+                            css: { 1padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"}
                         } );
                         jQuery("#submit_payever_payment_form").click();
                     ');
@@ -896,11 +935,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             );
         }*/
 
-        //echo $sum.' + '.number_format($customer_order->get_total_shipping(), 2, '.', '').' = '.number_format($this->amount, 2, '.', ''); exit();
-
         $this->currency_format($customer_order->order_total);
-        $address = $customer_order->billing_address_1;
-        $addressNumber = $customer_order->billing_address_2;
         $this->payment_parameters = array(
             "channel" => 'wooCommerce',
             "amount" => number_format(($this->amount - $fee), 2, '.', ''),
@@ -921,7 +956,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             "failure_url" => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
             "cancel_url" => $redirect_url . "type=cancel",
             "notice_url" => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "plugin_version" => "1.3.10"
+            "plugin_version" => "1.3.11"
         );
     }
 

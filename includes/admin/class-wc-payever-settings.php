@@ -41,28 +41,25 @@ class Payever_Settings
         add_action('woocommerce_settings_tabs_payever_settings', array(__CLASS__, 'payever_settings_page'));
         add_action('woocommerce_admin_field_check_payever_button', array(__CLASS__, 'check_payever_button'));
         add_action('woocommerce_update_options_payever_settings', array(__CLASS__, 'update_payever_settings'));
-        //add_action( 'wp_ajax_contact-us', array(__CLASS__, 'contact_us_requested'));
-        //add_action( 'wp_ajax_nopriv_contact-us', array(__CLASS__, 'contact_us_requested'));
-        add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue_scripts'));
-    }
 
-    public function contact_us_requested() {
-        check_ajax_referer( 'contact-us', 'security' );
-        echo 'TEST';
-        die();
+        add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue_scripts'));
     }
 
     /**
      * Output check_payever_button settings.
      */
-    public function check_payever_button()
+    public static function check_payever_button()
     { ?>
         <tr valign="top" class="">
-            <th class="titledesc" scope="row"><?php echo __('Get default data', 'wc-payever') ?></th>
+            <th class="titledesc" scope="row"><?php echo __('Synchronization', 'wc-payever') ?></th>
             <td class="forminp">
                 <fieldset>
                     <label for="payever_enable_more_info_link">
-                        <input type="button" value="<?php echo __('Get default data', 'wc-payever') ?>" class="" id="payever_check_payever_button" name="payever_check_payever_button">
+                        <input type="button" class="button-primary" onClick="location.href='<?php echo WC()->api_request_url('synchronization'); ?>'" value="<?php echo __('Synchronize', 'wc-payever') ?>" name="payever_check_payever_button">
+                        <span class="description">
+                        <br>
+                            <?php echo __('You need to save settings before synchronization', 'wc-payever') ?>
+                        </span>
                     </label>
                 </fieldset>
             </td>
@@ -133,23 +130,6 @@ class Payever_Settings
      */
     public static function validate_configuration($request)
     {
-        foreach ($request as $k => $v) {
-            $key = str_replace('payever_', '', $k);
-            $options[$key] = $v;
-        }
-
-        $validation = wc_payever_global_validation($options);
-        if ($validation) {
-            $error_messages = '';
-            for($i = 0; $i < count($validation); $i++) {
-                if($i > 0) {
-                    $error_messages .= ' and ';
-                }
-                $error_messages .= __($validation[$i], 'wc-payever');
-            }
-            return __($error_messages, 'wc-payever');
-        }
-            //return __('Please fill in all the mandatory fields', 'wc-payever');
         return '';
     }
 
@@ -236,6 +216,12 @@ class Payever_Settings
                     'default' => 'payever-1'
                 ),
                 array(
+                    'title' => __('Synchronization', 'wc-payever'),
+                    'desc'  => '<br/>' . __('Synchronization', 'wc-payever'),
+                    'id'    => self::$option_prefix . '_synchronization',
+                    'type'  => 'check_payever_button',
+                ),
+                array(
                     'title'   => __('Display only active payment methods in settings', 'wc-payever'),
                     'desc'    => '<br/>' . __('Display only active payment methods in settings', 'wc-payever'),
                     'id'      => self::$option_prefix . '_display_active_payments',
@@ -315,13 +301,7 @@ class Payever_Settings
                     'css'   => 'width:25em;',
                     'type'  => 'checkbox',
                     'desc'  => '<br/>' . sprintf(__('payever payment events log in the mentioned path <code>%s.txt</code>', 'wc-payever'), $logpath),
-                )/*,
-                array(
-                    'title' => __('Choose UI Integration Mode', 'wc-payever'),
-                    'desc'  => '<br/>' . __('UI Integration Mode', 'wc-payever'),
-                    'id'    => self::$option_prefix . '_ui_mode',
-                    'type'  => 'check_payever_button',
-                )*/)
+                ))
         );
         return apply_filters('woocommerce_' . self::$tab_name, $settings);
     }

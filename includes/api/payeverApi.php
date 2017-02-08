@@ -134,8 +134,12 @@ class payeverApi {
 		return $this->getBaseURL() . self::API_SUB_REFUND_PAYMENT . '/' . $paymentId;
 	}
 
-    public function getListPaymentOptionsURL($slug, $channel) {
-        return $this->getBaseURL() . self::API_SUB_LIST_PAYMENT_OPTIONS . '/' . $slug . '/' .'payment-options' . '/' . $channel;
+    public function getListPaymentOptionsURL($slug, $channel, $locale) {
+		$locale = "";
+		if(!empty($lang)) {
+			$locale .= "?_locale=$lang";
+		}
+        return $this->getBaseURL() . self::API_SUB_LIST_PAYMENT_OPTIONS . '/' . $slug . '/' .'payment-options' . '/' . $channel . $locale;
     }
 	
 	public function jsonSaveDecode($stringJson) 
@@ -144,10 +148,8 @@ class payeverApi {
 
 		if (function_exists('json_last_error')) {
 			if (json_last_error() != JSON_ERROR_NONE) {
-				$this->addError(self::ERROR_FAILED_JSON_DECODE
-					. ' ' . json_last_error() 
-					// . ' ' . json_last_error_msg()
-					);
+				//$this->addError(self::ERROR_FAILED_JSON_DECODE. ' ' . json_last_error() // . ' ' . json_last_error_msg());
+				return false;
 			}
 		}
 
@@ -390,10 +392,7 @@ class payeverApi {
 	}
 
     public function getListPaymentOptions($slug, $channel, $lang = '') {
-        $url = $this->getListPaymentOptionsURL($slug, $channel);
-		if(!empty($lang)) {
-			$url .= "?_locale=$lang";
-		}
+        $url = $this->getListPaymentOptionsURL($slug, $channel, $lang);
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);

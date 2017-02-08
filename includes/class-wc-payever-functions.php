@@ -169,12 +169,12 @@
     }
  }
 
- function wc_payever_clear_info() {
+function wc_payever_clear_info() {
      wc_clear_notices();
      $_SESSION['errors']   = array();
      $_SESSION['messages'] = array();
      $_SESSION['info']     = array();
- }
+}
 
 function getPayeverApi()
 {
@@ -253,11 +253,12 @@ function getPayeverApi()
 
          if($preparedPaymentOptions[$paymentCode]["enabled"] == "active") {
              foreach($optionsKeys as $key) {
-                 if(empty(trim($paymentData[$key]))) {
+                 if($paymentData[$key] != $preparedPaymentOptions[$paymentCode][$key]) {
                      $paymentData[$key] = $preparedPaymentOptions[$paymentCode][$key];
                      $can_update = true;
                  }
              }
+
 
              if($can_update) {
                  update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
@@ -308,11 +309,6 @@ function getPayeverApi()
              update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
          }
      }
-
-     /*$attachments = array('/homepages/40/d595034375/htdocs/clickandbuilds/DieChiliSinfonie/wp-content/uploads/wc-logs/debugpayeverpayments-0ffac3bf8176d8255678b89f1616330b.log.txt');
-     $headers = 'From: My Name <myname@mydomain.com>' . "\r\n";
-
-     wp_mail('gnusmusigor@mail.ru', 'Тема', 'Содержание', $headers, $attachments);*/
 
      if($error) {
          //wc_payever_display_info(sprintf(__('Failed to update thumbnails for payment methods, permission denied in %s', 'wc-payever'), $payever_dirname));
@@ -507,6 +503,10 @@ function groupByLang($translations) {
          'stripe' => array(
              'en' => 'Credit Card',
              'de' => 'Kreditkarte'
+         ),
+         'sofort' => array(
+             'en' => 'SOFORT Banking',
+             'de' => 'Sofort?berweisung'
          )
      );
  }

@@ -3,7 +3,7 @@
 Plugin Name: payever - WooCommerce Gateway
 Plugin URI: http://payever.de/
 Description: Extends WooCommerce by Adding the payever Gateway.
-Version: 1.3.10
+Version: 1.3.11
 Author: payever
 Author URI: http://payever.de/
 */
@@ -12,6 +12,7 @@ Author URI: http://payever.de/
 
 add_action('plugins_loaded', 'wc_payever_init', 0);
 
+ob_start();
 
 $payever_payments = array('payever_paymill_directdebit', 'payever_sofort', 'payever_paymill_creditcard', 'payever_santander_installment', 'payever_santander_installment_no', 'payever_santander_installment_dk', 'payever_santander_installment_se', 'payever_santander_invoice_no', 'payever_paypal', 'payever_invoice', 'payever_stripe');
 /**
@@ -104,5 +105,7 @@ function wc_payever_init()
     require_once( dirname(__FILE__) .'/classes/class.wc-payever-order-changes.php' );
     new WC_Payever_Order_Changes();
 
+    //require_once( dirname(__FILE__) .'/includes/woocommerce-payever-synchronization.php' );
+    //new Synchronization();
 }
 
