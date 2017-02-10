@@ -331,16 +331,16 @@ function wc_get_active_payments($paymentOptions) {
 
 function wc_prepare_payment_options($paymentOptions) {
     $preparedPaymentOptions = array();
+    $currencies = getCurrencies();
     foreach($paymentOptions as $paymentOption) {
         //$paymentData = get_option( 'woocommerce_'.$paymentOption->payment_method.'_settings' );
         $preparedPaymentOptions[$paymentOption->payment_method] = array(
             'enabled' => $paymentOption->status,
             'title' => $paymentOption->name,
             'description' => trim(wp_strip_all_tags ($paymentOption->description_offer)),
-            'min_order_total' => $paymentOption->min,
-            'max_order_total' => $paymentOption->max,
+            'min_order_total' => ceil(convertToCurrency($paymentOption->min, $currencies)),
+            'max_order_total' => floor(convertToCurrency($paymentOption->max, $currencies)),
             'icon' => $paymentOption->thumbnail1,
-            //'accept_fee' => ($paymentOption->accept_fee == 'true') ? "no" : "yes",
             'accept_fee' => ($paymentOption->accept_fee) ? 'yes' : 'no',
             'variable_fee' => $paymentOption->variable_fee,
             'fee' => $paymentOption->fixed_fee
@@ -348,6 +348,25 @@ function wc_prepare_payment_options($paymentOptions) {
     }
 
     return $preparedPaymentOptions;
+}
+
+function convertToCurrency($amount, $currencies)
+{
+    $baseCurrency = get_woocommerce_currency();
+    return $currencies[$baseCurrency] * $amount;
+}
+
+function getCurrencies()
+{
+    $payeverApi = getPayeverApi();
+    $response = $payeverApi->getCurrencies();
+
+    $ret = array();
+    foreach ($response AS $curr) {
+        $ret[$curr->code] = $curr->rate;
+    }
+
+    return $ret;
 }
 
 function groupByLang($translations) {
