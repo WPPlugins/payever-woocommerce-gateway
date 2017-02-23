@@ -26,13 +26,14 @@ class payeverApi {
 	const API_SUB_URL_AUTH          = 'oauth/v2/token';
 	const API_SUB_CREATE_PAYMENT    = 'api/payment';
 	const API_SUB_RETRIEVE_PAYMENT  = 'api/payment';
+	const API_SUB_CANCEL_PAYMENT  = 'api/payment/cancel';
 	const API_SUB_REFUND_PAYMENT    = 'api/payment/refund';
 	const API_SUB_CURRENCY          = 'api/rest/v1/currency';
-
 	const API_SUB_LIST_PAYMENT_OPTIONS   = 'api/shop';
 	const API_GRAND_TYPE     = 'http://www.payever.de/api/payment';
 	const API_CREATE_PAYMENT = 'API_CREATE_PAYMENT';
 	const API_PAYMENT_INFO   = 'API_PAYMENT_INFO';
+	const API_PAYMENT_ACTIONS = 'API_PAYMENT_ACTIONS';
 
 	const ERROR_WRONG_CLIENT_DATA  = 'API ERROR: Wrong client id or client secret';
 	const ERROR_FAILED_JSON_DECODE = 'JSON DECODE ERROR: ';
@@ -132,6 +133,10 @@ class payeverApi {
 
 	public function getRetrievePaymentURL($paymentId) {
 		return $this->getBaseURL() . self::API_SUB_RETRIEVE_PAYMENT . '/' . $paymentId;
+	}
+
+	public function getCancelPaymentURL($paymentId) {
+		return $this->getBaseURL() . self::API_SUB_CANCEL_PAYMENT . '/' . $paymentId;
 	}
 
 	public function getRefundPaymentURL($paymentId) {
@@ -467,5 +472,40 @@ class payeverApi {
 			}
 		}
 		return false;
+	}
+
+	public function cancelPaymentRequest($paymentId) {
+
+		$url = $this->getCancelPaymentURL($paymentId);
+		$this->addRequest($url, 'cancelPayment');
+
+		if (!empty($this->_lastAuthenticationResponse) && $accessToken = $this->_lastAuthenticationResponse->access_token) {
+			$ch = curl_init();
+			curl_setopt($ch, CURLOPT_URL, $url);
+			curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Bearer ' . $accessToken));
+			curl_setopt($ch, CURLOPT_HEADER, 0);
+			curl_setopt($ch, CURLOPT_POST, 0);
+			curl_setopt($ch, CURLOPT_POSTFIELDS, array());
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+			curl_setopt($ch, CURLOPT_HTTP_VERSION, 1.1);
+
+			//execute post
+			$result = curl_exec($ch);
+			curl_close($ch);
+
+			$lastRetrievePaymentResponse = $this->jsonSaveDecode($result);
+			if (!empty($lastRetrievePaymentResponse->error)) {
+				$this->addError($lastRetrievePaymentResponse->error . ' : ' . $lastRetrievePaymentResponse->error_description);
+				$this->_lastRetrievePaymentResponse = false;
+			} else {
+				$this->_lastRetrievePaymentResponse = $lastRetrievePaymentResponse;
+			}
+
+			return $this->_lastRetrievePaymentResponse;
+		}
 	}
 }

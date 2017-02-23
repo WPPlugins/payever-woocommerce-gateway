@@ -211,7 +211,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
     public function payeverRetrievePayment($orderId, $paymentId, $at)
     {
-
         $callback_url = esc_url(WC()->cart->get_cart_url());
 
         $payeverApi = $this->getPayeverApi();
@@ -956,7 +955,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             "failure_url" => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
             "cancel_url" => $redirect_url . "type=cancel",
             "notice_url" => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "plugin_version" => "1.3.12"
+            "plugin_version" => "1.4.0"
         );
     }
 

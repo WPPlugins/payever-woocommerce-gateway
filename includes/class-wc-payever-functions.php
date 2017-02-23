@@ -526,6 +526,10 @@ function groupByLang($translations) {
          'sofort' => array(
              'en' => 'SOFORT Banking',
              'de' => 'Sofort?berweisung'
+         ),
+         'payex_faktura' => array(
+             'en' => 'PayEx Invoice',
+             'de' => 'PayEx Faktura'
          )
      );
  }
@@ -619,6 +623,13 @@ function groupByLang($translations) {
             'payment_logo'   => 'payever_stripe1.png',
             'currency'       => array('any'),
             'countries'      => array('any'),
+        ),
+        'payever_payex_faktura' => array(
+            'payment_key'    => 'payex_faktura',
+            'payment_name'   => $titles['payex_faktura'][$lang],
+            'payment_logo'   => 'payex_faktura.png',
+            'currency'       => array('SEK', 'NOK'),
+            'countries'      => array('SE', 'NO'),
         )
     );
  }

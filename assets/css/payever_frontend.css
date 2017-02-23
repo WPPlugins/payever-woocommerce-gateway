@@ -32,6 +32,7 @@ input[idr*=payment_method_payever] {
 .payment_method_payever_santander_installment_se,
 .payment_method_payever_paypal,
 .payment_method_payever_invoice,
+.payment_method_payever_payex_faktura
 .payment_method_payever_stripe {
     clear: both;
 }
