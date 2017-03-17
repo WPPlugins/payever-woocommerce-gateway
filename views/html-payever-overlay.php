@@ -15,6 +15,7 @@ $methods['paypal'] = 'WC_Gateway_Payever_Paypal';
 $methods['invoice'] = 'WC_Gateway_Payever_Invoice';
 $methods['stripe'] = 'WC_Gateway_Payever_Creditcard';
 $methods['payex_faktura'] = 'WC_Gateway_Payever_Payex_Faktura';
+$methods['payex_creditcard'] = 'WC_Gateway_Payever_Payex_Creditcard';
 
 $callback_base_url = WC()->api_request_url(strtolower($methods[$global_settings['installment_slug']]));
 $callback_base_url .= strpos($callback_base_url, "?") ? '&' : '?';

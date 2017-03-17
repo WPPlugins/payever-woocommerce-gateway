@@ -29,7 +29,6 @@
         endif;
     }
 
-
      function enqueue_styles() {
          wp_register_style('payever_admin', PE_Fns()->pe_plugin_url() . '/assets/css/payever_frontend.css', '');
          wp_enqueue_style('payever_admin');
@@ -184,7 +183,6 @@ function getPayeverApi()
         'environment' => isset($_REQUEST['payever_environment']) ? $_REQUEST['payever_environment'] : get_option('payever_environment')
     );
 
-
     switch ($settings['environment']) {
         case 0:
             $environment = payeverApi::LIVE_MODE;
@@ -253,12 +251,11 @@ function getPayeverApi()
 
          if($preparedPaymentOptions[$paymentCode]["enabled"] == "active") {
              foreach($optionsKeys as $key) {
-                 if($paymentData[$key] != $preparedPaymentOptions[$paymentCode][$key]) {
+                 if($paymentData[$key] !== $preparedPaymentOptions[$paymentCode][$key]) {
                      $paymentData[$key] = $preparedPaymentOptions[$paymentCode][$key];
                      $can_update = true;
                  }
              }
-
 
              if($can_update) {
                  update_option( 'woocommerce_'.$payever_payment.'_settings', $paymentData );
@@ -427,7 +424,6 @@ function groupByLang($translations) {
      return false;
  }
 
-
  /**
   * Fetch the global configuration values from the database
   *
@@ -530,6 +526,10 @@ function groupByLang($translations) {
          'payex_faktura' => array(
              'en' => 'PayEx Invoice',
              'de' => 'PayEx Faktura'
+         ),
+         'payex_creditcard' => array(
+             'en' => 'PayEx Credit Card',
+             'de' => 'PayEx Kreditkarte'
          )
      );
  }
@@ -630,6 +630,13 @@ function groupByLang($translations) {
             'payment_logo'   => 'payex_faktura.png',
             'currency'       => array('SEK', 'NOK'),
             'countries'      => array('SE', 'NO'),
+        ),
+        'payever_payex_creditcard' => array(
+            'payment_key'    => 'payex_creditcard',
+            'payment_name'   => $titles['payex_creditcard'][$lang],
+            'payment_logo'   => 'payex_creditcard.png',
+            'currency'       => array('any'),
+            'countries'      => array('any'),
         )
     );
  }

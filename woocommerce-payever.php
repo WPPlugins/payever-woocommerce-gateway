@@ -140,6 +140,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
                 exit;
                 break;
             default:
+
                 $cartItems = json_decode(stripslashes_deep($params['cart']), true);
 
                 $this->addToLog('Cart decoded: ' . print_r($cartItems, true));
@@ -344,7 +345,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
     public function createOrder($params)
     {
-
         if (isset($params['payment']['id'])) {
             $address = array(
                 'first_name' => sanitize_text_field($params['info']['personal']['firstname']),
@@ -416,7 +416,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
      */
     public function payever_admin_payment_settings()
     {
-
         $this->form_fields = array(
             'enabled' => array(
                 'title' => __('Enable / Disable', 'wc-payever'),
@@ -491,15 +490,17 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
 
         $this->method_title = 'payever ' . $this->payment_details[$this->current_payment_id]['payment_name'];
 
-        $this->title = sanitize_text_field($this->settings['title']);
-        $this->description = sanitize_text_field($this->settings['description']);
+        if($this->settings['enabled'] == 'yes') {
+            $this->title = sanitize_text_field($this->settings['title']);
+            $this->description = sanitize_text_field($this->settings['description']);
 
-        $this->accept_fee = $this->settings['accept_fee'];
-        $this->fee = floatval($this->settings['fee']);
-        $this->variable_fee = floatval($this->settings['variable_fee']);
+            $this->accept_fee = $this->settings['accept_fee'];
+            $this->fee = floatval($this->settings['fee']);
+            $this->variable_fee = floatval($this->settings['variable_fee']);
 
-        $this->min_amount = floatval($this->settings['min_order_total']);
-        $this->max_amount = floatval($this->settings['max_order_total']);
+            $this->min_amount = intval($this->settings['min_order_total']);
+            $this->max_amount = intval($this->settings['max_order_total']);
+        }
     }
 
     /**
@@ -512,9 +513,11 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
         global $woocommerce;
 
         $is_available = ('yes' === $this->enabled) ? true : false;
-        $countries = $this->payment_details[$this->current_payment_id]['countries'];
 
-        if (wc_get_page_id('checkout') == get_the_ID()) {
+        if (wc_get_page_id('checkout') == get_the_ID() && $is_available) {
+
+            $countries = $this->payment_details[$this->current_payment_id]['countries'];
+
             $billing_country = $woocommerce->customer->get_country();
             $shipping_country = $woocommerce->customer->get_shipping_country();
 
@@ -547,7 +550,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
      */
     protected function get_order_total()
     {
-
         $total = 0;
         $order_id = absint(get_query_var('order-pay'));
 
@@ -679,7 +681,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
      */
     public function process_payment($order_id)
     {
-
         global $woocommerce;
 
         $customer_order = new WC_Order($order_id);
@@ -839,7 +840,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
      */
     public function generate_payment_parameters($order_id, $auth)
     {
-
         $customer_order = new WC_Order($order_id);
 
         $payment_method = $this->payment_details[$this->current_payment_id]['payment_key'];
@@ -955,7 +955,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway
             "failure_url" => $redirect_url . "type=error&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
             "cancel_url" => $redirect_url . "type=cancel",
             "notice_url" => $redirect_url . "type=notice&paymentId=--PAYMENT-ID--&orderId=" . $order_id . '&at=' . $auth->access_token,
-            "plugin_version" => "1.4.1"
+            "plugin_version" => "1.4.2"
         );
     }
 
