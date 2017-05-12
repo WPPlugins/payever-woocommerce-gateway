@@ -5,7 +5,7 @@ Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, 
 
 Requires at least: 3.8
 Tested up to: 4.7
-Stable tag: 1.4.2
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -126,3 +126,5 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 = 1.4.2 =
 * Added PayEx Credit Card payment method.
 
+= 1.4.4 =
+* Implemented with payever new checkout.
