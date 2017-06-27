@@ -1,11 +1,11 @@
 === payever - WooCommerce Gateway ===
 Contributors: payever
-Donate link: https://payever.de/
+Donate link: https://getpayever.com/
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
 
 Requires at least: 3.8
-Tested up to: 4.7
-Stable tag: 1.4.4
+Tested up to: 4.8
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,13 +13,13 @@ With payever you can easily add all your preferred payment options to your check
 
 == Description ==
 
-With payever you can easily add all your preferred payment options to your checkout. Within minutes! More than 4000 merchants are using the innovative checkout for their daily payment needs. payever is part of the Microsoft Ventures Accelerator and was rewarded with the "Innovationspreis ePayment 2014". Find more about us: www.getpayever.com
+With payever you can easily add all your preferred payment options to your checkout. Within minutes! More than 4000 merchants are using the innovative checkout for their daily payment needs.
 
 It's easy to start!
 
-1) Download and install our free WooCommerce-Plugin
-2) Sign-Up to payever within seconds
-3) Choose your preferred payment methods
+1) Install our free WooCommerce-Plugin
+2) Register at payever
+3) Choose your preferred payment options
 
 Done.
 
@@ -27,7 +27,7 @@ Checkout at a glance!
 
 - Free and ready within minutes
 - Manage all payments directly from your store
-- All payment options
+- Offer all payment options
 - No setup fee, no monthly fee and no contract term
 - No hosting
 - No coding
@@ -35,34 +35,36 @@ Checkout at a glance!
 
 We offer all payment options!
 
-- payever Invoice
-- Santander Installments
-- Direct Debit
 - Credit Card
+- Direct Debit
+- Invoice
+- Santander Installments
+- Santander Invoice
 - SOFORT Banking
+- PayEx Credit Card and Invoice
 - PayPal
 
 == Installation ==
 
 
-1. Upload the plugin files to the `/wp-content/plugins/` directory, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the 'Plugins' screen in WordPress
-3. Use the WooCommerce->Settings->payever Global Configuration screen to configure the plugin
+1. Upload the plugin files to the `/wp-content/plugins/` directory, or install the plugin in the WordPress plugins screen directly.
+2. Activate the plugin in the 'Plugins' screen in WordPress
+3. Use the WooCommerce -> Settings -> payever Global Configuration screen to configure the plugin
 
 
 == Frequently Asked Questions ==
 
-= Do I have to use the whole checkout or can I only use parts of it? =
+= Do I have to use all payment options or can I only use parts of it? =
 
-It's your choice to select all you need. You can already increase your payment mix with one additional payment option.
+It's your choice to select any payment option you need. You can already increase your payment mix with one additional payment option.
 
 = Is payever really free? =
 
-Yes! You can even let your customers pay for transaction fees.
+Yes! You can even let your customers cover the transaction fee.
 
 = What makes payever different? =
 
-We offer a modern and highly customizable checkout. Besides the checkout we offer a broad range of own financial services you can use outside your store in emails or on Facebook.
+We offer a modern and highly customizable checkout. Besides the checkout we offer a broad range of e-commerce tools you can use outside your store.
 
 == Screenshots ==
 
@@ -128,3 +130,6 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 
 = 1.4.4 =
 * Implemented with payever new checkout.
+
+= 1.4.5 =
+* Integrated shipping functionality. Added setting "Default language in checkout"

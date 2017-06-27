@@ -501,6 +501,8 @@ function wc_payever_global_configurations() {
 		'display_payment_name'        => get_option( 'payever_display_payment_name' ),
 		'display_payment_icon'        => get_option( 'payever_display_payment_icon' ),
 		'display_payment_description' => get_option( 'payever_display_payment_description' ),
+		'shipped_status'              => get_option( 'payever_shipped_status' ),
+		'languages'              => get_option( 'payever_languages' ),
 		'enable_more_info_link'       => get_option( 'payever_enable_more_info_link' ),
 		'redirect_to_payever'         => get_option( 'payever_redirect_to_payever' ),
 		'active_overlay'              => get_option( 'payever_active_overlay' ),
@@ -721,7 +723,17 @@ function wc_payever_install_sandbox_api_keys() {
 function wc_payever_get_modes() {
 	return array(
 		'0' => __( 'Live', 'wc-payever' ),
-		'1' => __( 'Sandbox', 'wc-payever' ),
+		'1' => __( 'Sandbox', 'wc-payever' )/*,
+        '2' => __('Stage', 'wc-payever'),
+        '3' => __('Showroom1', 'wc-payever'),
+        '4' => __('Showroom2', 'wc-payever'),
+        '5' => __('Showroom3', 'wc-payever'),
+        '6' => __('Showroom4', 'wc-payever'),
+        '7' => __('Showroom5', 'wc-payever'),
+        '8' => __('Showroom6', 'wc-payever'),
+        '9' => __('Showroom7', 'wc-payever'),
+        '10' => __('Showroom8', 'wc-payever'),
+        '11' => __('Showroom9', 'wc-payever')*/
 	);
 }
 

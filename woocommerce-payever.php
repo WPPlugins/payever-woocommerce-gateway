@@ -384,6 +384,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 						$retrieve_payment->result->payment_details->application_number );
 				}
 				update_post_meta( $order_id, 'payment_id', $payment_id );
+				update_post_meta( $order_id, 'transaction_id', $payment_id );
 
 				$is_error = false;
 				switch ( $response_status ) {
@@ -539,7 +540,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
                 //-->
                 </script>
                 </head><body><noscript><meta http-equiv=\"refresh\" content=\"0;url={$url}\"></noscript></body></html>";
-
 	}
 
 	/**
@@ -923,17 +923,21 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					}
 
 					$redirect_mode = ( 'yes' == $this->global_settings['redirect_to_payever'] ) ? true : false;
-
+					$language = $this->global_settings['languages'];
+					if (empty($language)) {
+						$language = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
+					}
+					$redirect_url = $payment_request->redirect_url.'?_locale='.$language;
 					if ( $redirect_mode ) {
 						wc_enqueue_js( ' $.blockUI( { message: "' . esc_js( __( 'After the successful verification, you will be redirected to payever secure order page to proceed with the payment',
 								'wc-payever' ) ) . '", baseZ: 99999, overlayCSS: { background: "#fff", opacity: 0.6 }, css: { 1padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"} } ); jQuery("#submit_payever_payment_form").click(); ' );
 
-						echo '<form id="formpayever" action="' . esc_url( $payment_request->redirect_url ) . '" method="post" target="_top">' . implode( '',
+						echo '<form id="formpayever" action="' . esc_url( $redirect_url ) . '" method="post" target="_top">' . implode( '',
 								$payever_args_array ) . ' <input type="submit" class="button-alt" id="submit_payever_payment_form" value="' . esc_html__( 'Pay',
 								'wc-payever' ) . '" /><a class="button cancel" href="' . esc_url( $order->get_cancel_order_url() ) . '">' . esc_html__( 'Cancel',
 								'wc-payever' ) . '</a> </form>';
 					} else {
-						echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $payment_request->redirect_url ) . '" style="border:none;"></iframe>';
+						echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $redirect_url ) . '" style="border:none;"></iframe>';
 					} // End if().
 
 					WC()->session->set( 'payever_receipt_page', true );
@@ -1096,7 +1100,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.4',
+			'plugin_version' => '1.4.5',
 		);
 	}
 }

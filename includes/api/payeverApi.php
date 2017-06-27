@@ -42,6 +42,7 @@ class payeverApi {
 	const API_SUB_CREATE_PAYMENT = 'api/payment';
 	const API_SUB_RETRIEVE_PAYMENT = 'api/payment';
 	const API_SUB_CANCEL_PAYMENT = 'api/payment/cancel';
+	const API_SUB_SHIPPING_PAYMENT = 'api/payment/shipping-goods';
 	const API_SUB_REFUND_PAYMENT = 'api/payment/refund';
 	const API_SUB_CURRENCY = 'api/rest/v1/currency';
 	const API_SUB_LIST_PAYMENT_OPTIONS = 'api/shop';
@@ -167,6 +168,11 @@ class payeverApi {
 
 	public function getCancelPaymentURL( $paymentId ) {
 		return $this->getBaseURL() . self::API_SUB_CANCEL_PAYMENT . '/' . $paymentId;
+	}
+
+	public function getShippingPaymentURL($paymentId)
+	{
+		return $this->getBaseURL() . self::API_SUB_SHIPPING_PAYMENT . '/' . $paymentId;
 	}
 
 	public function getRefundPaymentURL( $paymentId ) {
@@ -503,6 +509,7 @@ class payeverApi {
 
 		$url = $this->getCancelPaymentURL( $paymentId );
 		$this->addRequest( $url, 'cancelPayment' );
+		$this->authenticationRequest(self::API_PAYMENT_ACTIONS);
 
 		if ( ! empty( $this->_lastAuthenticationResponse ) && $accessToken = $this->_lastAuthenticationResponse->access_token ) {
 			$ch = curl_init();
@@ -525,6 +532,46 @@ class payeverApi {
 			$lastRetrievePaymentResponse = $this->jsonSaveDecode( $result );
 			if ( ! empty( $lastRetrievePaymentResponse->error ) ) {
 				$this->addError( $lastRetrievePaymentResponse->error . ' : ' . $lastRetrievePaymentResponse->error_description );
+				$this->_lastRetrievePaymentResponse = false;
+			} else {
+				$this->_lastRetrievePaymentResponse = $lastRetrievePaymentResponse;
+			}
+
+			return $this->_lastRetrievePaymentResponse;
+		}
+	}
+
+	public function shippingPaymentRequest($params)
+	{
+		$url = $this->getShippingPaymentURL($params['paymentId']);
+
+		$this->addRequest($url, 'shippingPayment');
+		$this->authenticationRequest(self::API_PAYMENT_ACTIONS);
+
+		if (!empty($this->_lastAuthenticationResponse) && $accessToken = $this->_lastAuthenticationResponse->access_token) {
+			$ch = curl_init();
+			curl_setopt($ch, CURLOPT_URL, $url);
+			curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Bearer ' . $accessToken));
+			curl_setopt($ch, CURLOPT_HEADER, 0);
+			curl_setopt($ch, CURLOPT_POST, 0);
+			curl_setopt($ch, CURLOPT_POSTFIELDS, $params['shipping']);
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+			curl_setopt($ch, CURLOPT_HTTP_VERSION, 1.1);
+
+			//execute post
+			$result = curl_exec($ch);
+			curl_close($ch);
+
+			$lastRetrievePaymentResponse = $this->jsonSaveDecode($result);
+			if (!empty($lastRetrievePaymentResponse->error)) {
+				$this->addError($lastRetrievePaymentResponse->error . ' : ' . $lastRetrievePaymentResponse->error_description);
+				$this->_lastRetrievePaymentResponse = false;
+			} elseif ($lastRetrievePaymentResponse->call->status == 'failed') {
+				$this->addError($lastRetrievePaymentResponse->call->message);
 				$this->_lastRetrievePaymentResponse = false;
 			} else {
 				$this->_lastRetrievePaymentResponse = $lastRetrievePaymentResponse;
