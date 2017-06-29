@@ -1025,9 +1025,13 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				$url = get_permalink( $item['item_meta']['_product_id'][0] );
 			}
 
+			$price_incl = ( $price_ex + $tax ) / $qty;
+			$priceNetto = $price_ex / $qty;
 			$products[] = array(
 				'name'        => $item['name'],
-				'price'       => round( ( ( $price_ex + $tax ) / $qty ), 2 ),
+				'price'       => $price_incl,
+				'priceNetto'  => $priceNetto,
+				'vatRate'     => round(($price_incl / $priceNetto - 1), 2) * 100,
 				'quantity'    => $qty,
 				'description' => $post->post_excerpt,
 				'thumbnail'   => $thumbnail_url,
@@ -1080,10 +1084,11 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			$base_location = wc_get_base_location();
 			$country       = $base_location['country'];
 		}
+		$shippingAmount = $customer_order->get_total_shipping() + $customer_order->get_shipping_tax();
 		$this->payment_parameters = array(
 			'channel'        => 'wooCommerce',
 			'amount'         => number_format( ( $this->amount - $fee ), 2, '.', '' ),
-			'fee'            => number_format( $customer_order->get_total_shipping(), 2, '.', '' ),
+			'fee'            => number_format( $shippingAmount, 2, '.', '' ),
 			'order_id'       => $order_id,
 			'currency'       => get_woocommerce_currency(),
 			'cart'           => $products,
@@ -1100,7 +1105,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.5',
+			'plugin_version' => '1.4.6',
 		);
 	}
 }

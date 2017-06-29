@@ -76,9 +76,9 @@ if ( ! class_exists( 'WC_Payever_Fees' ) ) :
 			}
 
 			$current_gateway = WC()->session->chosen_payment_method;
-			$subtotal        = $cart->cart_contents_total;
-			$shipping        = $cart->shipping_total;
-			$total           = $subtotal + $shipping;
+			$subtotal        = $cart->subtotal;
+			$shipping        = $cart->shipping_total + $cart->shipping_taxes[1];
+			$total           = $subtotal + $shipping - $cart->discount_cart - $cart->discount_cart_tax;
 
 			$this->current_gateway = $current_gateway; //Note: this is an object
 

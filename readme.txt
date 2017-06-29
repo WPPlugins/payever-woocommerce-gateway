@@ -5,7 +5,7 @@ Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, 
 
 Requires at least: 3.8
 Tested up to: 4.8
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 = 1.3.0 =
 * Added Santander Installment Sweden.
 
+= 1.4.0 =
+* Added method PayEx Faktura.
+
 == Upgrade Notice ==
 
 = 1.2.2 =
@@ -133,3 +136,6 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 
 = 1.4.5 =
 * Integrated shipping functionality. Added setting "Default language in checkout"
+
+= 1.4.6 =
+* Fixed bug with total amounts

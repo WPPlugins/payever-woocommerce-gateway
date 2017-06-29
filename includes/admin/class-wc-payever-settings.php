@@ -271,16 +271,16 @@ class Payever_Settings
                 'options' => wc_payever_get_modes()
             ),
             array(
-                'title' => __('Client Secrect *', 'wc-payever'),
-                'desc' => '<br/>' . __('Client Secrect Key.', 'wc-payever'),
-                'id' => self::$option_prefix . '_client_secrect',
+                'title' => __('Client ID *', 'wc-payever'),
+                'desc' => '<br/>' . __('Client ID Key.', 'wc-payever'),
+                'id' => self::$option_prefix . '_client_id',
                 'css' => 'width:25em;',
                 'type' => 'text'
             ),
             array(
-                'title' => __('Client ID *', 'wc-payever'),
-                'desc' => '<br/>' . __('Client ID Key.', 'wc-payever'),
-                'id' => self::$option_prefix . '_client_id',
+                'title' => __('Client Secrect *', 'wc-payever'),
+                'desc' => '<br/>' . __('Client Secrect Key.', 'wc-payever'),
+                'id' => self::$option_prefix . '_client_secrect',
                 'css' => 'width:25em;',
                 'type' => 'text'
             ),
