@@ -221,7 +221,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				wc_payever_display_info( __( 'Payment was canceled', 'wc-payever' ) );
 				$this->web_redirect( $callback_url );
 				exit;
-				break;
 			case 'error':
 			case 'success':
 				$callback_url = $this->payeverRetrievePayment( $payment_id );
@@ -314,7 +313,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		}
 
 		$package = $woocommerce->shipping->calculate_shipping_for_package( $package );
-
 		return $package['rates'];
 	}
 
@@ -438,7 +436,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					wc_payever_display_info( $error_code );
 
 				} else {
-
 					$callback_url = $this->get_return_url( $order );
 					$is_reduced   = get_post_meta( $order_id, 'payever_order_stock_reduced', true );
 					if ( ! $is_reduced ) {
@@ -566,6 +563,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	public function payever_admin_payment_settings() {
 		$current_payment   = $this->payment_details[ $this->current_payment_id ];
+		$currencyMinMax = strpos($current_payment['payment_key'], 'santander') !== false ? $current_payment['currency'][0] : get_woocommerce_currency();
 		$this->form_fields = array(
 			'enabled'         => array(
 				'title'   => __( 'Enable / Disable', 'wc-payever' ),
@@ -614,15 +612,17 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				'default'           => '',
 			),
 			'min_order_total' => array(
-				'title'    => __( 'Minimum Order Total <sup>*</sup>', 'wc-payever' ),
+				'title'    => __( 'Minimum Order Total', 'wc-payever' ) . ' (' . $currencyMinMax . ') <sup>*</sup>',
 				'type'     => 'text',
 				'desc_tip' => true,
+				'description' => $currencyMinMax,
 				'default'  => '',
 			),
 			'max_order_total' => array(
-				'title'    => __( 'Maximum Order Total <sup>*</sup>', 'wc-payever' ),
+				'title'    => __( 'Maximum Order Total', 'wc-payever' ) . ' (' . $currencyMinMax . ') <sup>*</sup>',
 				'type'     => 'text',
 				'desc_tip' => true,
+				'description' => $currencyMinMax,
 				'default'  => '',
 			),
 		);
@@ -1105,7 +1105,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.6',
+			'plugin_version' => '1.4.7',
 		);
 	}
 }

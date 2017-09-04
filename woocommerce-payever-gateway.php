@@ -3,7 +3,7 @@
 Plugin Name: payever - WooCommerce Gateway
 Plugin URI: http://payever.de/
 Description: Extends WooCommerce by Adding the payever Gateway.
-Version: 1.4.6
+Version: 1.4.7
 Author: payever
 Author URI: http://payever.de/
 */
@@ -110,7 +110,7 @@ function wc_payever_init() {
 function install() {
 	include_once( dirname( __FILE__ ) . '/includes/api/payeverApi.php' );
 	include_once( dirname( __FILE__ ) . '/includes/class-wc-payever-functions.php' );
-	wc_payever_install_sandbox_api_keys();
+	wc_payever_install();
 }
 
 register_activation_hook( __FILE__, 'install' );

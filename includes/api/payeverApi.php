@@ -25,6 +25,7 @@ class payeverApi {
 	const SHOWROOM_MODE8 = 10;
 	const SHOWROOM_MODE9 = 11;
 
+	const SANDBOX_URL_CONFIG_KEY    = 'payeverSandboxUrl';
 	const API_URL_LIVE = 'https://mein.payever.de/';
 	const API_URL_SANDBOX = 'https://sandbox.payever.de/';
 	const API_URL_STAGE = 'https://stage.payever.de/';
@@ -128,7 +129,7 @@ class payeverApi {
 
 		switch ( $this->_mode ) {
 			case 0:
-				return self::API_URL_SANDBOX;
+				return $this->getSandboxUrl();
 			case 1:
 				return self::API_URL_LIVE;
 			case 2:
@@ -152,6 +153,14 @@ class payeverApi {
 			case 11:
 				return self::API_URL_SHOWROOM9;
 		}
+	}
+
+	/**
+	 * @return string
+	 */
+	private function getSandboxUrl()
+	{
+		return !empty(get_option( self::SANDBOX_URL_CONFIG_KEY )) ? get_option( self::SANDBOX_URL_CONFIG_KEY ) . '/' : self::API_URL_SANDBOX;
 	}
 
 	public function getAuthenticationURL() {
@@ -179,8 +188,8 @@ class payeverApi {
 		return $this->getBaseURL() . self::API_SUB_REFUND_PAYMENT . '/' . $paymentId;
 	}
 
-	public function getListPaymentOptionsURL( $slug, $channel, $lang = '' ) {
-		return $this->getBaseURL() . self::API_SUB_LIST_PAYMENT_OPTIONS . '/' . $slug . '/' . 'payment-options' . '/' . $channel . ( empty( $lang ) ? '' : '?_locale=' . $lang );
+	public function getListPaymentOptionsURL( $slug, $channel, $params = '' ) {
+		return $this->getBaseURL() . self::API_SUB_LIST_PAYMENT_OPTIONS . '/' . $slug . '/' . 'payment-options' . '/' . $channel . $params;
 	}
 
 	public function getCurrenciesURL( $lang = '' ) {
@@ -242,7 +251,6 @@ class payeverApi {
 			$this->addError( "Authentication failed" );
 			$this->_lastAuthenticationResponse = false;
 		} else {
-
 			$authenticationResponse = $this->jsonSaveDecode( $responseJSON );
 
 			if ( ! empty( $authenticationResponse->error ) ) {
@@ -370,7 +378,6 @@ class payeverApi {
 
 			return $this->_lastRetrievePaymentResponse;
 		}
-
 	}
 
 	public function refundPayment( $paymentId, $amountArray ) {
