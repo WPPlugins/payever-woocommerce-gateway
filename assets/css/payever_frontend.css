@@ -2,21 +2,12 @@
  * Styles used in Shop frontend
  */
 
-
-label[for*=payment_method_payever] {
-    display: inline-block;
-    height: 25px;
-    line-height: 25px;
-}
-
 input[idr*=payment_method_payever] {
     height: 25px;
 }
 
 .payever_icon {
     width: 25px;
-    float: left;
-    margin: 0 5px 0 0 !important;
 }
 
 .woocommerce-checkout #payment div.payment_box::before {

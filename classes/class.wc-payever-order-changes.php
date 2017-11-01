@@ -9,8 +9,20 @@ if ( ! class_exists( 'WC_Payever_Order_Changes' ) ) :
 		}
 
 		public function order_status_changed_transaction( $order_id, $old_status, $new_status ) {
-			$payeverApi = $this->getPayeverApi();
 			$payment_method = get_post_meta( $order_id, '_payment_method', true );
+			$paymentData = get_option( 'woocommerce_' . $payment_method . '_settings' );
+			$client_id     = $paymentData['client_id'];
+			$client_secret = $paymentData['client_secrect'];
+			$mode          = $paymentData['environment'];
+			switch ( $mode ) {
+				case 0:
+					$environment = payeverApi::LIVE_MODE;
+					break;
+				case 1:
+					$environment = payeverApi::SANDBOX_MODE;
+					break;
+			} // End switch().
+			$payeverApi = new payeverApi( $client_id, $client_secret, $environment );
 			$payment_id     = get_post_meta( $order_id, 'payment_id', true );
 			$shipped_status = get_option( 'payever_shipped_status' );
 			$shipped_status = str_replace("wc-", "", $shipped_status);
@@ -19,11 +31,17 @@ if ( ! class_exists( 'WC_Payever_Order_Changes' ) ) :
 			if ( $new_status == 'cancelled' && $old_status != 'pending' ) {
 				if ( strpos($payment_method, 'santander') || strpos($payment_method, 'payex')) {
 					$cancelResponse = $payeverApi->cancelPaymentRequest( $payment_id );
-					if ( $cancelResponse->call->status != 'success' ) {
+					$payever_debug_log = new WC_Logger();
+					$payever_debug_log->add( 'debugpayeverpayments', 'Cancel trigger:' );
+					$payever_debug_log->add( 'debugpayeverpayments', print_r($cancelResponse, true) );
+					if ( $cancelResponse->call->status == 'success' ) {
+						$order->add_order_note( __( '<p style="color: green;">Transaction cancelled successfully</p>',
+							'wc-payever' ) );
+					} elseif(!empty($cancelResponse->call->message)) {
 						$order->add_order_note( __( '<p style="color: red;">Error: "' . $cancelResponse->call->message . '" for payment ID:<br> ' . $payment_id . '</p>',
 							'wc-payever' ) );
 					} else {
-						$order->add_order_note( __( '<p style="color: green;">Transaction cancelled successfully</p>',
+						$order->add_order_note( __( '<p style="color: red;">Error: Payment ' . $payment_id . ' was not cancelled via API</p>',
 							'wc-payever' ) );
 					}
 				}

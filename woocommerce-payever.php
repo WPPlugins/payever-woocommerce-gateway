@@ -371,7 +371,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 						$retrieve_payment->result->payment_details->application_number );
 				}
 				update_post_meta( $order_id, 'payment_id', $payment_id );
-				update_post_meta( $order_id, 'transaction_id', $payment_id );
 
 				$is_error = false;
 				switch ( $response_status ) {
@@ -643,8 +642,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		global $woocommerce;
 		$is_available = ( 'yes' === $this->enabled && $this->global_settings['enabled'] ) ? true : false;
 
-		if ( wc_get_page_id( 'checkout' ) == get_the_ID() && $is_available ) {
-
+		if ( is_checkout() ) {
 			$countries = $this->payment_details[ $this->current_payment_id ]['countries'];
 
 			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
@@ -833,36 +831,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				break;
 			case 1:
 				$environment = payeverApi::SANDBOX_MODE;
-				break;
-			case 2:
-				$environment = payeverApi::STAGE_MODE;
-				break;
-			case 3:
-				$environment = payeverApi::SHOWROOM_MODE;
-				break;
-			case 4:
-				$environment = payeverApi::SHOWROOM_MODE2;
-				break;
-			case 5:
-				$environment = payeverApi::SHOWROOM_MODE3;
-				break;
-			case 6:
-				$environment = payeverApi::SHOWROOM_MODE4;
-				break;
-			case 7:
-				$environment = payeverApi::SHOWROOM_MODE5;
-				break;
-			case 8:
-				$environment = payeverApi::SHOWROOM_MODE6;
-				break;
-			case 9:
-				$environment = payeverApi::SHOWROOM_MODE7;
-				break;
-			case 10:
-				$environment = payeverApi::SHOWROOM_MODE8;
-				break;
-			case 11:
-				$environment = payeverApi::SHOWROOM_MODE9;
 				break;
 		} // End switch().
 
@@ -1089,7 +1057,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.8',
+			'plugin_version' => '1.4.9',
 		);
 	}
 }
