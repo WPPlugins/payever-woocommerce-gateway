@@ -14,30 +14,10 @@ class payeverApi {
 
 	const SANDBOX_MODE = 0;
 	const LIVE_MODE = 1;
-	const STAGE_MODE = 2;
-	const SHOWROOM_MODE = 3;
-	const SHOWROOM_MODE2 = 4;
-	const SHOWROOM_MODE3 = 5;
-	const SHOWROOM_MODE4 = 6;
-	const SHOWROOM_MODE5 = 7;
-	const SHOWROOM_MODE6 = 8;
-	const SHOWROOM_MODE7 = 9;
-	const SHOWROOM_MODE8 = 10;
-	const SHOWROOM_MODE9 = 11;
 
 	const SANDBOX_URL_CONFIG_KEY    = 'payeverSandboxUrl';
 	const API_URL_LIVE = 'https://mein.payever.de/';
 	const API_URL_SANDBOX = 'https://sandbox.payever.de/';
-	const API_URL_STAGE = 'https://stage.payever.de/';
-	const API_URL_SHOWROOM = 'https://showroom1.payever.de/';
-	const API_URL_SHOWROOM2 = 'https://showroom2.payever.de/';
-	const API_URL_SHOWROOM3 = 'https://showroom3.payever.de/';
-	const API_URL_SHOWROOM4 = 'https://showroom4.payever.de/';
-	const API_URL_SHOWROOM5 = 'https://showroom5.payever.de/';
-	const API_URL_SHOWROOM6 = 'https://showroom6.payever.de/';
-	const API_URL_SHOWROOM7 = 'https://showroom7.payever.de/';
-	const API_URL_SHOWROOM8 = 'https://showroom8.payever.de/';
-	const API_URL_SHOWROOM9 = 'https://showroom9.payever.de/';
 
 	const API_SUB_URL_AUTH = 'oauth/v2/token';
 	const API_SUB_CREATE_PAYMENT = 'api/payment';
@@ -132,26 +112,6 @@ class payeverApi {
 				return $this->getSandboxUrl();
 			case 1:
 				return self::API_URL_LIVE;
-			case 2:
-				return self::API_URL_STAGE;
-			case 3:
-				return self::API_URL_SHOWROOM;
-			case 4:
-				return self::API_URL_SHOWROOM2;
-			case 5:
-				return self::API_URL_SHOWROOM3;
-			case 6:
-				return self::API_URL_SHOWROOM4;
-			case 7:
-				return self::API_URL_SHOWROOM5;
-			case 8:
-				return self::API_URL_SHOWROOM6;
-			case 9:
-				return self::API_URL_SHOWROOM7;
-			case 10:
-				return self::API_URL_SHOWROOM8;
-			case 11:
-				return self::API_URL_SHOWROOM9;
 		}
 	}
 

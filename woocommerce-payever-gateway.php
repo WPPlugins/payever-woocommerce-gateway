@@ -3,7 +3,7 @@
 Plugin Name: payever - WooCommerce Gateway
 Plugin URI: http://payever.de/
 Description: Extends WooCommerce by Adding the payever Gateway.
-Version: 1.4.9
+Version: 1.4.10
 Author: payever
 Author URI: http://payever.de/
 */
@@ -78,8 +78,13 @@ function wc_payever_init() {
 	add_filter( 'woocommerce_payment_gateways', 'paym_add_payever_gateway' );
 
 	function payever_thankyou_order_received_text( $text, $order ) {
-		$order_data = $order->get_data();
-		if(strpos($order_data['payment_method'], 'payever') !== false && strpos($order_data['status'], 'on-hold') !== false ) {
+		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
+			$payment_method = $order->get_payment_method();
+		} else {
+			$payment_method = get_post_meta( $order->id, '_payment_method', true );
+		}
+
+		if (strpos($payment_method, 'payever') !== false && strpos($order->get_status(), 'on-hold') !== false ) {
 			return __( 'Thank you, your order has been received. You will receive an update once your request has been processed.', 'wc-payever' );
 		} else {
 			return $text;

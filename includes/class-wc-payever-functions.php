@@ -206,36 +206,6 @@ function getPayeverApi() {
 		case 1:
 			$environment = payeverApi::SANDBOX_MODE;
 			break;
-		case 2:
-			$environment = payeverApi::STAGE_MODE;
-			break;
-		case 3:
-			$environment = payeverApi::SHOWROOM_MODE;
-			break;
-		case 4:
-			$environment = payeverApi::SHOWROOM_MODE2;
-			break;
-		case 5:
-			$environment = payeverApi::SHOWROOM_MODE3;
-			break;
-		case 6:
-			$environment = payeverApi::SHOWROOM_MODE4;
-			break;
-		case 7:
-			$environment = payeverApi::SHOWROOM_MODE5;
-			break;
-		case 8:
-			$environment = payeverApi::SHOWROOM_MODE6;
-			break;
-		case 9:
-			$environment = payeverApi::SHOWROOM_MODE7;
-			break;
-		case 10:
-			$environment = payeverApi::SHOWROOM_MODE8;
-			break;
-		case 11:
-			$environment = payeverApi::SHOWROOM_MODE9;
-			break;
 	}
 
 	return new payeverApi( $settings['client_id'], $settings['client_secrect'], $environment );
