@@ -117,7 +117,6 @@ function wc_payever_clear_session_fragments() {
 	}
 }
 
-
 /**
  * Customize the admin error messages on global validation
  *

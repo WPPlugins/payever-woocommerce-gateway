@@ -952,17 +952,17 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	protected function get_order_products( $customer_order ) {
 		$products = array();
 		$items    = $customer_order->get_items();
-
+        //$incl_tax =  wc_prices_include_tax();
+        //echo $incl_tax ;
 		foreach ( $items as $item ) {
+			//echo '<pre>'; print_r($item); echo '</pre>';
 			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-				$price_ex = $item->get_total();
-				$tax      = $item->get_total_tax();
+				$price_ex = $item->get_subtotal();
+				$tax      = $item->get_subtotal_tax();
 
 				$post          = get_post( $item->get_product_id() );
 				$thumb         = wp_get_attachment_image_src( get_post_thumbnail_id( $post->ID ), 'thumbnail' );
 				$thumbnail_url = $thumb['0'];
-
-				$qty = $item->get_quantity();
 				$url = get_permalink( $item->get_product_id() );
 			} else {
 				$price_ex = $item['item_meta']['_line_total'][0];
@@ -971,25 +971,33 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				$post          = get_post( $item['item_meta']['_product_id'][0] );
 				$thumb         = wp_get_attachment_image_src( get_post_thumbnail_id( $post->ID ), 'thumbnail' );
 				$thumbnail_url = $thumb['0'];
-
-				$qty = $item['item_meta']['_qty'][0];
 				$url = get_permalink( $item['item_meta']['_product_id'][0] );
 			}
 
-			$price_incl = ( $price_ex + $tax ) / $qty;
-			$priceNetto = $price_ex / $qty;
+			$price_incl = $price_ex + $tax;
 			$products[] = array(
 				'name'        => $item['name'],
-				'price'       => $price_incl,
-				'priceNetto'  => $priceNetto,
-				'vatRate'     => round(($price_incl / $priceNetto - 1), 2) * 100,
-				'quantity'    => $qty,
+				'price'       => round( $price_incl, 2 ),
+				'priceNetto'  => $price_ex,
+				'vatRate'     => round(($price_incl / $price_ex - 1), 2) * 100,
+				'quantity'    => 1,
 				'description' => $post->post_excerpt,
 				'thumbnail'   => $thumbnail_url,
 				'url'         => $url,
 			);
 		}
 
+		return $products;
+	}
+
+	/**
+	 * Adding discount as product
+	 *
+	 * @param array $products.
+	 *
+	 * @return array Products array
+	 */
+	protected function add_discount_to_products( $products ) {
 		$discount = WC()->cart->discount_cart;
 		if ( isset( WC()->cart->discount_cart_tax ) ) {
 			$discount += WC()->cart->discount_cart_tax;
@@ -1009,6 +1017,21 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		return $products;
 	}
 
+	protected function set_product_balance( $products, $shipping_amount, $total ) {
+		$total_products = $shipping_amount;
+		foreach ( $products as $product ) {
+			$total_products += $product['price'];
+		}
+
+		$balance = $total - $total_products;
+		if (abs($balance)) {
+			$products[0]['price'] += $balance;
+			$products[0]['price'] = round( $products[0]['price'], 2 );
+		}
+
+		return $products;
+	}
+
 	/**
 	 * Forms the payever payment parameters
 	 *
@@ -1019,26 +1042,26 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$payment_method = $this->payment_details[ $this->current_payment_id ]['payment_key'];
 		$products       = $this->get_order_products( $customer_order );
 
-		$sum = 0;
-		foreach ( $products as $product ) {
-			$sum += $product['price'] * $product['quantity'];
-		}
-
 		$redirect_url = WC()->api_request_url( strtolower( get_class( $this ) ) );
 		$redirect_url .= strpos( $redirect_url, '?' ) ? '&' : '?';
 
 		$fee = WC()->cart->fee_total;
-		$this->currency_format( $customer_order->order_total );
+		$shippingAmount = $customer_order->get_total_shipping() + $customer_order->get_shipping_tax();
+		$this->currency_format( WC()->cart->total );
+
+		$total =  $this->amount - $fee;
+		$products = $this->add_discount_to_products( $products );
+		$products = $this->set_product_balance( $products, $shippingAmount, $total );
+
 		if ( ! empty( $customer_order->billing_country ) ) {
 			$country = $customer_order->billing_country;
 		} else {
 			$base_location = wc_get_base_location();
 			$country       = $base_location['country'];
 		}
-		$shippingAmount = $customer_order->get_total_shipping() + $customer_order->get_shipping_tax();
 		$this->payment_parameters = array(
 			'channel'        => 'wooCommerce',
-			'amount'         => number_format( ( $this->amount - $fee ), 2, '.', '' ),
+			'amount'         => number_format( ( $total ), 2, '.', '' ),
 			'fee'            => number_format( $shippingAmount, 2, '.', '' ),
 			'order_id'       => $order_id,
 			'currency'       => get_woocommerce_currency(),
@@ -1057,7 +1080,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.10',
+			'plugin_version' => '1.4.11',
 		);
 	}
 }
