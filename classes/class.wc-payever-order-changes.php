@@ -17,11 +17,9 @@ if ( ! class_exists( 'WC_Payever_Order_Changes' ) ) :
 			}
 
 			if (strpos($payment_method, 'payever') !== false) {
-				$paymentData = get_option( 'woocommerce_' . $payment_method . '_settings' );
-
-				$client_id     = $paymentData['client_id'];
-				$client_secret = $paymentData['client_secrect'];
-				$mode          = $paymentData['environment'];
+				$client_id     = get_option( 'payever_client_id' );
+				$client_secret = get_option( 'payever_client_secrect' );
+				$mode          = get_option( 'payever_environment' );
 				switch ( $mode ) {
 					case 0:
 						$environment = payeverApi::LIVE_MODE;
@@ -48,7 +46,7 @@ if ( ! class_exists( 'WC_Payever_Order_Changes' ) ) :
 							$order->add_order_note( __( '<p style="color: red;">Error: "' . $cancelResponse->call->message . '" for payment ID:<br> ' . $payment_id . '</p>',
 								'wc-payever' ) );
 						} else {
-							$order->add_order_note( __( '<p style="color: red;">Error: Payment ' . $payment_id . ' was not cancelled via API</p>',
+							$order->add_order_note( __( '<p style="color: red;">Error: Cancellation of transaction ' . $payment_id . ' is not allowed via API</p>',
 								'wc-payever' ) );
 						}
 					}

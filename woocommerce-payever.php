@@ -201,8 +201,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			</div>
 			<?php unset( $_SESSION['payever_msg'] ); ?>
 		<?php }
-		?>
-		<?php
 	}
 
 	/**
@@ -210,8 +208,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	function check_payever_callback() {
 		global $woocommerce;
-		$callback_url = esc_url( WC()->cart->get_cart_url() );
 
+		$callback_url = esc_url( WC()->cart->get_cart_url() );
 		$this->addToLog( 'Callback data: ' . print_r( $_REQUEST, true ) );
 		$params     = $_REQUEST;
 		$type       = ( isset( $_GET['type'] ) ) ? sanitize_text_field( $_GET['type'] ) : '';
@@ -452,7 +450,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	public function getActualShippingRate( $shipping ) {
 		$methods = $this->shipping_rates;
-
 		return $methods[ $shipping['id'] ];
 	}
 
@@ -552,7 +549,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				'title'   => __( 'Enable / Disable', 'wc-payever' ),
 				'type'    => 'checkbox',
 				'label'   => sprintf( __( 'Enable %s', 'wc-payever' ), $current_payment['payment_name'] ),
-				// %s = payment_name
 				'default' => '',
 			),
 			'title'           => array(
@@ -721,7 +717,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	public function get_title() {
 		if ( 'yes' == $this->global_settings['display_payment_name'] ) {
-
 			if ( 'no' == $this->accept_fee ) {
 				$fixed_fee    = $this->fee;
 				$variable_fee = $this->variable_fee;
@@ -952,10 +947,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	protected function get_order_products( $customer_order ) {
 		$products = array();
 		$items    = $customer_order->get_items();
-        //$incl_tax =  wc_prices_include_tax();
-        //echo $incl_tax ;
 		foreach ( $items as $item ) {
-			//echo '<pre>'; print_r($item); echo '</pre>';
 			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
 				$price_ex = $item->get_subtotal();
 				$tax      = $item->get_subtotal_tax();
@@ -1080,7 +1072,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.11',
+			'plugin_version' => '1.4.12',
 		);
 	}
 }

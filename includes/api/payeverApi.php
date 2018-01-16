@@ -227,7 +227,6 @@ class payeverApi {
 
 	public function addError( $error ) {
 		$this->_errors[] = $error;
-
 		return $this;
 	}
 
