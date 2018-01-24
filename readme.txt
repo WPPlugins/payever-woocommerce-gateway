@@ -5,7 +5,7 @@ Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, 
 
 Requires at least: 3.8
 Tested up to: 4.9
-Stable tag: 1.4.12
+Stable tag: 1.4.13
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -157,3 +157,6 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 
 = 1.4.12 =
 * Fixed cancel/shipping functionality.
+
+= 1.4.13 =
+* Fixed total amount.

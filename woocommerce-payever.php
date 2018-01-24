@@ -1038,8 +1038,9 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$redirect_url .= strpos( $redirect_url, '?' ) ? '&' : '?';
 
 		$fee = WC()->cart->fee_total;
+		$order_total = ( 0 < WC()->cart->total ) ? (float) WC()->cart->total : $customer_order->order_total;
 		$shippingAmount = $customer_order->get_total_shipping() + $customer_order->get_shipping_tax();
-		$this->currency_format( WC()->cart->total );
+		$this->currency_format( $order_total );
 
 		$total =  $this->amount - $fee;
 		$products = $this->add_discount_to_products( $products );
@@ -1072,7 +1073,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.12',
+			'plugin_version' => '1.4.13',
 		);
 	}
 }

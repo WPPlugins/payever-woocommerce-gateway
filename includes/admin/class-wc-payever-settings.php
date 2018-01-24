@@ -149,8 +149,6 @@ class Payever_Settings
                 exit();
             }
         }
-        //global $woocommerce;
-        //$woocommerce->add_message("Add Message");
     }
 
     protected function manualSaveGlobalSettings($request)
