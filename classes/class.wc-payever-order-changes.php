@@ -40,7 +40,7 @@ if ( ! class_exists( 'WC_Payever_Order_Changes' ) ) :
 						$payever_debug_log->add( 'debugpayeverpayments', 'Cancel trigger:' );
 						$payever_debug_log->add( 'debugpayeverpayments', print_r($cancelResponse, true) );
 						if ( $cancelResponse->call->status == 'success' ) {
-							$order->add_order_note( __( '<p style="color: green;">Transaction cancelled successfully</p>',
+							$order->add_order_note( __( '<p style="color: green;">Transaction was cancelled successfully</p>',
 								'wc-payever' ) );
 						} elseif(!empty($cancelResponse->call->message)) {
 							$order->add_order_note( __( '<p style="color: red;">Error: "' . $cancelResponse->call->message . '" for payment ID:<br> ' . $payment_id . '</p>',

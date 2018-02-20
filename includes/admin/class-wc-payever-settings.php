@@ -244,7 +244,6 @@ class Payever_Settings
         $debugpath = ((WOOCOMMERCE_VERSION > '2.2.0') ? wc_get_log_file_path('debugpayeverpayments') : "woocommerce/logs/debugpayeverpayments-" . sanitize_file_name(wp_hash('debugpayeverpayments')));
         $statuses = wc_get_order_statuses();
         array_unshift($statuses, __('-- Choose status --', 'wc-payever'));
-        $languages =
         $settings = apply_filters('woocommerce_' . self::$tab_name, array(
             array(
                 'title' => 'payever ' . __('Global Configuration', 'wc-payever'),

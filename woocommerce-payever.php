@@ -62,6 +62,31 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	var $shipping_rates = array();
 
 	/**
+	 * @var array
+	 */
+	protected static $santanders  = array(
+		'santander_installment',
+		'santander_installment_no',
+		'santander_installment_dk',
+		'santander_installment_se',
+		'santander_invoice_no',
+	);
+
+	/**
+	 * @var array
+	 */
+	protected static $payever_status_info = array(
+        'STATUS_PAID' => true,
+		'STATUS_ACCEPTED' => true,
+		'STATUS_IN_PROCESS' => true,
+		'STATUS_CANCELLED' => false,
+		'STATUS_FAILED' => false,
+		'STATUS_DECLINED' => false,
+		'STATUS_REFUNDED' => false,
+		'STATUS_NEW' => false
+	);
+
+	/**
 	 * Construct
 	 */
 	public function __construct() {
@@ -226,8 +251,21 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				$this->web_redirect( $callback_url );
 				exit;
 			case 'notice':
-				$callback_url = $this->payeverRetrievePayment( $payment_id );
-				echo esc_url( $callback_url );
+				$payment_data = $this->preparePayeverPaymentData( $payment_id );
+				$shipped_status = get_option( 'payever_shipped_status' );
+				$order = new WC_Order( $payment_data['order_id'] );
+				$order_status = $order->get_status();
+				if (version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' )) {
+					$order_status = 'wc-' . $order_status;
+				}
+
+				if ( $order_status == $shipped_status ) {
+					echo json_encode(array('result' => 'error', 'message' => __( 'Payment was shipped so order status can not be updated', 'wc-payever' )));
+				} else {
+					$this->updateOrder( $payment_data );
+					echo json_encode(array('result' => 'success', 'message' => __( 'Order status is updated', 'wc-payever' )));
+				}
+
 				exit;
 			case 'express':
 				$destination['country']   = sanitize_text_field( $params['info']['billing']['country'] );
@@ -316,16 +354,27 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	}
 
 	/**
-	 * Retrieve payment
+	 * Checks santanders
 	 *
-	 * @param integer $payment_id Transaction id.
-	 * @param integer $order_id Order id.
-	 *
-	 * @return mixed
+	 * @param $payment_type
+	 * @return bool
 	 */
-	public function payeverRetrievePayment( $payment_id, $order_id = 0 ) {
-		$callback_url = esc_url( WC()->cart->get_cart_url() );
+	protected function is_santander( $payment_type ) {
+		if ( in_array( trim( $payment_type ), self::$santanders ) ) {
+			return true;
+		}
 
+		return false;
+	}
+
+	/**
+	 * Preparing payever payment data
+	 *
+	 * @param $payment_id
+	 * @return array
+	 */
+	protected function preparePayeverPaymentData( $payment_id ) {
+		$payment_data = array();
 		$payever_api = $this->getPayeverApi();
 		$auth        = $payever_api->authenticationRequest( payeverApi::API_PAYMENT_INFO );
 		$at          = $auth->access_token;
@@ -337,106 +386,104 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$this->addToLog( 'Authentication response: ' . print_r( $auth, true ) );
 
 		if ( empty( $errors ) ) {
-			$retrieve_payment = $payever_api->retrievePayment( $payment_id, $at );
-			$request          = $payever_api->getRequests();
-			$this->addToLog( 'The retrieve payment url: ' . $request['retrievePayment'] );
+			$retrieve_payment = $payever_api->retrievePayment($payment_id, $at);
+			$request = $payever_api->getRequests();
+			$this->addToLog('The retrieve payment url: ' . $request['retrievePayment']);
 
 			if ( $retrieve_payment ) {
-				if ( ! $order_id ) {
-					$order_id = $retrieve_payment->result->reference;
-				}
-				$order = new WC_Order( $order_id );
-				$this->addToLog( 'The retrieve payment response: ' . print_r( $retrieve_payment, true ) );
-
-				$response_status = $retrieve_payment->result->status;
+				$this->addToLog('The retrieve payment response: ' . print_r($retrieve_payment, true));
+				$payment_data['payment_id'] = $payment_id;
+				$payment_data['order_id'] = $retrieve_payment->result->reference;
+				$payment_data['payever_status'] = $retrieve_payment->result->status;
+				$payment_data['payever_method'] = $retrieve_payment->result->payment_type;
+				$payment_data['application_number'] = !empty($retrieve_payment->result->payment_details->application_number) ?
+					$retrieve_payment->result->payment_details->application_number : '';
 				$status_mapping = wc_payever_status_mapping();
-
 				if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
-					$order->update_status( 'wc-' . $status_mapping[ $response_status ] );
+					$payment_data['payever_wc_status'] = 'wc-' . $status_mapping[ $payment_data['payever_status'] ];
 				} else {
-					$order->update_status( $status_mapping[ $response_status ] );
+					$payment_data['payever_wc_status'] = $status_mapping[ $payment_data['payever_status'] ];
 				}
-
-				$santanders = array(
-					'santander_installment',
-					'santander_installment_no',
-					'santander_installment_dk',
-					'santander_installment_se',
-					'santander_invoice_no',
-				);
-				if ( in_array( trim( $retrieve_payment->result->payment_type ), $santanders ) ) {
-					update_post_meta( $order_id, 'Santander application number',
-						$retrieve_payment->result->payment_details->application_number );
-				}
-				update_post_meta( $order_id, 'payment_id', $payment_id );
-
-				$is_error = false;
-				switch ( $response_status ) {
-					case 'STATUS_PAID':
-						$is_error = false;
-						break;
-					case 'STATUS_ACCEPTED':
-						$is_error = false;
-						break;
-					case 'STATUS_IN_PROCESS':
-						$is_error = false;
-						break;
-					case 'STATUS_CANCELLED':
-						$is_error = true;
-						break;
-					case 'STATUS_FAILED':
-						$is_error = true;
-						break;
-					case 'STATUS_DECLINED':
-						$is_error = true;
-						break;
-					case 'STATUS_REFUNDED':
-						$is_error = true;
-						break;
-					case 'STATUS_NEW':
-						$is_error = true;
-						break;
-				}
-
-				if ( $is_error ) {
-
-					switch ( $retrieve_payment->result->payment_type ) {
-						case 'santander_installment':
-						case 'santander_installment_no':
-						case 'santander_installment_dk':
-						case 'santander_installment_se':
-						case 'santander_invoice_no':
-							$error_code = __( 'Unfortunately, the application was not successfull. Please choose another payment option to pay for your order.',
-								'wc-payever' );
-							break;
-						case 'invoice':
-							$error_code = __( 'Unfortunately you cannot pay via invoice. Please choose another payment option to pay for your order.',
-								'wc-payever' );
-							break;
-						default:
-							$error_code = __( 'The payment was not successful. Please try again or choose another payment option.',
-								'wc-payever' );
-					}
-
-					wc_payever_clear_info();
-					wc_payever_display_info( $error_code );
-
-				} else {
-					$callback_url = $this->get_return_url( $order );
-					$is_reduced   = get_post_meta( $order_id, 'payever_order_stock_reduced', true );
-					if ( ! $is_reduced ) {
-						$order->reduce_order_stock();
-						add_post_meta( $order_id, 'payever_order_stock_reduced', '1', true );
-					}
-				} // End if().
 			} else {
 				$errors = $payever_api->getErrors() ? $payever_api->getErrors() : array();
 				$this->setErrorsInLog( $errors );
 			} // End if().
+
 		} else {
 			$errors = $payever_api->getErrors() ? $payever_api->getErrors() : array();
 			$this->setErrorsInLog( $errors );
 		} // End if().
+
+		return $payment_data;
+	}
+
+	/**
+	 * Updating order information
+	 *
+	 * @param $order_id
+	 * @param $payment_data
+	 */
+	protected function updateOrder( $payment_data ) {
+		$order = new WC_Order( $payment_data['order_id'] );
+		$order->update_status( $payment_data['payever_wc_status'] );
+
+		if ( $this->is_santander( $payment_data['payever_method'] ) ) {
+			update_post_meta( $payment_data['order_id'], 'Santander application number', $payment_data['application_number'] );
+		}
+		update_post_meta( $payment_data['order_id'], 'payment_id', $payment_data['payment_id'] );
+	}
+
+	/**
+	 * Retrieve payment
+	 *
+	 * @param integer $payment_id Transaction id.
+	 * @param integer $order_id Order id.
+	 *
+	 * @return mixed
+	 */
+	public function payeverRetrievePayment( $payment_id, $order_id = 0 ) {
+		$callback_url = esc_url( WC()->cart->get_cart_url() );
+		$payment_data = $this->preparePayeverPaymentData( $payment_id );
+		if ( ! $order_id ) {
+			$order_id = $payment_data['order_id'];
+		}
+
+		if ( $payment_data ) {
+			$order = new WC_Order( $order_id );
+			$this->updateOrder( $payment_data );
+
+			if ( !self::$payever_status_info[$payment_data['payever_status']] ) {
+
+				switch ( $payment_data['payever_method'] ) {
+					case 'santander_installment':
+					case 'santander_installment_no':
+					case 'santander_installment_dk':
+					case 'santander_installment_se':
+					case 'santander_invoice_no':
+						$error_code = __( 'Unfortunately, the application was not successfull. Please choose another payment option to pay for your order.',
+							'wc-payever' );
+						break;
+					case 'invoice':
+						$error_code = __( 'Unfortunately you cannot pay via invoice. Please choose another payment option to pay for your order.',
+							'wc-payever' );
+						break;
+					default:
+						$error_code = __( 'The payment was not successful. Please try again or choose another payment option.',
+							'wc-payever' );
+				}
+
+				wc_payever_clear_info();
+				wc_payever_display_info( $error_code );
+
+			} else {
+				$callback_url = $this->get_return_url( $order );
+				$is_reduced   = get_post_meta( $order_id, 'payever_order_stock_reduced', true );
+				if ( ! $is_reduced ) {
+					$order->reduce_order_stock();
+					add_post_meta( $order_id, 'payever_order_stock_reduced', '1', true );
+				}
+			} // End if().
+		}
 
 		return $callback_url;
 	}
@@ -1073,7 +1120,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.13',
+			'plugin_version' => '1.4.14',
 		);
 	}
 }
