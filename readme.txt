@@ -1,13 +1,12 @@
 === payever - WooCommerce Gateway ===
 Contributors: payever
-Donate link: https://getpayever.com/
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
-
 Requires at least: 3.8
-Tested up to: 4.9.4
-Stable tag: 1.4.14
-License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Tested up to: 4.9
+Stable tag: 1.4.16
+License: GPLv3
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+Donate link: https://getpayever.com/
 
 With payever you can easily add all your preferred payment options to your checkout. Within minutes! Find more about us: www.getpayever.com
 
@@ -163,3 +162,9 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 
 = 1.4.14 =
 * Restricted order status changes after shipping goods.
+
+= 1.4.15 =
+* Fixed bug with readme.txt.
+
+= 1.4.16 =
+* Fixed text domain.

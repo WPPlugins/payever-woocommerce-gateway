@@ -1,12 +1,15 @@
 <?php
-/*
-Plugin Name: payever - WooCommerce Gateway
-Plugin URI: http://payever.de/
-Description: Extends WooCommerce by Adding the payever Gateway.
-Version: 1.4.14
-Author: payever
-Author URI: http://payever.de/
-*/
+/**
+ * Plugin Name: payever - WooCommerce Gateway
+ * Plugin URI: https://getpayever.com/
+ * Description: Extends WooCommerce by Adding the payever Gateway.
+ * Version: 1.4.16
+ * Author: payever
+ * Author URI: https://getpayever.com/
+ *
+ * Text Domain: wc-payever
+ * Domain Path: /languages/
+ */
 
 // Include our Gateway Class and Register Payment Gateway with WooCommerce
 
@@ -24,9 +27,6 @@ function wc_payever_checks_woocommerce_active() {
 }
 
 function wc_payever_init() {
-	/* loads the payever language translation strings */
-	load_plugin_textdomain( 'wc-payever', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
-
 	// If the parent WC_Payment_Gateway class doesn't exist
 	// it means WooCommerce is not installed on the site
 	// so do nothing
@@ -121,6 +121,9 @@ function wc_payever_init() {
 
 	require_once( dirname( __FILE__ ) . '/classes/class.wc-payever-order-changes.php' );
 	new WC_Payever_Order_Changes();
+
+	/* loads the payever language translation strings */
+	load_plugin_textdomain( 'wc-payever', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 }
 
 function install() {
