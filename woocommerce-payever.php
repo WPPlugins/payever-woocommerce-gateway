@@ -150,7 +150,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		delete_option( 'payever_live_slug' );
 
 		$message = __( 'You reseted live API keys and your settings have been synchronized with your payever account.',
-			'wc-payever' );
+			'payever-woocommerce-gateway' );
 		$this->synchronize( $message );
 	}
 
@@ -171,7 +171,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		wc_payever_set_sandbox_api_keys();
 
 		$message = __( 'You set up sandbox API Keys and your settings have been synchronized with your payever account.',
-			'wc-payever' );
+			'payever-woocommerce-gateway' );
 		$this->synchronize( $message );
 	}
 
@@ -179,7 +179,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 * Synchronization function
 	 */
 	function synchronization() {
-		$message = __( 'Your settings have been synchronized with your payever account.', 'wc-payever' );
+		$message = __( 'Your settings have been synchronized with your payever account.', 'payever-woocommerce-gateway' );
 		$this->synchronize( $message );
 	}
 
@@ -197,7 +197,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				if ( $i > 0 ) {
 					$error_messages .= ' and ';
 				}
-				$error_messages .= __( $validation[ $i ], 'wc-payever' );
+				$error_messages .= __( $validation[ $i ], 'payever-woocommerce-gateway' );
 			}
 		}
 		if ( ! empty( $error_messages ) ) {
@@ -241,7 +241,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$payment_id = ( isset( $_GET['paymentId'] ) ) ? sanitize_text_field( $_GET['paymentId'] ) : '';
 		switch ( $type ) {
 			case 'cancel':
-				wc_payever_display_info( __( 'Payment was canceled', 'wc-payever' ) );
+				wc_payever_display_info( __( 'Payment was canceled', 'payever-woocommerce-gateway' ) );
 				$this->web_redirect( $callback_url );
 				exit;
 			case 'error':
@@ -260,10 +260,10 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				}
 
 				if ( $order_status == $shipped_status ) {
-					echo json_encode(array('result' => 'error', 'message' => __( 'Payment was shipped so order status can not be updated', 'wc-payever' )));
+					echo json_encode(array('result' => 'error', 'message' => __( 'Payment was shipped so order status can not be updated', 'payever-woocommerce-gateway' )));
 				} else {
 					$this->updateOrder( $payment_data );
-					echo json_encode(array('result' => 'success', 'message' => __( 'Order status is updated', 'wc-payever' )));
+					echo json_encode(array('result' => 'success', 'message' => __( 'Order status is updated', 'payever-woocommerce-gateway' )));
 				}
 
 				exit;
@@ -461,15 +461,15 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					case 'santander_installment_se':
 					case 'santander_invoice_no':
 						$error_code = __( 'Unfortunately, the application was not successfull. Please choose another payment option to pay for your order.',
-							'wc-payever' );
+							'payever-woocommerce-gateway' );
 						break;
 					case 'invoice':
 						$error_code = __( 'Unfortunately you cannot pay via invoice. Please choose another payment option to pay for your order.',
-							'wc-payever' );
+							'payever-woocommerce-gateway' );
 						break;
 					default:
 						$error_code = __( 'The payment was not successful. Please try again or choose another payment option.',
-							'wc-payever' );
+							'payever-woocommerce-gateway' );
 				}
 
 				wc_payever_clear_info();
@@ -593,34 +593,34 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$currencyMinMax = strpos($current_payment['payment_key'], 'santander') !== false ? $current_payment['currency'][0] : get_woocommerce_currency();
 		$this->form_fields = array(
 			'enabled'         => array(
-				'title'   => __( 'Enable / Disable', 'wc-payever' ),
+				'title'   => __( 'Enable / Disable', 'payever-woocommerce-gateway' ),
 				'type'    => 'checkbox',
-				'label'   => sprintf( __( 'Enable %s', 'wc-payever' ), $current_payment['payment_name'] ),
+				'label'   => sprintf( __( 'Enable %s', 'payever-woocommerce-gateway' ), $current_payment['payment_name'] ),
 				'default' => '',
 			),
 			'title'           => array(
-				'title'       => __( 'Payment Title <sup>*</sup>', 'wc-payever' ),
+				'title'       => __( 'Payment Title <sup>*</sup>', 'payever-woocommerce-gateway' ),
 				'type'        => 'text',
 				'description' => '',
 				'default'     => '',
 			),
 			'description'     => array(
-				'title'       => __( 'Description <sup>*</sup>', 'wc-payever' ),
+				'title'       => __( 'Description <sup>*</sup>', 'payever-woocommerce-gateway' ),
 				'type'        => 'textarea',
 				'description' => '',
 				'default'     => '',
 			),
 			'accept_fee'      => array(
-				'title'             => __( 'Enable / Disable Fee', 'wc-payever' ),
+				'title'             => __( 'Enable / Disable Fee', 'payever-woocommerce-gateway' ),
 				'type'              => 'checkbox',
-				'label'             => __( 'Merchant covers fees', 'wc-payever' ),
+				'label'             => __( 'Merchant covers fees', 'payever-woocommerce-gateway' ),
 				'custom_attributes' => array(
 					'onclick' => 'return false;',
 				),
 				'default'           => '',
 			),
 			'fee'             => array(
-				'title'             => __( 'Fixed Fee', 'wc-payever' ),
+				'title'             => __( 'Fixed Fee', 'payever-woocommerce-gateway' ),
 				'type'              => 'text',
 				'desc_tip'          => true,
 				'custom_attributes' => array(
@@ -629,7 +629,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				'default'           => '',
 			),
 			'variable_fee'    => array(
-				'title'             => __( 'Variable Fee', 'wc-payever' ),
+				'title'             => __( 'Variable Fee', 'payever-woocommerce-gateway' ),
 				'type'              => 'text',
 				'desc_tip'          => true,
 				'custom_attributes' => array(
@@ -638,14 +638,14 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				'default'           => '',
 			),
 			'min_order_total' => array(
-				'title'    => __( 'Minimum Order Total', 'wc-payever' ) . ' (' . $currencyMinMax . ') <sup>*</sup>',
+				'title'    => __( 'Minimum Order Total', 'payever-woocommerce-gateway' ) . ' (' . $currencyMinMax . ') <sup>*</sup>',
 				'type'     => 'text',
 				'desc_tip' => true,
 				'description' => $currencyMinMax,
 				'default'  => '',
 			),
 			'max_order_total' => array(
-				'title'    => __( 'Maximum Order Total', 'wc-payever' ) . ' (' . $currencyMinMax . ') <sup>*</sup>',
+				'title'    => __( 'Maximum Order Total', 'payever-woocommerce-gateway' ) . ' (' . $currencyMinMax . ') <sup>*</sup>',
 				'type'     => 'text',
 				'desc_tip' => true,
 				'description' => $currencyMinMax,
@@ -791,7 +791,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		if ( 0 != $this->global_settings['environment'] ) {
 			$modes = wc_payever_get_modes();
 			$title .= ' ' . strtoupper( $modes[ $this->global_settings['environment'] ] ) . ' ' . __( 'Mode',
-					'wc-payever' );
+					'payever-woocommerce-gateway' );
 		}
 
 		return apply_filters( 'woocommerce_gateway_title', $title, $this->id );
@@ -923,12 +923,12 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					$redirect_url = $payment_request->redirect_url.'?_locale='.$language;
 					if ( $redirect_mode ) {
 						wc_enqueue_js( ' $.blockUI( { message: "' . esc_js( __( 'After the successful verification, you will be redirected to payever secure order page to proceed with the payment',
-								'wc-payever' ) ) . '", baseZ: 99999, overlayCSS: { background: "#fff", opacity: 0.6 }, css: { 1padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"} } ); jQuery("#submit_payever_payment_form").click(); ' );
+								'payever-woocommerce-gateway' ) ) . '", baseZ: 99999, overlayCSS: { background: "#fff", opacity: 0.6 }, css: { 1padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"} } ); jQuery("#submit_payever_payment_form").click(); ' );
 
 						echo '<form id="formpayever" action="' . esc_url( $redirect_url ) . '" method="post" target="_top">' . implode( '',
 								$payever_args_array ) . ' <input type="submit" class="button-alt" id="submit_payever_payment_form" value="' . esc_html__( 'Pay',
-								'wc-payever' ) . '" /><a class="button cancel" href="' . esc_url( $order->get_cancel_order_url() ) . '">' . esc_html__( 'Cancel',
-								'wc-payever' ) . '</a> </form>';
+								'payever-woocommerce-gateway' ) . '" /><a class="button cancel" href="' . esc_url( $order->get_cancel_order_url() ) . '">' . esc_html__( 'Cancel',
+								'payever-woocommerce-gateway' ) . '</a> </form>';
 					} else {
 						echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $redirect_url ) . '" style="border:none;"></iframe>';
 					} // End if().
@@ -1120,7 +1120,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.16',
+			'plugin_version' => '1.4.17',
 		);
 	}
 }

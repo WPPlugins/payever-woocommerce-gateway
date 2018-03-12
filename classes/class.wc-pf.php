@@ -44,9 +44,6 @@ if ( ! class_exists( 'WC_Payever_Fees' ) ) :
 			$this->current_gateway             = null;
 			$this->current_extra_charge_amount = 0;
 
-			//Load plugin languages
-			load_plugin_textdomain( 'wc-payever', false, dirname( dirname( plugin_basename( __FILE__ ) ) ) . '/i18n/' );
-
 			//Hooks & Filters
 			add_action( 'woocommerce_cart_calculate_fees', array( $this, 'calculate_order_totals' ) );
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts_frontend' ) );

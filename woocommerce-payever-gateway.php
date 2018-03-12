@@ -3,12 +3,15 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 1.4.16
+ * Version: 1.4.17
  * Author: payever
  * Author URI: https://getpayever.com/
  *
- * Text Domain: wc-payever
+ * Text Domain: payever-woocommerce-gateway
  * Domain Path: /languages/
+ *
+ * WC requires at least: 2.2.0
+ * WC tested up to: 3.3.3
  */
 
 // Include our Gateway Class and Register Payment Gateway with WooCommerce
@@ -22,7 +25,7 @@ ob_start();
 function wc_payever_checks_woocommerce_active() {
 	echo '<div id="notice" class="error"><p>';
 	echo sprintf( __( 'WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>.Kindly %s install & activate it %s ',
-		'wc-payever' ), '<a href="http://www.woothemes.com/woocommerce/" target="_new">', '</a>' );
+		'payever-woocommerce-gateway' ), '<a href="http://www.woothemes.com/woocommerce/" target="_new">', '</a>' );
 	echo '</p></div>';
 }
 
@@ -55,7 +58,7 @@ function wc_payever_init() {
 	function wc_payever_action_links( $links ) {
 		$plugin_links = array(
 			'<a href="' . admin_url( 'admin.php?page=wc-settings&tab=payever_settings' ) . '">' . __( 'Configuration',
-				'wc-payever' ) . '</a>',
+				'payever-woocommerce-gateway' ) . '</a>',
 		);
 
 		// Merge our new link with the default ones
@@ -85,7 +88,7 @@ function wc_payever_init() {
 		}
 
 		if (strpos($payment_method, 'payever') !== false && strpos($order->get_status(), 'on-hold') !== false ) {
-			return __( 'Thank you, your order has been received. You will receive an update once your request has been processed.', 'wc-payever' );
+			return __( 'Thank you, your order has been received. You will receive an update once your request has been processed.', 'payever-woocommerce-gateway' );
 		} else {
 			return $text;
 		}
@@ -123,7 +126,7 @@ function wc_payever_init() {
 	new WC_Payever_Order_Changes();
 
 	/* loads the payever language translation strings */
-	load_plugin_textdomain( 'wc-payever', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
+	load_plugin_textdomain( 'payever-woocommerce-gateway', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 }
 
 function install() {

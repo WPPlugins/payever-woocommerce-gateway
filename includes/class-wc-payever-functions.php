@@ -78,7 +78,7 @@ if ( WOOCOMMERCE_VERSION < '2.3.0' ) {
 function wc_payever_display_transaction_info( $order ) {
 	$payever_payments = wc_payever_get_payments();
 	if ( in_array( $order->payment_method, $payever_payments ) && $order->customer_note ) {
-		echo wpautop( '<h2>' . __( 'payever transaction details', 'wc-payever' ) . '</h2>' );
+		echo wpautop( '<h2>' . __( 'payever transaction details', 'payever-woocommerce-gateway' ) . '</h2>' );
 		echo wpautop( wptexturize( $order->customer_note ) );
 	}
 }
@@ -234,11 +234,11 @@ function wc_payever_global_validation() {
 		$preparedPaymentOptions = wc_prepare_payment_options( $responseResult );
 	} else {
 		$errors[] = __( 'Result with settings from API is empty, please check your Client Secrect, Client ID and Slug.',
-			'wc-payever' );
+			'payever-woocommerce-gateway' );
 	}
 
 	if ( empty( $slug ) ) {
-		$errors[] = __( 'Please fill in the Slug', 'wc-payever' );
+		$errors[] = __( 'Please fill in the Slug', 'payever-woocommerce-gateway' );
 	}
 
 	if ( count( $errors ) ) {
@@ -331,9 +331,9 @@ function wc_payever_global_validation() {
 	}
 
 	if ( $error ) {
-		//wc_payever_display_info(sprintf(__('Failed to update thumbnails for payment methods, permission denied in %s', 'wc-payever'), $payever_dirname));
+		//wc_payever_display_info(sprintf(__('Failed to update thumbnails for payment methods, permission denied in %s', 'payever-woocommerce-gateway'), $payever_dirname));
 		$errors[] = sprintf( __( 'Failed to update thumbnails for payment methods, permission denied in %s',
-			'wc-payever' ), $payever_dirname );
+			'payever-woocommerce-gateway' ), $payever_dirname );
 
 		return $errors;
 	}
@@ -443,11 +443,11 @@ function wc_payever_reference_validation( $option ) {
 		$activePayments = wc_get_active_payments( $responseResult );
 	} else {
 		$errors[] = __( 'Result with settings from API is empty, please check your Client Secrect, Client ID and Slug.',
-			'wc-payever' );
+			'payever-woocommerce-gateway' );
 	}
 
 	if ( empty( $slug ) ) {
-		$errors[] = __( 'Please fill in the Slug', 'wc-payever' );
+		$errors[] = __( 'Please fill in the Slug', 'payever-woocommerce-gateway' );
 	}
 
 	if ( count( $errors ) ) {
@@ -467,7 +467,7 @@ function wc_payever_reference_validation( $option ) {
 		$paymentData            = get_option( 'woocommerce_payever_' . $paymentCode . '_settings' );
 		$paymentData["enabled"] = "no";
 		update_option( 'woocommerce_payever_' . $paymentCode . '_settings', $paymentData );
-		$errors[] = __( 'This method is not active in your payever account.', 'wc-payever' );
+		$errors[] = __( 'This method is not active in your payever account.', 'payever-woocommerce-gateway' );
 
 		return $errors;
 	}
@@ -707,18 +707,18 @@ function wc_payever_install() {
 
 function wc_payever_get_modes() {
 	return array(
-		'0' => __( 'Live', 'wc-payever' ),
-		'1' => __( 'Sandbox', 'wc-payever' )/*,
-        '2' => __('Stage', 'wc-payever'),
-        '3' => __('Showroom1', 'wc-payever'),
-        '4' => __('Showroom2', 'wc-payever'),
-        '5' => __('Showroom3', 'wc-payever'),
-        '6' => __('Showroom4', 'wc-payever'),
-        '7' => __('Showroom5', 'wc-payever'),
-        '8' => __('Showroom6', 'wc-payever'),
-        '9' => __('Showroom7', 'wc-payever'),
-        '10' => __('Showroom8', 'wc-payever'),
-        '11' => __('Showroom9', 'wc-payever')*/
+		'0' => __( 'Live', 'payever-woocommerce-gateway' ),
+		'1' => __( 'Sandbox', 'payever-woocommerce-gateway' )/*,
+        '2' => __('Stage', 'payever-woocommerce-gateway'),
+        '3' => __('Showroom1', 'payever-woocommerce-gateway'),
+        '4' => __('Showroom2', 'payever-woocommerce-gateway'),
+        '5' => __('Showroom3', 'payever-woocommerce-gateway'),
+        '6' => __('Showroom4', 'payever-woocommerce-gateway'),
+        '7' => __('Showroom5', 'payever-woocommerce-gateway'),
+        '8' => __('Showroom6', 'payever-woocommerce-gateway'),
+        '9' => __('Showroom7', 'payever-woocommerce-gateway'),
+        '10' => __('Showroom8', 'payever-woocommerce-gateway'),
+        '11' => __('Showroom9', 'payever-woocommerce-gateway')*/
 	);
 }
 

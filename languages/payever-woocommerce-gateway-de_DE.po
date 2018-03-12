@@ -22,275 +22,275 @@ msgstr ""
 
 #: includes/admin/class-wc-payever-settings.php:61
 #: includes/admin/class-wc-payever-settings.php:65
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Get default data"
 msgstr "Voreinstellungen laden"
 
 #: includes/admin/class-wc-payever-settings.php:181
 #: includes/admin/class-wc-payever-settings.php:199
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Global Configuration"
 msgstr "Allgemeine Konfiguration"
 
 #: includes/admin/class-wc-payever-settings.php:217
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Client Secrect *"
 msgstr "Client Secret"
 
 #: includes/admin/class-wc-payever-settings.php:218
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Client Secrect Key."
 msgstr "Client Secret Schlüssel"
 
 #: includes/admin/class-wc-payever-settings.php:224
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Client ID *"
 msgstr "Client ID"
 
 #: includes/admin/class-wc-payever-settings.php:225
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Client ID Key."
 msgstr "Client ID Schlüssel"
 
 #: includes/admin/class-wc-payever-settings.php:231
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Slug *"
 msgstr "Slug"
 
 #: includes/admin/class-wc-payever-settings.php:232
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Slug"
 msgstr "Slug"
 
 #: includes/admin/class-wc-payever-settings.php:247
 #: includes/admin/class-wc-payever-settings.php:248
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Display payment name"
 msgstr "Name der Zahlart sichtbar"
 
 #: includes/admin/class-wc-payever-settings.php:255
 #: includes/admin/class-wc-payever-settings.php:256
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Display payment icon"
 msgstr "Icon der Zahlart sichtbar"
 
 #: includes/admin/class-wc-payever-settings.php:262
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Display payment description"
 msgstr "Beschreibung der Zahlart sichtbar"
 
 #: includes/admin/class-wc-payever-settings.php:263
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Take description automatically"
 msgstr "Automatische Beschreibung wählen"
 
 #: includes/admin/class-wc-payever-settings.php:276
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Redirect to payever"
 msgstr "Zu payever weiterleiten"
 
 #: includes/admin/class-wc-payever-settings.php:277
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Check to get redirected to payever on a new page or leave blank to use an iframe."
 msgstr "Auswählen, um auf einer neuen Seite zu payever weitergeleitet zu werden. Leer lassen, um ein iframe zu benutzen."
 
 #: includes/admin/class-wc-payever-settings.php:306
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Debug"
 msgstr "Debuggen"
 
 #: includes/admin/class-wc-payever-settings.php:310
 #, php-format
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "payever payment events debug in the mentioned path <code>%s.txt</code>"
 msgstr "payever Bezahlevents Debugs werden im angegebenen Pfad gespeichert <code>%s.txt</code>"
 
 #: includes/admin/class-wc-payever-settings.php:313
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Log"
 msgstr "Log"
 
 #: includes/admin/class-wc-payever-settings.php:317
 #, php-format
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "payever payment events log in the mentioned path <code>%s.txt</code>"
 msgstr "payever Bezahlevents Logs werden im angegebene Pfad gespeichert <code>%s.txt</code>"
 
 #: includes/class-wc-payever-functions.php:77
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "payever transaction details"
 msgstr "payever Transaktionsdetails"
 
 #: includes/class-wc-payever-functions.php:230
 #: includes/class-wc-payever-functions.php:389
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Please fill in the Slug"
 msgstr "Bitte Slug ausfüllen"
 
 #: woocommerce-payever-gateway.php:22
 #, php-format
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>.Kindly %s install & activate it %s "
 msgstr "WooCommerce Plugin muss aktiv sein, damit das <b>payever Payment Gateway für WooCommerce</b> funktioniert. Bitte %s installiere & aktiviere es %s "
 
 #: woocommerce-payever-gateway.php:58
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Configuration"
 msgstr "Konfiguration"
 
 #: woocommerce-payever.php:384
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Enable / Disable"
 msgstr "aktivieren / deaktivieren"
 
 #: woocommerce-payever.php:390
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Payment Title <sup>*</sup>"
 msgstr "Name der Zahlart <sup>*</sup>"
 
 #: woocommerce-payever.php:396
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Description <sup>*</sup>"
 msgstr "Beschreibung <sup>*</sup>"
 
 #: woocommerce-payever.php:429
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Minimum Order Total <sup>*</sup>"
 msgstr "Minimum <sup>*</sup>"
 
 #: woocommerce-payever.php:435
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Maximum Order Total <sup>*</sup>"
 msgstr "Maximum <sup>*</sup>"
 
 #: woocommerce-payever.php:737
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "After the successful verification, you will be redirected to payever secure order page to proceed with the payment"
 msgstr "Nach erfolgreicher Verifizierung wirst du zu einer sicheren Bezahlseite von payever weitergeleitet, um mit der Zahlung fortzufahren."
 
 #: woocommerce-payever.php:745
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Pay"
 msgstr "Bezahlen"
 
 #: woocommerce-payever.php:745
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Cancel"
 msgstr "Abbrechen"
 
 #: woocommerce-payever.php:386
 #, php-format
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Enable %s"
 msgstr "aktivieren %s"
 
 #: includes/class-wc-payever-functions.php:226
 #: includes/class-wc-payever-functions.php:385
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Result with settings from API is empty, please check your Client Secrect, Client ID and Slug."
 msgstr "Bitte überprüfe die von dir eingegebene Client ID, Client Secret und Slug."
 
 #: includes/class-wc-payever-functions.php:319
 #, php-format
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Failed to update thumbnails for payment methods, permission denied in %s"
 msgstr "Vorschaubild konnte nicht aktualisiert werden, Zugriff wurde in %s abgelehnt."
 
 #: includes/class-wc-payever-functions.php:408
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "This method is not active in your payever account."
 msgstr "Diese Zahlart muss erst noch in deinem payever Konto aktiviert werden."
 
 #: woocommerce-payever.php:67
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Payment was canceled"
 msgstr "Bezahlung wurde abgebrochen"
 
 #: woocommerce-payever.php:262
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Unfortunately, the application was not successfull. Please choose another payment option to pay for your order."
 msgstr "Leider war die Kreditanfrage negativ. Bitte wähle eine andere Zahlart, um den Warenkorb zu bezahlen."
 
 #: woocommerce-payever.php:265
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Unfortunately you cannot pay via invoice. Please choose another payment option to pay for your order."
 msgstr "Leider kannst du den Kauf nicht auf Rechnung bezahlen. Bitte wähle eine andere Zahlart, um den Warenkorb zu bezahlen."
 
 #: woocommerce-payever.php:268
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "The payment was not successful. Please try again or choose another payment option."
 msgstr "Die Bezahlung war nicht erfolgreich. Bitte versuche es noch einmal oder wähle eine andere Zahlart."
 
 #: woocommerce-payever.php:402
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Enable / Disable Fee"
 msgstr "Gebühr aktivieren/deaktivieren"
 
 #: woocommerce-payever.php:411
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Fixed Fee"
 msgstr "Fixgebühr"
 
 #: woocommerce-payever.php:420
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Variable Fee"
 msgstr "Variable Gebühr"
 
 #: classes/class.wc-payever-order-changes.php:35
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "<p style=\"color: green;\">Transaction cancelled successfully</p>"
 msgstr "Transaktion erfolgreich storniert"
 
 #: includes/admin/class-wc-payever-settings.php:205
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Mode"
 msgstr "Modus"
 
 #: includes/admin/class-wc-payever-settings.php:206
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Choose mode"
 msgstr "Modus auswählen"
 
 #: includes/admin/class-wc-payever-settings.php:211
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Live"
 msgstr "Live"
 
 #: includes/admin/class-wc-payever-settings.php:212
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Sandbox"
 msgstr "Sandbox"
 
 #: includes/admin/class-wc-payever-settings.php:239
 #: includes/admin/class-wc-payever-settings.php:240
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Display only active payment methods in settings"
 msgstr "Nur Zahlarten anzeigen, die im payever Konto aktiviert sind"
 
 #: includes/admin/class-wc-payever-settings.php:283
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Installment Overlay"
 msgstr "Ratenkauf Overlay"
 
 #: includes/admin/class-wc-payever-settings.php:287
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Enable Installment Overlay"
 msgstr "Overlay für Ratenkauf auf Produktseiten anzeigen"
 
 #: includes/admin/class-wc-payever-settings.php:290
 #: includes/admin/class-wc-payever-settings.php:291
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Shop ID"
 msgstr "Shop ID"
 
 #: includes/admin/class-wc-payever-settings.php:298
 #: includes/admin/class-wc-payever-settings.php:299
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Installment Slug"
 msgstr "Installment Slug"
 
 #: woocommerce-payever.php:404
-#@ wc-payever
+#@ payever-woocommerce-gateway
 msgid "Merchant covers fees"
 msgstr "Händler trägt Gebühr"
 
