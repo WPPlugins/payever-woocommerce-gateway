@@ -191,25 +191,6 @@ function wc_payever_clear_info() {
 	$_SESSION['info']     = array();
 }
 
-function getPayeverApi() {
-	$settings = array(
-		'client_id'      => get_option( 'payever_client_id' ),
-		'client_secrect' => get_option( 'payever_client_secrect' ),
-		'environment'    => get_option( 'payever_environment' )
-	);
-
-	switch ( $settings['environment'] ) {
-		case 0:
-			$environment = payeverApi::LIVE_MODE;
-			break;
-		case 1:
-			$environment = payeverApi::SANDBOX_MODE;
-			break;
-	}
-
-	return new payeverApi( $settings['client_id'], $settings['client_secrect'], $environment );
-}
-
 /**
  * Validates the payever global configuration
  *
@@ -220,29 +201,16 @@ function getPayeverApi() {
 function wc_payever_global_validation() {
 
 	$payever_payments = wc_payever_get_payments();
-	$slug             = get_option( 'payever_slug' );
 
 	$params = explode( "_", get_locale() );
 	$params = '?_locale=' . $params[0];
 
-	$payeverApi     = getPayeverApi();
-	$paymentOptions = $payeverApi->getListPaymentOptions( $slug, 'wooCommerce', $params );
-
-	$errors = $payeverApi->getErrors();
-	if ( ! empty( $paymentOptions ) ) {
+	$paymentOptions = payeverApi::getInstance()->getListPaymentOptions( 'wooCommerce', $params );
+	if ( $paymentOptions ) {
 		$responseResult         = $paymentOptions->result;
 		$preparedPaymentOptions = wc_prepare_payment_options( $responseResult );
 	} else {
-		$errors[] = __( 'Result with settings from API is empty, please check your Client Secrect, Client ID and Slug.',
-			'payever-woocommerce-gateway' );
-	}
-
-	if ( empty( $slug ) ) {
-		$errors[] = __( 'Please fill in the Slug', 'payever-woocommerce-gateway' );
-	}
-
-	if ( count( $errors ) ) {
-		return $errors;
+		return payeverApi::getInstance()->getErrors();
 	}
 
 	foreach ( $payever_payments as $payever_payment ) {
@@ -385,11 +353,10 @@ function convertToCurrency( $amount, $currencies ) {
 }
 
 function prepareMinMaxAmount( $payment_method ) {
-	$slug             = get_option( 'payever_slug' );
-	$payeverApi     = getPayeverApi();
+	$payeverApi     = payeverApi::getInstance();
 	$payment_details = wc_payever_payment_details();
 	$params = '?_currency=' . $payment_details['payever_' . $payment_method]['currency'][0];
-	$paymentOptions = $payeverApi->getListPaymentOptions( $slug, 'wooCommerce', $params );
+	$paymentOptions = $payeverApi->getListPaymentOptions( 'wooCommerce', $params );
 	foreach ( $paymentOptions->result as $paymentOption ) {
 		if ( $paymentOption->payment_method == $payment_method ) {
 			return array(
@@ -401,7 +368,7 @@ function prepareMinMaxAmount( $payment_method ) {
 }
 
 function getCurrencies() {
-	$payeverApi = getPayeverApi();
+	$payeverApi = payeverApi::getInstance();
 	$response   = $payeverApi->getCurrencies();
 
 	$ret = array();
@@ -424,7 +391,7 @@ function groupByLang( $translations ) {
 }
 
 /**
- * Validates the reference fields for Invoice and Prepayment
+ * Validates the reference fields
  *
  * @param array $option
  *
@@ -433,9 +400,9 @@ function groupByLang( $translations ) {
 function wc_payever_reference_validation( $option ) {
 
 	$global_configurations = wc_payever_global_configurations();
-	$slug                  = $global_configurations['slug'];
-	$payeverApi            = getPayeverApi();
-	$paymentOptions        = $payeverApi->getListPaymentOptions( $slug, 'wooCommerce' );
+	$payeverApi            = payeverApi::getInstance();
+	$payeverApi->setSlug($global_configurations['slug']);
+	$paymentOptions        = $payeverApi->getListPaymentOptions( 'wooCommerce' );
 
 	$errors = $payeverApi->getErrors();
 	if ( ! empty( $paymentOptions ) ) {
@@ -483,7 +450,7 @@ function wc_payever_reference_validation( $option ) {
  * @return array
  */
 function wc_payever_global_configurations() {
-	$payeverApi         = getPayeverApi();
+	$payeverApi         = payeverApi::getInstance();
 	$configuration_data = array(
 		'enabled'                     => get_option( 'payever_enabled' ) == 'yes' ? true : false,
 		'environment'                 => get_option( 'payever_environment' ),
@@ -560,8 +527,8 @@ function wc_payever_payment_titles() {
 			'en' => 'PayPal',
 			'de' => 'PayPal'
 		),
-		'invoice'                  => array(
-			'en' => 'Invoice',
+		'santander_invoice_de'     => array(
+			'en' => 'Santander DE Invoice',
 			'de' => 'Rechnungskauf'
 		),
 		'stripe'                   => array(
@@ -663,9 +630,9 @@ function wc_payever_payment_details() {
 			'currency'     => array( 'any' ),
 			'countries'    => array( 'any' ),
 		),
-		'payever_invoice'                  => array(
-			'payment_key'  => 'invoice',
-			'payment_name' => $titles['invoice'][ $lang ],
+		'payever_santander_invoice_de'     => array(
+			'payment_key'  => 'santander_invoice_de',
+			'payment_name' => $titles['santander_invoice_de'][ $lang ],
 			'payment_logo' => 'rechnung1.png',
 			'currency'     => array( 'EUR' ),
 			'countries'    => array( 'DE' ),
@@ -695,10 +662,21 @@ function wc_payever_payment_details() {
 }
 
 function wc_payever_set_sandbox_api_keys() {
-	update_option( 'payever_environment', 1 );
-	update_option( 'payever_client_secrect', '2fjpkglmyeckg008oowckco4gscc4og4s0kogskk48k8o8wgsc' );
-	update_option( 'payever_client_id', '2746_6abnuat5q10kswsk4ckk4ssokw4kgk8wow08sg0c8csggk4o00' );
-	update_option( 'payever_slug', 'payever' );
+	$sandbox_api = array(
+		'payever_environment'=> 1,
+		'payever_client_secrect' => '2fjpkglmyeckg008oowckco4gscc4og4s0kogskk48k8o8wgsc',
+		'payever_client_id' => '2746_6abnuat5q10kswsk4ckk4ssokw4kgk8wow08sg0c8csggk4o00',
+		'payever_slug' => 'payever'
+	);
+
+	foreach ($sandbox_api as $key => $value) {
+		update_option( $key, $value );
+	}
+
+	payeverApi::getInstance()->setClientId($sandbox_api['payever_client_id']);
+	payeverApi::getInstance()->setClientSecret($sandbox_api['payever_client_id']);
+	payeverApi::getInstance()->setMode($sandbox_api['payever_environment']);
+	payeverApi::getInstance()->setSlug($sandbox_api['payever_slug']);
 }
 
 function wc_payever_install() {
@@ -708,17 +686,7 @@ function wc_payever_install() {
 function wc_payever_get_modes() {
 	return array(
 		'0' => __( 'Live', 'payever-woocommerce-gateway' ),
-		'1' => __( 'Sandbox', 'payever-woocommerce-gateway' )/*,
-        '2' => __('Stage', 'payever-woocommerce-gateway'),
-        '3' => __('Showroom1', 'payever-woocommerce-gateway'),
-        '4' => __('Showroom2', 'payever-woocommerce-gateway'),
-        '5' => __('Showroom3', 'payever-woocommerce-gateway'),
-        '6' => __('Showroom4', 'payever-woocommerce-gateway'),
-        '7' => __('Showroom5', 'payever-woocommerce-gateway'),
-        '8' => __('Showroom6', 'payever-woocommerce-gateway'),
-        '9' => __('Showroom7', 'payever-woocommerce-gateway'),
-        '10' => __('Showroom8', 'payever-woocommerce-gateway'),
-        '11' => __('Showroom9', 'payever-woocommerce-gateway')*/
+		'1' => __( 'Sandbox', 'payever-woocommerce-gateway' )
 	);
 }
 
@@ -732,10 +700,60 @@ function wc_payever_get_payments() {
 		'payever_santander_installment_dk',
 		'payever_santander_installment_se',
 		'payever_santander_invoice_no',
+		'payever_santander_invoice_de',
 		'payever_paypal',
-		'payever_invoice',
 		'payever_stripe',
 		'payever_payex_faktura',
 		'payever_payex_creditcard'
 	);
 }
+
+/**
+ * Return methods to hide
+ *
+ * @return array
+ */
+function getAllowedToHideMethods() {
+    return array(
+        'payever_santander_invoice_de',
+    );
+}
+
+/**
+ * Hide payever methods
+ *
+ * @param $methods
+ */
+function addPayeverHiddenMethod($method)
+{
+    $hidden_methods = getPayeverHiddenMethods();
+    if (in_array($method, getAllowedToHideMethods())
+        && !in_array($method, $hidden_methods)) {
+        $hidden_methods[] = $method;
+        WC()->session->set( 'payever_hidden_methods' , $hidden_methods );
+    }
+}
+
+/**
+ * Return payever hidden methods
+ *
+ * @return array
+ */
+function getPayeverHiddenMethods()
+{
+    return WC()->session->get( 'payever_hidden_methods' ) ? WC()->session->get( 'payever_hidden_methods' ) : array();
+}
+
+/**
+ * @param $method
+ * @return bool
+ */
+function validateHiddenMethods($method)
+{
+    $hidden_methods = getPayeverHiddenMethods();
+    if (in_array($method, $hidden_methods)) {
+        return false;
+    }
+    return true;
+}
+

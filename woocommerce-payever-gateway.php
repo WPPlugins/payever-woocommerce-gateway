@@ -3,7 +3,7 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 1.4.17
+ * Version: 1.5.0
  * Author: payever
  * Author URI: https://getpayever.com/
  *
@@ -106,8 +106,8 @@ function wc_payever_init() {
 		$methods['payever_santander_installment_dk'] = 'WC_Gateway_Payever_Santanderinstallment_Dk';
 		$methods['payever_santander_installment_se'] = 'WC_Gateway_Payever_Santanderinstallment_Se';
 		$methods['payever_santander_invoice_no']     = 'WC_Gateway_Payever_Santanderinvoice';
+		$methods['payever_santander_invoice_de']     = 'WC_Gateway_Payever_Santanderinvoice_De';
 		$methods['payever_paypal']                   = 'WC_Gateway_Payever_Paypal';
-		$methods['payever_invoice']                  = 'WC_Gateway_Payever_Invoice';
 		$methods['payever_stripe']                   = 'WC_Gateway_Payever_Creditcard';
 		$methods['payever_payex_faktura']            = 'WC_Gateway_Payever_Payex_Faktura';
 		$methods['payever_payex_creditcard']         = 'WC_Gateway_Payever_Payex_Creditcard';

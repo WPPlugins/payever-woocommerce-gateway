@@ -61,15 +61,20 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	var $shipping_rates = array();
 
+	const LOCKFILE_TIME_LOCK  = 60; //sec
+	const LOCKFILE_TIME_SLEEP = 1; //sec
+	const LOCKFILE_MAX_LIFETIME = 120; //sec
+
 	/**
 	 * @var array
 	 */
-	protected static $santanders  = array(
+	protected static $santanders = array(
 		'santander_installment',
 		'santander_installment_no',
 		'santander_installment_dk',
 		'santander_installment_se',
 		'santander_invoice_no',
+		'santander_invoice_de',
 	);
 
 	/**
@@ -138,16 +143,21 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 * Sets live api keys
 	 */
 	function set_live_api_keys() {
-		update_option( 'payever_enabled', 'yes' );
-		update_option( 'payever_environment', 0 );
-		$this->global_settings['environment'] = 0;
-		update_option( 'payever_client_secrect', get_option( 'payever_live_client_secrect' ) );
-		update_option( 'payever_client_id', get_option( 'payever_live_client_id' ) );
-		update_option( 'payever_slug', get_option( 'payever_live_slug' ) );
-		delete_option( 'payever_isset_live' );
-		delete_option( 'payever_live_client_secrect' );
-		delete_option( 'payever_live_client_id' );
-		delete_option( 'payever_live_slug' );
+        payeverApi::getInstance()->setMode(0);
+        payeverApi::getInstance()->setClientId(get_option('payever_live_client_id'));
+        payeverApi::getInstance()->setClientSecret(get_option('payever_live_client_secrect'));
+        payeverApi::getInstance()->setSlug(get_option('payever_live_slug'));
+
+        update_option('payever_enabled', 'yes');
+        update_option('payever_environment', 0);
+        update_option('payever_client_secrect', get_option('payever_live_client_secrect'));
+        update_option('payever_client_id', get_option('payever_live_client_id'));
+        update_option('payever_slug', get_option('payever_live_slug'));
+
+        delete_option('payever_isset_live');
+        delete_option('payever_live_client_secrect');
+        delete_option('payever_live_client_id');
+        delete_option('payever_live_slug');
 
 		$message = __( 'You reseted live API keys and your settings have been synchronized with your payever account.',
 			'payever-woocommerce-gateway' );
@@ -191,6 +201,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	public function synchronize( $message ) {
 		global $_SESSION;
 		$validation = wc_payever_global_validation();
+		$this->printApiLogs(payeverApi::getInstance()->getApiLogs());
+
 		if ( $validation ) {
 			$error_messages = '';
 			for ( $i = 0; $i < count( $validation ); $i ++ ) {
@@ -251,19 +263,32 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				$this->web_redirect( $callback_url );
 				exit;
 			case 'notice':
-				$payment_data = $this->preparePayeverPaymentData( $payment_id );
-				$shipped_status = get_option( 'payever_shipped_status' );
-				$order = new WC_Order( $payment_data['order_id'] );
-				$order_status = $order->get_status();
-				if (version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' )) {
-					$order_status = 'wc-' . $order_status;
-				}
+				try {
+					$this->waitForUnlock( $payment_id );
+					$this->lockAndBlock( $payment_id );
+					$payment_data = $this->preparePayeverPaymentData( $payment_id );
+					if ( $payment_data ) {
+						$shipped_status = get_option( 'payever_shipped_status' );
+						$order = new WC_Order( $payment_data['order_id'] );
+						$order_status = $order->get_status();
+						if (version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' )) {
+							$order_status = 'wc-' . $order_status;
+						}
 
-				if ( $order_status == $shipped_status ) {
-					echo json_encode(array('result' => 'error', 'message' => __( 'Payment was shipped so order status can not be updated', 'payever-woocommerce-gateway' )));
-				} else {
-					$this->updateOrder( $payment_data );
-					echo json_encode(array('result' => 'success', 'message' => __( 'Order status is updated', 'payever-woocommerce-gateway' )));
+						if ( $order_status == $shipped_status ) {
+							throw new Exception(__( 'Payment was shipped so order status can not be updated', 'payever-woocommerce-gateway' ));
+						} else {
+							$this->updateOrder( $payment_data );
+							echo json_encode(array('result' => 'success', 'message' => __( 'Order status is updated', 'payever-woocommerce-gateway' )));
+							$this->unlock($payment_id);
+						}
+					} else {
+						throw new Exception( print_r(payeverApi::getInstance()->getErrors(), true) );
+					}
+				} catch ( Exception $e ) {
+					header('HTTP/1.1 400 BAD REQUEST');
+					echo json_encode(array('result' => 'error', 'message' => $e->getMessage()));
+					$this->unlock($payment_id);
 				}
 
 				exit;
@@ -375,43 +400,27 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	protected function preparePayeverPaymentData( $payment_id ) {
 		$payment_data = array();
-		$payever_api = $this->getPayeverApi();
-		$auth        = $payever_api->authenticationRequest( payeverApi::API_PAYMENT_INFO );
-		$at          = $auth->access_token;
+		$payever_api = payeverApi::getInstance();
 
-		$errors  = $payever_api->getErrors();
-		$request = $payever_api->getRequests();
+		$retrieve_payment = $payever_api->retrievePayment($payment_id);
+		$this->printApiLogs($payever_api->getApiLogs());
 
-		$this->addToLog( 'Authentication request: ' . print_r( $request['authentication'], true ) );
-		$this->addToLog( 'Authentication response: ' . print_r( $auth, true ) );
-
-		if ( empty( $errors ) ) {
-			$retrieve_payment = $payever_api->retrievePayment($payment_id, $at);
-			$request = $payever_api->getRequests();
-			$this->addToLog('The retrieve payment url: ' . $request['retrievePayment']);
-
-			if ( $retrieve_payment ) {
-				$this->addToLog('The retrieve payment response: ' . print_r($retrieve_payment, true));
-				$payment_data['payment_id'] = $payment_id;
-				$payment_data['order_id'] = $retrieve_payment->result->reference;
-				$payment_data['payever_status'] = $retrieve_payment->result->status;
-				$payment_data['payever_method'] = $retrieve_payment->result->payment_type;
-				$payment_data['application_number'] = !empty($retrieve_payment->result->payment_details->application_number) ?
-					$retrieve_payment->result->payment_details->application_number : '';
-				$status_mapping = wc_payever_status_mapping();
-				if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
-					$payment_data['payever_wc_status'] = 'wc-' . $status_mapping[ $payment_data['payever_status'] ];
-				} else {
-					$payment_data['payever_wc_status'] = $status_mapping[ $payment_data['payever_status'] ];
-				}
+		if ( $retrieve_payment ) {
+			$payment_data['status'] = true;
+			$payment_data['payment_id'] = $payment_id;
+			$payment_data['order_id'] = $retrieve_payment->result->reference;
+			$payment_data['payever_status'] = $retrieve_payment->result->status;
+			$payment_data['payever_method'] = $retrieve_payment->result->payment_type;
+			$payment_data['application_number'] = !empty($retrieve_payment->result->payment_details->application_number) ?
+				$retrieve_payment->result->payment_details->application_number : '';
+			$status_mapping = wc_payever_status_mapping();
+			if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
+				$payment_data['payever_wc_status'] = 'wc-' . $status_mapping[ $payment_data['payever_status'] ];
 			} else {
-				$errors = $payever_api->getErrors() ? $payever_api->getErrors() : array();
-				$this->setErrorsInLog( $errors );
-			} // End if().
-
+				$payment_data['payever_wc_status'] = $status_mapping[ $payment_data['payever_status'] ];
+			}
 		} else {
-			$errors = $payever_api->getErrors() ? $payever_api->getErrors() : array();
-			$this->setErrorsInLog( $errors );
+			$this->setErrorsToLog( $payever_api->getErrors() );
 		} // End if().
 
 		return $payment_data;
@@ -460,11 +469,9 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					case 'santander_installment_dk':
 					case 'santander_installment_se':
 					case 'santander_invoice_no':
+					case 'santander_invoice_de':
+					    addPayeverHiddenMethod( 'payever_' . $payment_data['payever_method'] );
 						$error_code = __( 'Unfortunately, the application was not successfull. Please choose another payment option to pay for your order.',
-							'payever-woocommerce-gateway' );
-						break;
-					case 'invoice':
-						$error_code = __( 'Unfortunately you cannot pay via invoice. Please choose another payment option to pay for your order.',
 							'payever-woocommerce-gateway' );
 						break;
 					default:
@@ -696,23 +703,21 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			$shipping_country = $woocommerce->customer->get_shipping_country();
 
 			if ( WC()->cart && 0 < $this->get_order_total() && 0 < $this->max_amount && $this->max_amount < $this->get_order_total() || $this->min_amount >= 0 && $this->min_amount > $this->get_order_total() ) {
-				$is_available = false;
+				return false;
 			}
 
 			$allowed_currency = $this->payment_details[ $this->current_payment_id ]['currency'];
-			if ( ! in_array( get_woocommerce_currency(), $allowed_currency ) && ! in_array( 'any',
-					$allowed_currency )
-			) {
-				$is_available = false;
-			}
+			if ( ! in_array( get_woocommerce_currency(), $allowed_currency ) && ! in_array( 'any', $allowed_currency ) )
+				return false;
 
-			if ( ! in_array( $billing_country, $countries ) && ! in_array( 'any', $countries ) ) {
-				$is_available = false;
-			}
+			if ( ! in_array( $billing_country, $countries ) && ! in_array( 'any', $countries ) )
+				return false;
 
-			if ( ! in_array( $shipping_country, $countries ) && ! in_array( 'any', $countries ) ) {
-				$is_available = false;
-			}
+			if ( ! in_array( $shipping_country, $countries ) && ! in_array( 'any', $countries ) )
+				return false;
+
+			if ( !validateHiddenMethods($this->current_payment_id) )
+				return false;
 		}
 
 		return $is_available;
@@ -859,27 +864,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	}
 
 	/**
-	 * Gets api object
-	 *
-	 * @return object payeverApi Api object.
-	 */
-	public function getPayeverApi() {
-		$client_id     = $this->global_settings['client_id'];
-		$client_secret = $this->global_settings['client_secrect'];
-		$mode          = $this->global_settings['environment'];
-		switch ( $mode ) {
-			case 0:
-				$environment = payeverApi::LIVE_MODE;
-				break;
-			case 1:
-				$environment = payeverApi::SANDBOX_MODE;
-				break;
-		} // End switch().
-
-		return new payeverApi( $client_id, $client_secret, $environment );
-	}
-
-	/**
 	 * WooCommerce receipt page
 	 * calls from hook "woocommerce_receipt_{gateway_id}"
 	 *
@@ -889,59 +873,39 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		if ( ! isset( WC()->session->payever_receipt_page ) ) {
 			$order = new WC_Order( $order_id );
 
-			$payever_api = $this->getPayeverApi();
-			$auth        = $payever_api->authenticationRequest();
-			$errors      = $payever_api->getErrors();
-			$request     = $payever_api->getRequests();
+			$payever_api = payeverApi::getInstance();
 
-			if ( empty( $errors ) ) {
+			$this->generate_payment_parameters( $order_id );
+			$payment_response = $payever_api->createPaymentRequest( $this->payment_parameters );
+			$this->printApiLogs($payever_api->getApiLogs());
 
-				$this->addToLog( 'The authentication to the payever API is success' );
-				$this->addToLog( 'Authentication request: ' . print_r( $request['authentication'], true ) );
-				$this->addToLog( 'Authentication response: ' . print_r( $auth, true ) );
+			if ( $payment_response ) {
+				$payever_args_array = array();
+				foreach ( $this->payment_parameters as $key => $value ) {
+					$payever_args_array[] = '<input type="hidden" name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" />';
+				}
 
-				$this->generate_payment_parameters( $order_id );
-				$payment_request = $payever_api->createPaymentRequest( $this->payment_parameters );
-				$errors          = $payever_api->getErrors();
-				$request         = $payever_api->getRequests();
+				$redirect_mode = ( 'yes' == $this->global_settings['redirect_to_payever'] ) ? true : false;
+				$language = $this->global_settings['languages'];
+				if (empty($language)) {
+					$language = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
+				}
+				$redirect_url = $payment_response->redirect_url.'?_locale='.$language;
+				if ( $redirect_mode ) {
+					wc_enqueue_js( ' $.blockUI( { message: "' . esc_js( __( 'After the successful verification, you will be redirected to payever secure order page to proceed with the payment',
+							'payever-woocommerce-gateway' ) ) . '", baseZ: 99999, overlayCSS: { background: "#fff", opacity: 0.6 }, css: { 1padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"} } ); jQuery("#submit_payever_payment_form").click(); ' );
 
-				if ( empty( $errors ) ) {
-
-					$this->addToLog( 'Create payment request: ' . print_r( $request['createPayment'], true ) );
-					$this->addToLog( 'Create payment response: ' . print_r( $payment_request, true ) );
-
-					$payever_args_array = array();
-					foreach ( $this->payment_parameters as $key => $value ) {
-						$payever_args_array[] = '<input type="hidden" name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" />';
-					}
-
-					$redirect_mode = ( 'yes' == $this->global_settings['redirect_to_payever'] ) ? true : false;
-					$language = $this->global_settings['languages'];
-					if (empty($language)) {
-						$language = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
-					}
-					$redirect_url = $payment_request->redirect_url.'?_locale='.$language;
-					if ( $redirect_mode ) {
-						wc_enqueue_js( ' $.blockUI( { message: "' . esc_js( __( 'After the successful verification, you will be redirected to payever secure order page to proceed with the payment',
-								'payever-woocommerce-gateway' ) ) . '", baseZ: 99999, overlayCSS: { background: "#fff", opacity: 0.6 }, css: { 1padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"} } ); jQuery("#submit_payever_payment_form").click(); ' );
-
-						echo '<form id="formpayever" action="' . esc_url( $redirect_url ) . '" method="post" target="_top">' . implode( '',
-								$payever_args_array ) . ' <input type="submit" class="button-alt" id="submit_payever_payment_form" value="' . esc_html__( 'Pay',
-								'payever-woocommerce-gateway' ) . '" /><a class="button cancel" href="' . esc_url( $order->get_cancel_order_url() ) . '">' . esc_html__( 'Cancel',
-								'payever-woocommerce-gateway' ) . '</a> </form>';
-					} else {
-						echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $redirect_url ) . '" style="border:none;"></iframe>';
-					} // End if().
-
-					WC()->session->set( 'payever_receipt_page', true );
+					echo '<form id="formpayever" action="' . esc_url( $redirect_url ) . '" method="post" target="_top">' . implode( '',
+							$payever_args_array ) . ' <input type="submit" class="button-alt" id="submit_payever_payment_form" value="' . esc_html__( 'Pay',
+							'payever-woocommerce-gateway' ) . '" /><a class="button cancel" href="' . esc_url( $order->get_cancel_order_url() ) . '">' . esc_html__( 'Cancel',
+							'payever-woocommerce-gateway' ) . '</a> </form>';
 				} else {
-					$this->setErrorsInLog( $errors );
-
-					return wc_payever_redirect();
+					echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $redirect_url ) . '" style="border:none; min-height: 600px;"></iframe>';
 				} // End if().
-			} else {
-				$this->setErrorsInLog( $errors );
 
+				WC()->session->set( 'payever_receipt_page', true );
+			} else {
+				$this->setErrorsToLog( $payever_api->getErrors() );
 				return wc_payever_redirect();
 			} // End if().
 		} // End if().
@@ -952,7 +916,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 *
 	 * @param string $errors Debug message.
 	 */
-	private function setErrorsInLog( $errors ) {
+	private function setErrorsToLog( $errors ) {
 		if ( $this->debug_log ) {
 			foreach ( $errors as $error ) {
 				$this->payever_debug_log->add( 'debugpayeverpayments', $error );
@@ -961,6 +925,18 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				}
 			}
 			wc_payever_display_info( $error );
+		}
+	}
+
+	/**
+	 * Prints api logs
+	 *
+	 * @param $apiLogs
+	 */
+	private function printApiLogs ( $apiLogs)
+	{
+		foreach ($apiLogs as $apiLog) {
+			$this->addToLog( $apiLog );
 		}
 	}
 
@@ -1120,7 +1096,56 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.17',
+			'plugin_version' => '1.5.0',
 		);
+	}
+
+	/**
+	 * @param $payment_id
+	 * @return string
+	 */
+	protected function getLockFileName($payment_id)
+	{
+		$upload_dir      = wp_upload_dir();
+		return $upload_dir['basedir'] . '/payever/' . $payment_id . '.lock';
+	}
+
+	/**
+	 * @param $payment_id
+	 */
+	public function waitForUnlock($payment_id)
+	{
+		$filename = $this->getLockFileName($payment_id);
+		if (file_exists($filename)) {
+			if ((time() - filectime($filename)) > self::LOCKFILE_MAX_LIFETIME) {
+				$this->unlock($payment_id);
+			} else {
+				$waitingTime = 0;
+				while ($waitingTime <= self::LOCKFILE_TIME_LOCK && file_exists($filename)) {
+					$waitingTime += self::LOCKFILE_TIME_SLEEP;
+					sleep(self::LOCKFILE_TIME_SLEEP);
+				}
+			}
+		}
+	}
+
+	/**
+	 * @param $payment_id
+	 */
+	public function lockAndBlock($payment_id)
+	{
+		$lockFile = fopen($this->getLockFileName($payment_id), "w");
+		fclose($lockFile);
+	}
+
+	/**
+	 * @param $payment_id
+	 */
+	public function unlock($payment_id)
+	{
+		$fileName = $this->getLockFileName($payment_id);
+		if (file_exists($fileName)) {
+			unlink($fileName);
+		}
 	}
 }
