@@ -20,7 +20,7 @@ if (!class_exists('WC_Payever_Order_Changes')) :
             }
 
             if (strpos($payment_method, 'payever') !== false) {
-                $payeverApi = payeverApi::getInstance();
+                $payeverApi = ApiClientRegistry::load();
                 $payment_id = get_post_meta($order_id, 'payment_id', true);
                 $shipped_status = get_option('payever_shipped_status');
                 $shipped_status = str_replace("wc-", "", $shipped_status);

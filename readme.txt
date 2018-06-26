@@ -3,7 +3,7 @@ Contributors: payever
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
 Requires at least: 3.8
 Tested up to: 4.9
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://getpayever.com/
@@ -174,3 +174,6 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 
 = 1.5.0 =
 * Added Santander Invoice DE payment option.
+
+= 1.5.1 =
+* Added PAN ID variable to the email template.

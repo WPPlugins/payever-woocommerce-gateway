@@ -143,10 +143,14 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 * Sets live api keys
 	 */
 	function set_live_api_keys() {
-        payeverApi::getInstance()->setMode(0);
-        payeverApi::getInstance()->setClientId(get_option('payever_live_client_id'));
-        payeverApi::getInstance()->setClientSecret(get_option('payever_live_client_secrect'));
-        payeverApi::getInstance()->setSlug(get_option('payever_live_slug'));
+		$live_api = array(
+			'payever_environment'=> 0,
+			'payever_client_secrect' => get_option('payever_live_client_secrect'),
+			'payever_client_id' => get_option('payever_live_client_id'),
+			'payever_slug' => get_option('payever_live_slug')
+		);
+
+		ApiClientRegistry::reset($live_api);
 
         update_option('payever_enabled', 'yes');
         update_option('payever_environment', 0);
@@ -201,7 +205,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	public function synchronize( $message ) {
 		global $_SESSION;
 		$validation = wc_payever_global_validation();
-		$this->printApiLogs(payeverApi::getInstance()->getApiLogs());
+		$this->printApiLogs(ApiClientRegistry::load()->getApiLogs());
 
 		if ( $validation ) {
 			$error_messages = '';
@@ -243,139 +247,55 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	/**
 	 * Callback function
 	 */
-	function check_payever_callback() {
-		global $woocommerce;
+	function check_payever_callback()
+	{
+		$callback_url = esc_url(WC()->cart->get_cart_url());
+		$this->addToLog('Callback data: ' . print_r($_REQUEST, true));
 
-		$callback_url = esc_url( WC()->cart->get_cart_url() );
-		$this->addToLog( 'Callback data: ' . print_r( $_REQUEST, true ) );
-		$params     = $_REQUEST;
-		$type       = ( isset( $_GET['type'] ) ) ? sanitize_text_field( $_GET['type'] ) : '';
-		$payment_id = ( isset( $_GET['paymentId'] ) ) ? sanitize_text_field( $_GET['paymentId'] ) : '';
-		switch ( $type ) {
+		$type = (isset($_GET['type'])) ? sanitize_text_field($_GET['type']) : '';
+		$payment_id = (isset($_GET['paymentId'])) ? sanitize_text_field($_GET['paymentId']) : '';
+		switch ($type) {
 			case 'cancel':
-				wc_payever_display_info( __( 'Payment was canceled', 'payever-woocommerce-gateway' ) );
-				$this->web_redirect( $callback_url );
+				wc_payever_display_info(__('Payment was canceled', 'payever-woocommerce-gateway'));
+				$this->web_redirect($callback_url);
 				exit;
 			case 'error':
 			case 'success':
 			case 'processing':
-				$callback_url = $this->payeverRetrievePayment( $payment_id );
-				$this->web_redirect( $callback_url );
+				$callback_url = $this->payeverRetrievePayment($payment_id);
+				$this->web_redirect($callback_url);
 				exit;
 			case 'notice':
 				try {
-					$this->waitForUnlock( $payment_id );
-					$this->lockAndBlock( $payment_id );
-					$payment_data = $this->preparePayeverPaymentData( $payment_id );
-					if ( $payment_data ) {
-						$shipped_status = get_option( 'payever_shipped_status' );
-						$order = new WC_Order( $payment_data['order_id'] );
+					$this->waitForUnlock($payment_id);
+					$this->lockAndBlock($payment_id);
+					$payment_data = $this->preparePayeverPaymentData($payment_id);
+					if ($payment_data) {
+						$shipped_status = get_option('payever_shipped_status');
+						$order = new WC_Order($payment_data['order_id']);
 						$order_status = $order->get_status();
-						if (version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' )) {
+						if (version_compare(WOOCOMMERCE_VERSION, '2.2.0', '>=')) {
 							$order_status = 'wc-' . $order_status;
 						}
 
-						if ( $order_status == $shipped_status ) {
-							throw new Exception(__( 'Payment was shipped so order status can not be updated', 'payever-woocommerce-gateway' ));
+						if ($order_status == $shipped_status) {
+							throw new Exception(__('Payment was shipped so order status can not be updated', 'payever-woocommerce-gateway'));
 						} else {
-							$this->updateOrder( $payment_data );
-							echo json_encode(array('result' => 'success', 'message' => __( 'Order status is updated', 'payever-woocommerce-gateway' )));
+							$this->updateOrder($payment_data);
+							echo json_encode(array('result' => 'success', 'message' => __('Order status is updated', 'payever-woocommerce-gateway')));
 							$this->unlock($payment_id);
 						}
 					} else {
-						throw new Exception( print_r(payeverApi::getInstance()->getErrors(), true) );
+						throw new Exception(print_r(ApiClientRegistry::load()->getErrors(), true));
 					}
-				} catch ( Exception $e ) {
+				} catch (Exception $e) {
 					header('HTTP/1.1 400 BAD REQUEST');
 					echo json_encode(array('result' => 'error', 'message' => $e->getMessage()));
 					$this->unlock($payment_id);
 				}
 
 				exit;
-			case 'express':
-				$destination['country']   = sanitize_text_field( $params['info']['billing']['country'] );
-				$destination['state']     = '';
-				$destination['postcode']  = intval( $params['info']['billing']['zipcode'] );
-				$destination['city']      = sanitize_text_field( $params['info']['billing']['city'] );
-				$destination['address']   = sanitize_text_field( $params['info']['billing']['street'] );
-				$destination['address_2'] = '';
-
-				$this->shipping_rates = $this->getShippingRates( $destination );
-
-				$order_id = $this->createOrder( $params );
-				$url      = $this->payeverRetrievePayment( sanitize_text_field( $params['payment']['id'] ), $order_id );
-				exit;
-			default:
-
-				$cart_items = json_decode( stripslashes_deep( $params['cart'] ), true );
-
-				$this->addToLog( 'Cart decoded: ' . print_r( $cart_items, true ) );
-				$woocommerce->cart->empty_cart();
-				foreach ( $cart_items as $cart_item ) {
-					$item = json_decode( $cart_item['item'], true );
-					if ( 'variable' == $item['product_type'] ) {
-						$woocommerce->cart->add_to_cart( $item['id'], $item['quantity'], $item['variation_id'],
-							$item['attributes'] );
-					} else {
-						$woocommerce->cart->add_to_cart( $item['id'], $item['quantity'] );
-					}
-				}
-
-				$destination['country']   = sanitize_text_field( $params['?country'] );
-				$destination['state']     = '';
-				$destination['postcode']  = intval( $params['zip'] );
-				$destination['city']      = sanitize_text_field( $params['city'] );
-				$destination['address']   = sanitize_text_field( $params['street'] );
-				$destination['address_2'] = sanitize_text_field( $params['street_number'] );
-
-				$shipping_rates = $this->getShippingRates( $destination );
-				$data           = array();
-				foreach ( $shipping_rates as $shipping ) {
-					$cost = $shipping->cost;
-					foreach ( $shipping->taxes as $tax ) {
-						$cost += $tax;
-					}
-					$data['shipping'][] = array(
-						'id'          => $shipping->id,
-						'name'        => $shipping->label,
-						'description' => $shipping->label,
-						'price'       => array(
-							'brutto' => $cost,
-						),
-					);
-				}
-
-				$data['taxRate'] = '25';
-				echo json_encode( $data );
-				exit;
 		} // End switch().
-	}
-
-	/**
-	 * Gets shipping rates
-	 *
-	 * @param string $destination Destination.
-	 *
-	 * @return mixed
-	 */
-	public function getShippingRates( $destination ) {
-		global $woocommerce;
-		$package['contents']        = $woocommerce->cart->get_cart();
-		$package['contents_cost']   = 0;
-		$package['applied_coupons'] = $woocommerce->cart->applied_coupons;
-		$package['user']['ID']      = get_current_user_id();
-		$package['destination']     = $destination;
-
-		foreach ( $woocommerce->cart->get_cart() as $item ) {
-			if ( $item['data']->needs_shipping() ) {
-				if ( isset( $item['line_total'] ) ) {
-					$package['contents_cost'] += $item['line_total'] + $item['line_tax'];
-				}
-			}
-		}
-
-		$package = $woocommerce->shipping->calculate_shipping_for_package( $package );
-		return $package['rates'];
 	}
 
 	/**
@@ -400,7 +320,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	protected function preparePayeverPaymentData( $payment_id ) {
 		$payment_data = array();
-		$payever_api = payeverApi::getInstance();
+		$payever_api = ApiClientRegistry::load();
 
 		$retrieve_payment = $payever_api->retrievePayment($payment_id);
 		$this->printApiLogs($payever_api->getApiLogs());
@@ -413,6 +333,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			$payment_data['payever_method'] = $retrieve_payment->result->payment_type;
 			$payment_data['application_number'] = !empty($retrieve_payment->result->payment_details->application_number) ?
 				$retrieve_payment->result->payment_details->application_number : '';
+			$payment_data['pan_id'] = !empty($retrieve_payment->result->payment_details_array->usageText) ?
+				$retrieve_payment->result->payment_details_array->usageText : '';
 			$status_mapping = wc_payever_status_mapping();
 			if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
 				$payment_data['payever_wc_status'] = 'wc-' . $status_mapping[ $payment_data['payever_status'] ];
@@ -440,6 +362,10 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			update_post_meta( $payment_data['order_id'], 'Santander application number', $payment_data['application_number'] );
 		}
 		update_post_meta( $payment_data['order_id'], 'payment_id', $payment_data['payment_id'] );
+
+		if ( !empty( $payment_data['pan_id'] ) ) {
+			update_post_meta( $payment_data['order_id'], 'pan_id', $payment_data['pan_id'] );
+		}
 	}
 
 	/**
@@ -493,70 +419,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		}
 
 		return $callback_url;
-	}
-
-	/**
-	 * Gets actual shipping rate
-	 *
-	 * @param array $shipping Array of shippings.
-	 *
-	 * @return mixed
-	 */
-	public function getActualShippingRate( $shipping ) {
-		$methods = $this->shipping_rates;
-		return $methods[ $shipping['id'] ];
-	}
-
-	/**
-	 * Create order manually
-	 *
-	 * @param array $params Gateway response parameters.
-	 *
-	 * @return mixed
-	 */
-	public function createOrder( $params ) {
-		if ( isset( $params['payment']['id'] ) ) {
-			$address = array(
-				'first_name' => sanitize_text_field( $params['info']['personal']['firstname'] ),
-				'last_name'  => sanitize_text_field( $params['info']['personal']['lastname'] ),
-				'company'    => '',
-				'email'      => sanitize_email( $params['info']['personal']['email'] ),
-				'address_1'  => sanitize_text_field( $params['info']['billing']['street'] ),
-				'address_2'  => '',
-				'city'       => sanitize_text_field( $params['info']['billing']['city'] ),
-				'state'      => '',
-				'postcode'   => intval( $params['info']['billing']['zipcode'] ),
-				'country'    => sanitize_text_field( $params['info']['billing']['country'] ),
-			);
-
-			$order = wc_create_order();
-			foreach ( $params['items'] as $item ) {
-				$code = json_decode( stripslashes_deep( $item['code'] ), true );
-				$args = array();
-				if ( 'variable' == $code['product_type'] ) {
-					$args['variation'] = $code['attributes'];
-					$product           = new WC_Product_Variation( $code['variation_id'] );
-				} else {
-					$product = get_product( $code['id'] );
-				}
-
-				$order->add_product( $product, $item['quantity'], $args );
-			}
-			$order->set_address( $address, 'billing' );
-			$order->set_address( $address, 'shipping' );
-			$order->calculate_totals();
-
-			$shipping_rate = $this->getActualShippingRate( $params['shipping'] );
-			$this->addToLog( 'Shipping rate: ' . print_r( $shipping_rate, true ) );
-
-			if ( $shipping_rate ) {
-				$order->add_shipping( $shipping_rate );
-			}
-
-			$order->set_payment_method( $this );
-
-			return $order->id;
-		} // End if().
 	}
 
 	/**
@@ -872,8 +734,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	public function receipt_page( $order_id ) {
 		if ( ! isset( WC()->session->payever_receipt_page ) ) {
 			$order = new WC_Order( $order_id );
-
-			$payever_api = payeverApi::getInstance();
+			$payever_api = ApiClientRegistry::load();
 
 			$this->generate_payment_parameters( $order_id );
 			$payment_response = $payever_api->createPaymentRequest( $this->payment_parameters );
@@ -1096,7 +957,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.5.0',
+			'plugin_version' => '1.5.1',
 		);
 	}
 

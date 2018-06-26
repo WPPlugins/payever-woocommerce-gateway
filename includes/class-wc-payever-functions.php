@@ -205,12 +205,12 @@ function wc_payever_global_validation() {
 	$params = explode( "_", get_locale() );
 	$params = '?_locale=' . $params[0];
 
-	$paymentOptions = payeverApi::getInstance()->getListPaymentOptions( 'wooCommerce', $params );
+	$paymentOptions = ApiClientRegistry::load()->getListPaymentOptions( 'wooCommerce', $params );
 	if ( $paymentOptions ) {
 		$responseResult         = $paymentOptions->result;
 		$preparedPaymentOptions = wc_prepare_payment_options( $responseResult );
 	} else {
-		return payeverApi::getInstance()->getErrors();
+		return ApiClientRegistry::load()->getErrors();
 	}
 
 	foreach ( $payever_payments as $payever_payment ) {
@@ -353,7 +353,7 @@ function convertToCurrency( $amount, $currencies ) {
 }
 
 function prepareMinMaxAmount( $payment_method ) {
-	$payeverApi     = payeverApi::getInstance();
+	$payeverApi     = ApiClientRegistry::load();
 	$payment_details = wc_payever_payment_details();
 	$params = '?_currency=' . $payment_details['payever_' . $payment_method]['currency'][0];
 	$paymentOptions = $payeverApi->getListPaymentOptions( 'wooCommerce', $params );
@@ -368,7 +368,7 @@ function prepareMinMaxAmount( $payment_method ) {
 }
 
 function getCurrencies() {
-	$payeverApi = payeverApi::getInstance();
+	$payeverApi = ApiClientRegistry::load();
 	$response   = $payeverApi->getCurrencies();
 
 	$ret = array();
@@ -398,10 +398,7 @@ function groupByLang( $translations ) {
  * @return boolean
  */
 function wc_payever_reference_validation( $option ) {
-
-	$global_configurations = wc_payever_global_configurations();
-	$payeverApi            = payeverApi::getInstance();
-	$payeverApi->setSlug($global_configurations['slug']);
+	$payeverApi            = ApiClientRegistry::load();
 	$paymentOptions        = $payeverApi->getListPaymentOptions( 'wooCommerce' );
 
 	$errors = $payeverApi->getErrors();
@@ -450,7 +447,7 @@ function wc_payever_reference_validation( $option ) {
  * @return array
  */
 function wc_payever_global_configurations() {
-	$payeverApi         = payeverApi::getInstance();
+	$payeverApi         = ApiClientRegistry::load();
 	$configuration_data = array(
 		'enabled'                     => get_option( 'payever_enabled' ) == 'yes' ? true : false,
 		'environment'                 => get_option( 'payever_environment' ),
@@ -673,10 +670,7 @@ function wc_payever_set_sandbox_api_keys() {
 		update_option( $key, $value );
 	}
 
-	payeverApi::getInstance()->setClientId($sandbox_api['payever_client_id']);
-	payeverApi::getInstance()->setClientSecret($sandbox_api['payever_client_id']);
-	payeverApi::getInstance()->setMode($sandbox_api['payever_environment']);
-	payeverApi::getInstance()->setSlug($sandbox_api['payever_slug']);
+	ApiClientRegistry::reset($sandbox_api);
 }
 
 function wc_payever_install() {

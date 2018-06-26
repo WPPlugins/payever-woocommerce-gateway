@@ -331,13 +331,6 @@ class Payever_Settings
                 'css' => 'width:25em;',
                 'type' => 'checkbox'
             ),
-            /*array(
-                'title' => __('Enable more info link', 'payever-woocommerce-gateway'),
-                'desc'  => '<br/>' . __('Enable more info link', 'payever-woocommerce-gateway'),
-                'id'    => self::$option_prefix . '_enable_more_info_link',
-                'css'   => 'width:25em;',
-                'type'  => 'checkbox'
-            ),*/
             array(
                 'title' => __('Default language in checkout', 'payever-woocommerce-gateway'),
                 'desc' => '<br/>' . __('Choose default language in checkout', 'payever-woocommerce-gateway'),
@@ -361,29 +354,6 @@ class Payever_Settings
                 'id' => self::$option_prefix . '_redirect_to_payever',
                 'css' => 'width:25em;',
                 'type' => 'checkbox'
-            ),
-            array(
-                'title' => __('Installment Overlay', 'payever-woocommerce-gateway'),
-                'id' => self::$option_prefix . '_active_overlay',
-                'css' => 'width:25em;',
-                'type' => 'checkbox',
-                'desc' => '<br/>' . __('Enable Installment Overlay', 'payever-woocommerce-gateway')
-            ),
-            array(
-                'title' => __('Shop ID', 'payever-woocommerce-gateway'),
-                'desc' => '<br/>' . __('Shop ID', 'payever-woocommerce-gateway'),
-                'id' => self::$option_prefix . '_shop_id',
-                'css' => 'width:25em;',
-                'type' => 'text',
-                'default' => ''
-            ),
-            array(
-                'title' => __('Installment Slug', 'payever-woocommerce-gateway'),
-                'desc' => '<br/>' . __('Installment Slug', 'payever-woocommerce-gateway'),
-                'id' => self::$option_prefix . '_installment_slug',
-                'css' => 'width:25em;',
-                'type' => 'text',
-                'default' => ''
             ),
             array(
                 'title' => __('Debug', 'payever-woocommerce-gateway'),

@@ -12,7 +12,6 @@ class payeverApi
     protected $_errors = array();
     protected $_debug;
     protected $_requests;
-    private static $instance = null;
 
     const SANDBOX_MODE = 0;
     const LIVE_MODE = 1;
@@ -30,8 +29,10 @@ class payeverApi
     const API_SUB_CURRENCY = 'api/rest/v1/currency';
     const API_SUB_LIST_PAYMENT_OPTIONS = 'api/shop';
     const API_GRAND_TYPE = 'http://www.payever.de/api/payment';
-    const API_CREATE_PAYMENT = 'API_CREATE_PAYMENT';
-    const API_PAYMENT_INFO = 'API_PAYMENT_INFO';
+    const API_GRAND_TYPE_REFRESH_TOKEN = 'refresh_token';
+    const API_SCOPE_CREATE_PAYMENT = 'API_CREATE_PAYMENT';
+    const API_SCOPE_PAYMENT_INFO = 'API_PAYMENT_INFO';
+    const API_SCOPE_PAYMENT_ACTIONS = 'API_PAYMENT_ACTIONS';
     const API_PAYMENT_ACTIONS = 'API_PAYMENT_ACTIONS';
 
     const ERROR_WRONG_CLIENT_DATA = 'API ERROR: Wrong client id or client secret';
@@ -111,34 +112,25 @@ class payeverApi
     }
 
     /**
-     * @param $client_id
-     * @param $client_secret
-     * @throws self::ERROR_WRONG_CLIENT_DATA
+     * @param $apiKeys
+     * @return payeverApi
      */
-    public static function getInstance()
+    public static function init($apiKeys)
     {
-        if (null !== self::$instance) {
-            return self::$instance;
-        }
+        $instance = new self();
+        $instance->setMode($apiKeys['payever_environment']);
+        $instance->setClientId($apiKeys['payever_client_id']);
+        $instance->setClientSecret($apiKeys['payever_client_secrect']);
+        $instance->setSlug($apiKeys['payever_slug']);
+        $instance->setDebug(true);
 
-        self::$instance = new self();
-        $client_id = get_option('payever_client_id');
-        $client_secret = get_option('payever_client_secrect');
-        $mode = get_option('payever_environment');
-        $slug = get_option('payever_slug');
-        if (!empty($client_id) && !empty($client_secret)) {
-            self::$instance->setMode($mode);
-            self::$instance->setClientId($client_id);
-            self::$instance->setClientSecret($client_secret);
-            self::$instance->setSlug($slug);
-            self::$instance->setDebug(true);
-        } else {
-            self::$instance->addError(self::ERROR_WRONG_CLIENT_DATA);
-        }
-
-        return self::$instance;
+        return $instance;
     }
 
+    /**
+     * @param $mode
+     * @return int
+     */
     private function getEnvironment($mode)
     {
         switch ($mode) {
@@ -156,7 +148,7 @@ class payeverApi
     /**
      * @param $mode
      */
-    public function setMode($mode)
+    private function setMode($mode)
     {
         $this->_mode = $this->getEnvironment($mode);
     }
@@ -164,7 +156,7 @@ class payeverApi
     /**
      * @param $client_id
      */
-    public function setClientId($client_id)
+    private function setClientId($client_id)
     {
         $this->_client_id = $client_id;
     }
@@ -172,12 +164,15 @@ class payeverApi
     /**
      * @param $client_secret
      */
-    public function setClientSecret($client_secret)
+    private function setClientSecret($client_secret)
     {
         $this->_client_secret = $client_secret;
     }
 
-    public function setSlug($slug)
+    /**
+     * @param $slug
+     */
+    private function setSlug($slug)
     {
         $this->_slug = $slug;
     }
@@ -205,46 +200,81 @@ class payeverApi
         return !empty(get_option(self::SANDBOX_URL_CONFIG_KEY)) ? get_option(self::SANDBOX_URL_CONFIG_KEY) . '/' : self::API_URL_SANDBOX;
     }
 
+    /**
+     * @return string
+     */
     public function getAuthenticationURL()
     {
         return $this->getBaseURL() . self::API_SUB_URL_AUTH;
     }
 
+    /**
+     * @return string
+     */
     public function getCreatePaymentURL()
     {
         return $this->getBaseURL() . self::API_SUB_CREATE_PAYMENT;
     }
 
+    /**
+     * @param $paymentId
+     * @return string
+     */
     public function getRetrievePaymentURL($paymentId)
     {
         return $this->getBaseURL() . self::API_SUB_RETRIEVE_PAYMENT . '/' . $paymentId;
     }
 
+    /**
+     * @param $paymentId
+     * @return string
+     */
     public function getCancelPaymentURL($paymentId)
     {
         return $this->getBaseURL() . self::API_SUB_CANCEL_PAYMENT . '/' . $paymentId;
     }
 
+    /**
+     * @param $paymentId
+     * @return string
+     */
     public function getShippingPaymentURL($paymentId)
     {
         return $this->getBaseURL() . self::API_SUB_SHIPPING_PAYMENT . '/' . $paymentId;
     }
 
+    /**
+     * @param $paymentId
+     * @return string
+     */
     public function getRefundPaymentURL($paymentId)
     {
         return $this->getBaseURL() . self::API_SUB_REFUND_PAYMENT . '/' . $paymentId;
     }
 
+    /**
+     * @param $channel
+     * @param string $params
+     * @return string
+     */
     public function getListPaymentOptionsURL($channel, $params = '')
     {
         return $this->getBaseURL() . self::API_SUB_LIST_PAYMENT_OPTIONS . '/' . $this->_slug . '/' . 'payment-options' . '/' . $channel . $params;
     }
 
+    /**
+     * @param string $lang
+     * @return string
+     */
     public function getCurrenciesURL($lang = '')
     {
         return $this->getBaseURL() . self::API_SUB_CURRENCY . (empty($lang) ? '' : '?_locale=' . $lang);
     }
 
+    /**
+     * @param $stringJson
+     * @return bool|mixed
+     */
     public function jsonSaveDecode($stringJson)
     {
         $ret = json_decode($stringJson);
@@ -262,17 +292,28 @@ class payeverApi
         }
     }
 
+    /**
+     * @return array
+     */
     public function getErrors()
     {
         return $this->_errors;
     }
 
+    /**
+     * @param $error
+     * @return $this
+     */
     public function addError($error)
     {
         $this->_errors[] = $error;
         return $this;
     }
 
+    /**
+     * @param bool|true $debug_mode
+     * @return $this
+     */
     public function setDebug($debug_mode = true)
     {
         $this->_debug = $debug_mode;
@@ -280,6 +321,11 @@ class payeverApi
         return $this;
     }
 
+    /**
+     * @param $request
+     * @param $key
+     * @return $this
+     */
     public function addRequest($request, $key)
     {
         if ($this->_debug) {
@@ -289,31 +335,51 @@ class payeverApi
         return $this;
     }
 
+    /**
+     * @return mixed
+     */
     public function getRequests()
     {
         return $this->_requests;
     }
 
+    /**
+     * @param $message
+     */
     protected function addApiLog($message)
     {
         $this->_logContainer[] = $message;
     }
 
+    /**
+     * @return array
+     */
     public function getApiLogs()
     {
         return $this->_logContainer;
     }
 
-    public function execCurl($url, $headers = array(), $postData = array(), $validate = true)
+    /**
+     * @param $url
+     * @param array $postData
+     * @param null $scope
+     * @param bool|true $validate
+     * @return bool|mixed
+     */
+    public function execCurl($url, $postData = array(), $scope = null, $validate = true)
     {
         $ch = curl_init();
         if (defined('CURLOPT_IPRESOLVE') && defined('CURL_IPRESOLVE_V4')) {
             curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
         }
         curl_setopt($ch, CURLOPT_URL, $url);
-        if (count($headers)) {
+
+        $headers = array();
+        if ($scope) {
+            $headers[] = 'Authorization: Bearer ' . $this->getAuthToken($scope)->getAccessToken();
             curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         }
+
         curl_setopt($ch, CURLOPT_HEADER, 0);
         if (count($postData)) {
             curl_setopt($ch, CURLOPT_POST, count($postData));
@@ -328,6 +394,12 @@ class payeverApi
 
         $responseJSON = curl_exec($ch);
         if (curl_errno($ch)) {
+            if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400) {
+                /**
+                 * Delete current token in case it caused this error
+                 */
+                $this->getAuthToken($scope)->delete();
+            }
             $this->addError(curl_error($ch));
         } else {
             curl_close($ch);
@@ -341,6 +413,10 @@ class payeverApi
 
     }
 
+    /**
+     * @param $response
+     * @return bool
+     */
     protected function validateCurlResponse($response)
     {
         if (is_object($response)) {
@@ -359,97 +435,108 @@ class payeverApi
     }
 
     /**
-     * @param string $scope
+     * @param $scope
+     * @return OauthToken
      */
-    public function authenticationRequest($scope = self::API_CREATE_PAYMENT)
+    public function getAuthToken($scope = self::API_CREATE_PAYMENT)
     {
+        $url = $this->getAuthenticationURL();
+        $postData = array(
+            'client_id' => $this->_client_id,
+            'client_secret' => $this->_client_secret,
+            'grant_type' => "http://www.payever.de/api/payment",
+            'scope' => $scope
+        );
 
-        if (!$this->_lastAuthenticationAccessToken) {
-            $url = $this->getAuthenticationURL();
+        $token = new OauthToken();
+        $hash = $token->getParamsHash($postData);
+        if ($token->getHash() !== $hash) {
+            $token->load($hash);
+        }
 
-            $postData = array(
-                'client_id' => $this->_client_id,
-                'client_secret' => $this->_client_secret,
-                'grant_type' => "http://www.payever.de/api/payment",
-                'scope' => $scope
-            );
+        $needRequest = !$token->getHash() || $token->isExpired();
+
+        if ($needRequest) {
+            if ($token->isExpired() && $token->canRefresh()) {
+                $postData = array_merge(
+                    $postData,
+                    array(
+                        'grant_type' => self::API_GRAND_TYPE_REFRESH_TOKEN,
+                        'refresh_token' => $token->getRefreshToken(),
+                    )
+                );
+            }
 
             $this->addApiLog('Authentication request: ' . print_r($postData, true));
+            $response = $this->execCurl($url, $postData);
 
-            $this->_lastAuthenticationResponse = $this->execCurl($url, array(), $postData);
-            if ($this->_lastAuthenticationResponse) {
-                $this->addApiLog('Authentication response: ' . print_r($this->_lastAuthenticationResponse, true));
-                $this->setAuthenticationAccessToken();
+            if ($response) {
+                $this->addApiLog('Authentication response: ' . print_r($response, true));
+                $token->setData($response)
+                    ->setHash($hash)
+                    ->save();
+
             } elseif (empty($this->_errors)) {
                 $this->addError('Authentication failed');
             }
         }
+
+        return $token;
     }
 
-    protected function setAuthenticationAccessToken()
-    {
-        if (!empty($this->_lastAuthenticationResponse->access_token)) {
-            $this->_lastAuthenticationAccessToken = $this->_lastAuthenticationResponse->access_token;
-            $this->addApiLog('The authentication is succeed, access token: ' . $this->_lastAuthenticationAccessToken);
-        }
-    }
-
+    /**
+     * @param $orderData
+     * @return bool|mixed
+     */
     public function createPaymentRequest($orderData)
     {
-        $this->authenticationRequest();
+        $url = $this->getCreatePaymentURL();
+        $orderData['access_token'] = $this->_lastAuthenticationAccessToken;
+        $orderData['cart'] = json_encode($orderData['cart']);
 
-        if ($this->_lastAuthenticationAccessToken) {
-            $url = $this->getCreatePaymentURL();
-            $orderData['access_token'] = $this->_lastAuthenticationAccessToken;
-            $orderData['cart'] = json_encode($orderData['cart']);
+        $this->addApiLog('Create payment api url: ' . $url);
+        $this->addApiLog('Create payment request: ' . print_r($orderData, true));
 
-            $this->addApiLog('Create payment api url: ' . $url);
-            $this->addApiLog('Create payment request: ' . print_r($orderData, true));
-
-            $response = $this->execCurl($url, array('Authorization: Bearer ' . $this->_lastAuthenticationAccessToken), $orderData);
-            $this->addApiLog('Create payment response: ' . print_r($response, true));
-            return $response;
-        } else {
-            $this->addError(self::ERROR_EMPTY_ACCESS_TOKEN);
-            return false;
-        }
+        $response = $this->execCurl($url, $orderData, static::API_SCOPE_CREATE_PAYMENT);
+        $this->addApiLog('Create payment response: ' . print_r($response, true));
+        return $response;
     }
 
+    /**
+     * @param $paymentId
+     * @return bool|mixed
+     */
     public function retrievePayment($paymentId)
     {
-        $this->authenticationRequest(self::API_PAYMENT_INFO);
+        $url = $this->getRetrievePaymentURL($paymentId);
 
-        if ($this->_lastAuthenticationAccessToken) {
-            $url = $this->getRetrievePaymentURL($paymentId);
-
-            $this->addApiLog('The retrieve payment url:' . $url);
-            $response = $this->execCurl($url, array('Authorization: Bearer ' . $this->_lastAuthenticationAccessToken));
-            $this->addApiLog('The retrieve payment response: ' . print_r($response, true));
-            return $response;
-        } else {
-            $this->addError(self::ERROR_EMPTY_ACCESS_TOKEN);
-            return false;
-        }
+        $this->addApiLog('The retrieve payment url:' . $url);
+        $response = $this->execCurl($url, array(), self::API_SCOPE_PAYMENT_INFO);
+        $this->addApiLog('The retrieve payment response: ' . print_r($response, true));
+        return $response;
     }
 
+    /**
+     * @param $paymentId
+     * @param $amountArray
+     * @return bool|mixed
+     */
     public function refundPayment($paymentId, $amountArray)
     {
-        $this->authenticationRequest();
+        $url = $this->getRefundPaymentURL($paymentId);
 
-        if ($this->_lastAuthenticationAccessToken) {
-            $url = $this->getRefundPaymentURL($paymentId);
-
-            $this->addApiLog('The refund payment url:' . $url);
-            $this->addApiLog('The refund payment amount: ' . print_r($amountArray, true));
-            $response = $this->execCurl($url, array('Authorization: Bearer ' . $this->_lastAuthenticationAccessToken), $amountArray);
-            $this->addApiLog('The refund payment response: ' . print_r($response, true));
-            return $response;
-        } else {
-            $this->addError(self::ERROR_EMPTY_ACCESS_TOKEN);
-            return false;
-        }
+        $this->addApiLog('The refund payment url:' . $url);
+        $this->addApiLog('The refund payment amount: ' . print_r($amountArray, true));
+        $response = $this->execCurl($url, $amountArray, static::API_SCOPE_CREATE_PAYMENT);
+        $this->addApiLog('The refund payment response: ' . print_r($response, true));
+        return $response;
     }
 
+    /**
+     * @param $channel
+     * @param string $lang
+     * @return bool|mixed
+     */
     public function getListPaymentOptions($channel, $lang = '')
     {
         $url = $this->getListPaymentOptionsURL($channel, $lang);
@@ -460,23 +547,24 @@ class payeverApi
         return $response;
     }
 
+    /**
+     * @param string $lang
+     * @return bool|mixed
+     */
     public function getCurrencies($lang = '')
     {
-        $this->authenticationRequest();
+        $url = $this->getCurrenciesURL($lang);
 
-        if ($this->_lastAuthenticationAccessToken) {
-            $url = $this->getCurrenciesURL($lang);
-
-            $this->addApiLog('getCurrencies url: ' . $url);
-            $response = $this->execCurl($url, array(), array(), false);
-            $this->addApiLog('getCurrencies response: ' . print_r($response, true));
-            return $response;
-        } else {
-            $this->addError(self::ERROR_EMPTY_ACCESS_TOKEN);
-            return false;
-        }
+        $this->addApiLog('getCurrencies url: ' . $url);
+        $response = $this->execCurl($url, array(), null, false);
+        $this->addApiLog('getCurrencies response: ' . print_r($response, true));
+        return $response;
     }
 
+    /**
+     * @param $response_status
+     * @return bool|int|string
+     */
     public function getPayeverStatus($response_status)
     {
         $statuses_array = self::$statuses;
@@ -490,38 +578,31 @@ class payeverApi
         return false;
     }
 
+    /**
+     * @param $paymentId
+     * @return bool|mixed
+     */
     public function cancelPaymentRequest($paymentId)
     {
-        $this->authenticationRequest();
-
-        if ($this->_lastAuthenticationAccessToken) {
-            $url = $this->getCancelPaymentURL($paymentId);
-            $cancelData['access_token'] = $this->_lastAuthenticationAccessToken;
-            $this->addApiLog('Cancel payment url:' . $url);
-            $response = $this->execCurl($url, array('Authorization: Bearer ' . $this->_lastAuthenticationAccessToken), $cancelData);
-            $this->addApiLog('Cancel payment response: ' . print_r($response, true));
-            return $response;
-        } else {
-            $this->addError(self::ERROR_EMPTY_ACCESS_TOKEN);
-            return false;
-        }
+        $url = $this->getCancelPaymentURL($paymentId);
+        $cancelData['access_token'] = $this->_lastAuthenticationAccessToken;
+        $this->addApiLog('Cancel payment url:' . $url);
+        $response = $this->execCurl($url, $cancelData, self::API_SCOPE_PAYMENT_ACTIONS);
+        $this->addApiLog('Cancel payment response: ' . print_r($response, true));
+        return $response;
     }
 
+    /**
+     * @param $params
+     * @return bool|mixed
+     */
     public function shippingPaymentRequest($params)
     {
-        $this->authenticationRequest();
-
-        if ($this->_lastAuthenticationAccessToken) {
-            $url = $this->getShippingPaymentURL($params['paymentId']);
-
-            $this->addApiLog('Shipping goods payment url:' . $url);
-            $this->addApiLog('Shipping goods payment request: ' . print_r($params['shipping'], true));
-            $response = $this->execCurl($url, array('Authorization: Bearer ' . $this->_lastAuthenticationAccessToken), $params['shipping']);
-            $this->addApiLog('Shipping goods payment response: ' . print_r($response, true));
-            return $response;
-        } else {
-            $this->addError(self::ERROR_EMPTY_ACCESS_TOKEN);
-            return false;
-        }
+        $url = $this->getShippingPaymentURL($params['paymentId']);
+        $this->addApiLog('Shipping goods payment url:' . $url);
+        $this->addApiLog('Shipping goods payment request: ' . print_r($params['shipping'], true));
+        $response = $this->execCurl($url, $params['shipping'], self::API_SCOPE_PAYMENT_ACTIONS);
+        $this->addApiLog('Shipping goods payment response: ' . print_r($response, true));
+        return $response;
     }
 }
