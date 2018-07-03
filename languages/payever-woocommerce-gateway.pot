@@ -44,12 +44,12 @@ msgstr ""
 
 #: includes/admin/class-wc-payever-settings.php:178
 #@ payever-woocommerce-gateway
-msgid "Client Secrect *"
+msgid "Client Secret *"
 msgstr ""
 
 #: includes/admin/class-wc-payever-settings.php:179
 #@ payever-woocommerce-gateway
-msgid "Client Secrect Key."
+msgid "Client Secret Key."
 msgstr ""
 
 #: includes/admin/class-wc-payever-settings.php:185

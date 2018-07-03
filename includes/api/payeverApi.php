@@ -393,17 +393,20 @@ class payeverApi
         curl_setopt($ch, CURLOPT_HTTP_VERSION, 1.1);
 
         $responseJSON = curl_exec($ch);
-        if (curl_errno($ch)) {
-            if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400) {
-                /**
-                 * Delete current token in case it caused this error
-                 */
-                $this->getAuthToken($scope)->delete();
-            }
-            $this->addError(curl_error($ch));
-        } else {
-            curl_close($ch);
+
+        if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400) {
+            /**
+             * Delete current token in case it caused this error
+             */
+            $this->getAuthToken($scope)->delete();
         }
+
+        if (curl_errno($ch)) {
+            $this->addError(curl_error($ch));
+        }
+
+        curl_close($ch);
+
         $response = $this->jsonSaveDecode($responseJSON);
         if ($validate) {
             return $this->validateCurlResponse($response) ? $response : false;

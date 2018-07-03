@@ -406,7 +406,7 @@ function wc_payever_reference_validation( $option ) {
 		$responseResult = $paymentOptions->result;
 		$activePayments = wc_get_active_payments( $responseResult );
 	} else {
-		$errors[] = __( 'Result with settings from API is empty, please check your Client Secrect, Client ID and Slug.',
+		$errors[] = __( 'Result with settings from API is empty, please check your Client Secret, Client ID and Slug.',
 			'payever-woocommerce-gateway' );
 	}
 
@@ -671,10 +671,6 @@ function wc_payever_set_sandbox_api_keys() {
 	}
 
 	ApiClientRegistry::reset($sandbox_api);
-}
-
-function wc_payever_install() {
-	update_option( payeverApi::SANDBOX_URL_CONFIG_KEY, substr(payeverApi::API_URL_SANDBOX, 0, -1) );
 }
 
 function wc_payever_get_modes() {

@@ -34,12 +34,12 @@ msgstr "Allgemeine Konfiguration"
 
 #: includes/admin/class-wc-payever-settings.php:217
 #@ payever-woocommerce-gateway
-msgid "Client Secrect *"
+msgid "Client Secret *"
 msgstr "Client Secret"
 
 #: includes/admin/class-wc-payever-settings.php:218
 #@ payever-woocommerce-gateway
-msgid "Client Secrect Key."
+msgid "Client Secret Key."
 msgstr "Client Secret Schlüssel"
 
 #: includes/admin/class-wc-payever-settings.php:224
@@ -187,7 +187,7 @@ msgstr "aktivieren %s"
 #: includes/class-wc-payever-functions.php:226
 #: includes/class-wc-payever-functions.php:385
 #@ payever-woocommerce-gateway
-msgid "Result with settings from API is empty, please check your Client Secrect, Client ID and Slug."
+msgid "Result with settings from API is empty, please check your Client Secret, Client ID and Slug."
 msgstr "Bitte überprüfe die von dir eingegebene Client ID, Client Secret und Slug."
 
 #: includes/class-wc-payever-functions.php:319

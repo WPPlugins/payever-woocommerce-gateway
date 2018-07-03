@@ -48,11 +48,11 @@ msgid "Enable Test Mode"
 msgstr "Aktiver testmodus"
 
 #: includes/admin/class-wc-payever-settings.php:211
-msgid "Client Secrect *"
+msgid "Client Secret *"
 msgstr "Klienthemmelighet *"
 
 #: includes/admin/class-wc-payever-settings.php:212
-msgid "Client Secrect Key."
+msgid "Client Secret Key."
 msgstr "Klienthemmelighet-nøkkel"
 
 #: includes/admin/class-wc-payever-settings.php:218
@@ -218,7 +218,7 @@ msgstr "Ny"
 #: includes/class-wc-payever-functions.php:211 
 #: includes/class-wc-payever-functions.php:359
 msgid ""
-"Result with settings from API is empty, please check your Client Secrect, "
+"Result with settings from API is empty, please check your Client Secret, "
 "Client ID and Slug."
 msgstr ""
 "Resultat med innstillinger fra API er tomt. Vennligst sjekk din "

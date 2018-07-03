@@ -710,7 +710,21 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$this->addToLog( '------------------------------------------------------------------------------------------------' );
 		$this->addToLog( 'Order generated for the payment : ' . $this->current_payment_id . '. Order no : ' . $order_id );
 
-		return wc_payever_redirect( $customer_order->get_checkout_payment_url( true ) );
+		$redirect_mode = ( 'yes' == $this->global_settings['redirect_to_payever'] ) ? true : false;
+		$redirect_url = $redirect_mode ? $this->getPaymentUrl( $order_id ) : $customer_order->get_checkout_payment_url( true );
+
+		if ($redirect_url) {
+			return array(
+				'result'   => 'success',
+				'redirect' => $redirect_url,
+			);
+		}
+
+		return array(
+			'result'   => 'failure',
+			'redirect' => wc_get_endpoint_url( 'payment-methods' ),
+		);
+
 	}
 
 	/**
@@ -733,44 +747,39 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	public function receipt_page( $order_id ) {
 		if ( ! isset( WC()->session->payever_receipt_page ) ) {
-			$order = new WC_Order( $order_id );
-			$payever_api = ApiClientRegistry::load();
-
-			$this->generate_payment_parameters( $order_id );
-			$payment_response = $payever_api->createPaymentRequest( $this->payment_parameters );
-			$this->printApiLogs($payever_api->getApiLogs());
-
-			if ( $payment_response ) {
-				$payever_args_array = array();
-				foreach ( $this->payment_parameters as $key => $value ) {
-					$payever_args_array[] = '<input type="hidden" name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" />';
-				}
-
-				$redirect_mode = ( 'yes' == $this->global_settings['redirect_to_payever'] ) ? true : false;
-				$language = $this->global_settings['languages'];
-				if (empty($language)) {
-					$language = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
-				}
-				$redirect_url = $payment_response->redirect_url.'?_locale='.$language;
-				if ( $redirect_mode ) {
-					wc_enqueue_js( ' $.blockUI( { message: "' . esc_js( __( 'After the successful verification, you will be redirected to payever secure order page to proceed with the payment',
-							'payever-woocommerce-gateway' ) ) . '", baseZ: 99999, overlayCSS: { background: "#fff", opacity: 0.6 }, css: { 1padding: "20px", zindex: "9999999", textAlign: "center", color: "#555", border: "3px solid #aaa", backgroundColor:"#fff", cursor: "wait", lineHeight: "24px", width:"60%", height:"auto"} } ); jQuery("#submit_payever_payment_form").click(); ' );
-
-					echo '<form id="formpayever" action="' . esc_url( $redirect_url ) . '" method="post" target="_top">' . implode( '',
-							$payever_args_array ) . ' <input type="submit" class="button-alt" id="submit_payever_payment_form" value="' . esc_html__( 'Pay',
-							'payever-woocommerce-gateway' ) . '" /><a class="button cancel" href="' . esc_url( $order->get_cancel_order_url() ) . '">' . esc_html__( 'Cancel',
-							'payever-woocommerce-gateway' ) . '</a> </form>';
-				} else {
-					echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $redirect_url ) . '" style="border:none; min-height: 600px;"></iframe>';
-				} // End if().
-
+			$payment_url = $this->getPaymentUrl( $order_id );
+			if ($payment_url) {
+				echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $this->getPaymentUrl( $order_id ) ) . '" style="border:none; min-height: 600px;"></iframe>';
 				WC()->session->set( 'payever_receipt_page', true );
-			} else {
-				$this->setErrorsToLog( $payever_api->getErrors() );
-				return wc_payever_redirect();
 			} // End if().
 		} // End if().
 	}
+
+	/**
+	 * @param $order_id
+	 * @return bool|string
+	 */
+	private function getPaymentUrl( $order_id )
+	{
+		$payever_api = ApiClientRegistry::load();
+
+		$this->generate_payment_parameters( $order_id );
+		$payment_response = $payever_api->createPaymentRequest( $this->payment_parameters );
+		$this->printApiLogs($payever_api->getApiLogs());
+
+		if ( $payment_response ) {
+			$language = $this->global_settings['languages'];
+			if (empty($language)) {
+				$language = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
+			}
+			return $payment_response->redirect_url.'?_locale='.$language;
+		} else {
+			$this->setErrorsToLog( $payever_api->getErrors() );
+			return false;
+		} // End if().
+	}
+
+
 
 	/**
 	 * Sets errors to log
@@ -957,7 +966,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.5.1',
+			'plugin_version' => '1.5.2',
 		);
 	}
 

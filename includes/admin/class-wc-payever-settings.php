@@ -153,7 +153,6 @@ class Payever_Settings
 
     protected function manualSaveGlobalSettings($request)
     {
-
         $globalSettings = array(
             'payever_environment' => '',
             'payever_client_secrect' => '',
@@ -275,8 +274,8 @@ class Payever_Settings
                 'type' => 'text'
             ),
             array(
-                'title' => __('Client Secrect *', 'payever-woocommerce-gateway'),
-                'desc' => '<br/>' . __('Client Secrect Key.', 'payever-woocommerce-gateway'),
+                'title' => __('Client Secret *', 'payever-woocommerce-gateway'),
+                'desc' => '<br/>' . __('Client Secret Key.', 'payever-woocommerce-gateway'),
                 'id' => self::$option_prefix . '_client_secrect',
                 'css' => 'width:25em;',
                 'type' => 'text'
