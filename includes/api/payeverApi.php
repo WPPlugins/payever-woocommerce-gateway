@@ -398,7 +398,7 @@ class payeverApi
             /**
              * Delete current token in case it caused this error
              */
-            $this->getAuthToken($scope)->delete();
+            $this->loadOauthToken($scope)->delete();
         }
 
         if (curl_errno($ch)) {
@@ -439,17 +439,14 @@ class payeverApi
 
     /**
      * @param $scope
+     * @param array $postData
      * @return OauthToken
      */
-    public function getAuthToken($scope = self::API_CREATE_PAYMENT)
+    protected function loadOauthToken($scope, $postData = array())
     {
-        $url = $this->getAuthenticationURL();
-        $postData = array(
-            'client_id' => $this->_client_id,
-            'client_secret' => $this->_client_secret,
-            'grant_type' => "http://www.payever.de/api/payment",
-            'scope' => $scope
-        );
+        if (empty($postData)) {
+            $postData = $this->getAuthenticationParams($scope);
+        }
 
         $token = new OauthToken();
         $hash = $token->getParamsHash($postData);
@@ -457,8 +454,35 @@ class payeverApi
             $token->load($hash);
         }
 
-        $needRequest = !$token->getHash() || $token->isExpired();
+        return $token;
+    }
 
+    /**
+     * @param $scope
+     * @return array
+     */
+    protected function getAuthenticationParams($scope)
+    {
+        return array(
+            'client_id' => $this->_client_id,
+            'client_secret' => $this->_client_secret,
+            'grant_type' => "http://www.payever.de/api/payment",
+            'scope' => $scope
+        );
+    }
+
+    /**
+     * @param $scope
+     * @return OauthToken
+     */
+    public function getAuthToken($scope = self::API_CREATE_PAYMENT)
+    {
+        $url = $this->getAuthenticationURL();
+        $postData = $this->getAuthenticationParams($scope);
+
+        $token = $this->loadOauthToken($scope, $postData);
+        $hash = $token->getParamsHash($postData);
+        $needRequest = !$token->getHash() || $token->isExpired();
         if ($needRequest) {
             if ($token->isExpired() && $token->canRefresh()) {
                 $postData = array_merge(
@@ -494,7 +518,6 @@ class payeverApi
     public function createPaymentRequest($orderData)
     {
         $url = $this->getCreatePaymentURL();
-        $orderData['access_token'] = $this->_lastAuthenticationAccessToken;
         $orderData['cart'] = json_encode($orderData['cart']);
 
         $this->addApiLog('Create payment api url: ' . $url);

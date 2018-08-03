@@ -708,7 +708,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$customer_order = new WC_Order( $order_id );
 
 		$this->addToLog( '------------------------------------------------------------------------------------------------' );
-		$this->addToLog( 'Order generated for the payment : ' . $this->current_payment_id . '. Order no : ' . $order_id );
+		$this->addToLog( 'Order was generated for the payment : ' . $this->current_payment_id . '. Order no : ' . $order_id );
 
 		$redirect_mode = ( 'yes' == $this->global_settings['redirect_to_payever'] ) ? true : false;
 		$redirect_url = $redirect_mode ? $this->getPaymentUrl( $order_id ) : $customer_order->get_checkout_payment_url( true );
@@ -966,7 +966,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.5.2',
+			'plugin_version' => '1.5.3',
 		);
 	}
 
