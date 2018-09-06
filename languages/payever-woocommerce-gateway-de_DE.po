@@ -208,7 +208,7 @@ msgstr "Bezahlung wurde abgebrochen"
 
 #: woocommerce-payever.php:262
 #@ payever-woocommerce-gateway
-msgid "Unfortunately, the application was not successfull. Please choose another payment option to pay for your order."
+msgid "Unfortunately, the application was not successful. Please choose another payment option to pay for your order."
 msgstr "Leider war die Kreditanfrage negativ. Bitte wähle eine andere Zahlart, um den Warenkorb zu bezahlen."
 
 #: woocommerce-payever.php:265

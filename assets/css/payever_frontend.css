@@ -24,6 +24,7 @@ input[idr*=payment_method_payever] {
 .payment_method_payever_paypal,
 .payment_method_payever_santander_invoice_de,
 .payment_method_payever_santander_invoice_no,
+.payment_method_payever_santander_factoring_de,
 .payment_method_payever_payex_faktura,
 .payment_method_payever_payex_creditcard,
 .payment_method_payever_stripe {

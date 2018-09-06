@@ -43,9 +43,7 @@ class Payever_Settings
         if (isset($request['page']) && 'wc-settings' == $request['page'] && isset($request['tab']) && 'payever_settings' == $request['tab']) {
             self::perform_global_validation();
         }
-        if (isset($request['page']) && 'wc-settings' == $request['page'] && isset($request['tab']) && 'checkout' == $request['tab'] && isset($request['section'])) {
-            self::perform_reference_validation();
-        }
+
         add_filter('woocommerce_settings_tabs_array', array(__CLASS__, 'add_payever_settings_tab'), 50);
         add_action('woocommerce_settings_tabs_payever_settings', array(__CLASS__, 'payever_settings_page'));
         add_action('woocommerce_admin_field_check_payever_button', array(__CLASS__, 'check_payever_button'));
@@ -399,34 +397,6 @@ class Payever_Settings
     public static function update_payever_settings()
     {
         woocommerce_update_options(self::payever_settings_fields());
-    }
-
-    /**
-     * Validate payment reference
-     *
-     * @param none
-     *
-     * @return void
-     */
-    public static function perform_reference_validation()
-    {
-        $request = $_REQUEST;
-        if (isset($request['save']) && strpos($request['section'], 'wc_gateway_payever') !== false) {
-            $is_backend_error = wc_payever_reference_validation($request) ? wc_payever_reference_validation($request) : '';
-
-            if ($is_backend_error != '') {
-                $redirect = get_admin_url() . 'admin.php?' . http_build_query($request);
-                $redirect = remove_query_arg('save');
-                $redirect = add_query_arg('wc_error', urlencode(esc_attr($is_backend_error[0])), $redirect);
-
-                wp_safe_redirect($redirect);
-                exit();
-            } else {
-                if (isset($_GET['wc_error'])) {
-                    unset($_GET['wc_error']);
-                }
-            }
-        }
     }
 }
 

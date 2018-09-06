@@ -242,7 +242,7 @@ msgstr "Betalingen ble kansellert"
 
 #: woocommerce-payever.php:187
 msgid ""
-"Unfortunately, the application was not successfull. Please choose another "
+"Unfortunately, the application was not successful. Please choose another "
 "payment option to pay for your order."
 msgstr ""
 "Dessverre, søknaden ble ikke godkjent. Vennligst velg et annet "

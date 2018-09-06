@@ -1,4 +1,7 @@
 <?php
+
+use Payever\ExternalIntegration\Core\ChannelSet;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
@@ -199,18 +202,19 @@ function wc_payever_clear_info() {
  * @return boolean
  */
 function wc_payever_global_validation() {
-
+	WC_Payever_Api::getInstance()->getConfiguration()->load();
+	$global_configurations = wc_payever_global_configurations();
 	$payever_payments = wc_payever_get_payments();
 
 	$params = explode( "_", get_locale() );
-	$params = '?_locale=' . $params[0];
+	$params = ['_locale' => $params[0]];
 
-	$paymentOptions = ApiClientRegistry::load()->getListPaymentOptions( 'wooCommerce', $params );
-	if ( $paymentOptions ) {
-		$responseResult         = $paymentOptions->result;
+	$paymentOptions = WC_Payever_Api::getInstance()->listPaymentOptionsRequest($global_configurations['slug'], ChannelSet::CHANNEL_WOOCOMMERCE, $params);
+	if ( $paymentOptions->isSuccessful() ) {
+		$responseResult         = $paymentOptions->getResponseEntity()->getResult();
 		$preparedPaymentOptions = wc_prepare_payment_options( $responseResult );
 	} else {
-		return ApiClientRegistry::load()->getErrors();
+		return $paymentOptions->getResponseEntity()->getErrorDescription();
 	}
 
 	foreach ( $payever_payments as $payever_payment ) {
@@ -322,21 +326,22 @@ function wc_get_active_payments( $paymentOptions ) {
 function wc_prepare_payment_options( $paymentOptions ) {
 	$preparedPaymentOptions = array();
 	$currencies             = getCurrencies();
+
 	foreach ( $paymentOptions as $paymentOption ) {
-		$payment_method = $paymentOption->payment_method;
+		$payment_method = $paymentOption->getPaymentMethod();
 		$preparedPaymentOptions[ $payment_method ] = array(
-			'enabled'         => $paymentOption->status,
-			'title'           => $paymentOption->name,
-			'description'     => trim( wp_strip_all_tags( $paymentOption->description_offer ) ),
-			'icon'            => $paymentOption->thumbnail1,
-			'accept_fee'      => ( $paymentOption->accept_fee ) ? 'yes' : 'no',
-			'variable_fee'    => $paymentOption->variable_fee,
-			'fee'             => $paymentOption->fixed_fee
+			'enabled'         => $paymentOption->getStatus(),
+			'title'           => $paymentOption->getName(),
+			'description'     => trim( wp_strip_all_tags( $paymentOption->getDescriptionOffer() ) ),
+			'icon'            => $paymentOption->getThumbnail1(),
+			'accept_fee'      => ( $paymentOption->getAcceptFee() ) ? 'yes' : 'no',
+			'variable_fee'    => $paymentOption->getVariableFee(),
+			'fee'             => $paymentOption->getFixedFee()
 		);
 
 		if ( false === strpos($payment_method, 'santander') ) {
-			$preparedPaymentOptions[ $payment_method ]['min_order_total'] = ceil ( convertToCurrency( $paymentOption->min, $currencies ) );
-			$preparedPaymentOptions[ $payment_method ]['max_order_total'] = floor ( convertToCurrency( $paymentOption->max, $currencies ) );
+			$preparedPaymentOptions[ $payment_method ]['min_order_total'] = ceil ( convertToCurrency( $paymentOption->getMin(), $currencies ) );
+			$preparedPaymentOptions[ $payment_method ]['max_order_total'] = floor ( convertToCurrency( $paymentOption->getMax(), $currencies ) );
 		} else {
 			$preparedMinMaxAmount = prepareMinMaxAmount( $payment_method );
 			$preparedPaymentOptions[ $payment_method ]['min_order_total'] = ceil ( $preparedMinMaxAmount['min'] );
@@ -353,24 +358,23 @@ function convertToCurrency( $amount, $currencies ) {
 }
 
 function prepareMinMaxAmount( $payment_method ) {
-	$payeverApi     = ApiClientRegistry::load();
 	$payment_details = wc_payever_payment_details();
-	$params = '?_currency=' . $payment_details['payever_' . $payment_method]['currency'][0];
-	$paymentOptions = $payeverApi->getListPaymentOptions( 'wooCommerce', $params );
-	foreach ( $paymentOptions->result as $paymentOption ) {
-		if ( $paymentOption->payment_method == $payment_method ) {
+	$slug = wc_payever_global_configurations()['slug'];
+	$params = ['_currency' => $payment_details['payever_' . $payment_method]['currency'][0]];
+
+	$paymentOptions = WC_Payever_Api::getInstance()->listPaymentOptionsRequest($slug, ChannelSet::CHANNEL_WOOCOMMERCE, $params);
+	foreach ( $paymentOptions->getResponseEntity()->getResult() as $paymentOption ) {
+		if ( $paymentOption->getPaymentMethod() == $payment_method ) {
 			return array(
-				'min' => $paymentOption->min,
-				'max' => $paymentOption->max,
+				'min' => $paymentOption->getMin(),
+				'max' => $paymentOption->getMax(),
 			);
 		}
 	}
 }
 
 function getCurrencies() {
-	$payeverApi = ApiClientRegistry::load();
-	$response   = $payeverApi->getCurrencies();
-
+	$response   = WC_Payever_Api::getInstance()->getCurrenciesRequest();
 	$ret = array();
 	foreach ( $response AS $curr ) {
 		$ret[ $curr->code ] = $curr->rate;
@@ -391,55 +395,6 @@ function groupByLang( $translations ) {
 }
 
 /**
- * Validates the reference fields
- *
- * @param array $option
- *
- * @return boolean
- */
-function wc_payever_reference_validation( $option ) {
-	$payeverApi            = ApiClientRegistry::load();
-	$paymentOptions        = $payeverApi->getListPaymentOptions( 'wooCommerce' );
-
-	$errors = $payeverApi->getErrors();
-	if ( ! empty( $paymentOptions ) ) {
-		$responseResult = $paymentOptions->result;
-		$activePayments = wc_get_active_payments( $responseResult );
-	} else {
-		$errors[] = __( 'Result with settings from API is empty, please check your Client Secret, Client ID and Slug.',
-			'payever-woocommerce-gateway' );
-	}
-
-	if ( empty( $slug ) ) {
-		$errors[] = __( 'Please fill in the Slug', 'payever-woocommerce-gateway' );
-	}
-
-	if ( count( $errors ) ) {
-		return $errors;
-	}
-
-	foreach ( $option as $key => $opt ) {
-		if ( strpos( $key, '_min_order_total' ) !== false ) {
-			$paymentCode = str_replace( "woocommerce_payever_", "", $key );
-			$paymentCode = str_replace( "_min_order_total", "", $paymentCode );
-		}
-	}
-
-	if ( ! in_array( $paymentCode,
-			$activePayments ) && isset( $option[ 'woocommerce_payever_' . $paymentCode . '_enabled' ] ) && $option[ 'woocommerce_payever_' . $paymentCode . '_enabled' ] == 1
-	) {
-		$paymentData            = get_option( 'woocommerce_payever_' . $paymentCode . '_settings' );
-		$paymentData["enabled"] = "no";
-		update_option( 'woocommerce_payever_' . $paymentCode . '_settings', $paymentData );
-		$errors[] = __( 'This method is not active in your payever account.', 'payever-woocommerce-gateway' );
-
-		return $errors;
-	}
-
-	return false;
-}
-
-/**
  * Fetch the global configuration values from the database
  *
  * @param boolean $return_data
@@ -447,7 +402,6 @@ function wc_payever_reference_validation( $option ) {
  * @return array
  */
 function wc_payever_global_configurations() {
-	$payeverApi         = ApiClientRegistry::load();
 	$configuration_data = array(
 		'enabled'                     => get_option( 'payever_enabled' ) == 'yes' ? true : false,
 		'environment'                 => get_option( 'payever_environment' ),
@@ -466,8 +420,7 @@ function wc_payever_global_configurations() {
 		'shop_id'                     => get_option( 'payever_shop_id' ),
 		'installment_slug'            => get_option( 'payever_installment_slug' ),
 		'debug_log'                   => get_option( 'payever_debug_log' ),
-		'log'                         => get_option( 'payever_log' ),
-		'payever_url'                 => $payeverApi->getBaseURL(),
+		'log'                         => get_option( 'payever_log' )
 	);
 
 	return $configuration_data;
@@ -528,13 +481,17 @@ function wc_payever_payment_titles() {
 			'en' => 'Santander DE Invoice',
 			'de' => 'Rechnungskauf'
 		),
+		'santander_factoring_de'     => array(
+			'en' => 'Santander Factoring',
+			'de' => 'Santander Ratenkauf'
+		),
 		'stripe'                   => array(
 			'en' => 'Credit Card',
 			'de' => 'Kreditkarte'
 		),
 		'sofort'                   => array(
 			'en' => 'SOFORT Banking',
-			'de' => 'Sofort?berweisung'
+			'de' => 'Sofortüberweisung'
 		),
 		'payex_faktura'            => array(
 			'en' => 'PayEx Invoice',
@@ -634,6 +591,13 @@ function wc_payever_payment_details() {
 			'currency'     => array( 'EUR' ),
 			'countries'    => array( 'DE' ),
 		),
+		'payever_santander_factoring_de'     => array(
+			'payment_key'  => 'santander_factoring_de',
+			'payment_name' => $titles['santander_factoring_de'][ $lang ],
+			'payment_logo' => 'rechnung1.png',
+			'currency'     => array( 'EUR' ),
+			'countries'    => array( 'DE' ),
+		),
 		'payever_stripe'                   => array(
 			'payment_key'  => 'stripe',
 			'payment_name' => $titles['stripe'][ $lang ],
@@ -669,8 +633,9 @@ function wc_payever_set_sandbox_api_keys() {
 	foreach ($sandbox_api as $key => $value) {
 		update_option( $key, $value );
 	}
+}
 
-	ApiClientRegistry::reset($sandbox_api);
+function wc_payever_install() {
 }
 
 function wc_payever_get_modes() {
@@ -680,6 +645,11 @@ function wc_payever_get_modes() {
 	);
 }
 
+/**
+ * @TODO Remove from here once moved inside SDK
+ *
+ * @return array
+ */
 function wc_payever_get_payments() {
 	return array(
 		'payever_paymill_directdebit',
@@ -691,6 +661,7 @@ function wc_payever_get_payments() {
 		'payever_santander_installment_se',
 		'payever_santander_invoice_no',
 		'payever_santander_invoice_de',
+		'payever_santander_factoring_de',
 		'payever_paypal',
 		'payever_stripe',
 		'payever_payex_faktura',
@@ -701,12 +672,59 @@ function wc_payever_get_payments() {
 /**
  * Return methods to hide
  *
+ * @TODO Remove from here once moved inside SDK
+ *
  * @return array
  */
 function getAllowedToHideMethods() {
     return array(
         'payever_santander_invoice_de',
+		'payever_santander_factoring_de',
     );
+}
+
+/**
+ * Methods we should hide if shipping and billing addresses is different
+ *
+ * @TODO Remove from here once moved inside SDK
+ *
+ * @return array
+ */
+function getPayeverHideOnDifferentAddressMethods()
+{
+    return array(
+        'payever_santander_invoice_de',
+        'payever_payex_faktura',
+		'payever_santander_factoring_de'
+    );
+}
+
+/**
+ * @return bool
+ */
+function payeverIsCurrentAddressesDifferent()
+{
+    static $checkFields = array('country', 'postcode', 'state', 'city', 'address_1', 'address_2', 'first_name', 'last_name');
+    static $result = null;
+
+    if ($result === null) {
+        /** @var WooCommerce $woocommerce */
+        global $woocommerce;
+
+        $checkout = $woocommerce->checkout();
+        $result = false;
+
+		foreach ($checkFields as $field) {
+		    $shippingVal = $checkout->get_value('shipping_' . $field);
+		    $billingVal = $checkout->get_value('billing_' . $field);
+			if ($shippingVal && $billingVal && $billingVal !== $shippingVal) {
+				$result = true;
+				break;
+			}
+		}
+    }
+
+    return $result;
 }
 
 /**
@@ -741,6 +759,11 @@ function getPayeverHiddenMethods()
 function validateHiddenMethods($method)
 {
     $hidden_methods = getPayeverHiddenMethods();
+
+    if (payeverIsCurrentAddressesDifferent()) {
+        $hidden_methods = array_merge($hidden_methods, getPayeverHideOnDifferentAddressMethods());
+    }
+
     if (in_array($method, $hidden_methods)) {
         return false;
     }

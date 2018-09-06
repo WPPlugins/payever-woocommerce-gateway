@@ -20,7 +20,6 @@ if (!class_exists('WC_Payever_Order_Changes')) :
             }
 
             if (strpos($payment_method, 'payever') !== false) {
-                $payeverApi = ApiClientRegistry::load();
                 $payment_id = get_post_meta($order_id, 'payment_id', true);
                 $shipped_status = get_option('payever_shipped_status');
                 $shipped_status = str_replace("wc-", "", $shipped_status);
@@ -29,14 +28,14 @@ if (!class_exists('WC_Payever_Order_Changes')) :
                 if ($new_status == 'cancelled' && $old_status != 'pending'
                     && (strpos($payment_method, 'santander') || strpos($payment_method, 'payex'))
                 ) {
-                    $cancelResponse = $payeverApi->cancelPaymentRequest($payment_id);
+                    $cancel_response = WC_Payever_Api::getInstance()->cancelPaymentRequest($payment_id);
                     $payever_debug_log->add('debugpayeverpayments', 'Cancel trigger:');
-                    $payever_debug_log->add('debugpayeverpayments', print_r($payeverApi->getApiLogs(), true));
-                    if ($cancelResponse->call->status == 'success') {
+                    $payever_debug_log->add('debugpayeverpayments', print_r($cancel_response->getResponseEntity()->toArray(), true));
+                    if ($cancel_response->getResponseEntity()->getCall()->getStatus() == 'success') {
                         $order->add_order_note(__('<p style="color: green;">Transaction was cancelled successfully</p>',
                             'payever-woocommerce-gateway'));
-                    } elseif (!empty($cancelResponse->call->message)) {
-                        $order->add_order_note(__('<p style="color: red;">Error: "' . $cancelResponse->call->message . '" for payment ID:<br> ' . $payment_id . '</p>',
+                    } elseif (!empty($cancel_response->getResponseEntity()->getCall()->getMessage())) {
+                        $order->add_order_note(__('<p style="color: red;">Error: "' . $cancel_response->getResponseEntity()->getCall()->getMessage() . '" for payment ID:<br> ' . $payment_id . '</p>',
                             'payever-woocommerce-gateway'));
                     } else {
                         $order->add_order_note(__('<p style="color: red;">Error: Cancellation of transaction ' . $payment_id . ' is not allowed via API</p>',
@@ -45,22 +44,18 @@ if (!class_exists('WC_Payever_Order_Changes')) :
                 } elseif ($new_status == $shipped_status && $old_status != 'pending'
                     && (strpos($payment_method, 'santander') || strpos($payment_method, 'payex'))
                 ) {
-
                     $shippedData = array(
-                        'shipping' => array(
-                            'customer_id' => $order->get_customer_id(),
-                            'invoice_id' => '',
-                            'invoice_date' => ''
-                        ),
-                        'paymentId' => $payment_id
+                        'customer_id' => $order->get_customer_id(),
+                        'invoice_id' => '',
+                        'invoice_date' => ''
                     );
 
-                    $payeverApi->shippingPaymentRequest($shippedData);
+                    $shipping_goods_response = WC_Payever_Api::getInstance()->shippingGoodsPaymentRequest( $payment_id, $shippedData);
                     $payever_debug_log->add('debugpayeverpayments', 'Shipping trigger:');
-                    $payever_debug_log->add('debugpayeverpayments', print_r($payeverApi->getApiLogs(), true));
-                    $errors = $payeverApi->getErrors();
-                    if (!empty($errors)) {
-                        $order->add_order_note(__('<p style="color: red;">Error: "' . $errors[0] . '" for payment ID:<br> ' . $payment_id . '</p>',
+                    $payever_debug_log->add('debugpayeverpayments', print_r($shipping_goods_response->getResponseEntity()->toArray(), true));
+                    $error = $shipping_goods_response->getResponseEntity()->getErrorDescription();
+                    if (!empty($error)) {
+                        $order->add_order_note(__('<p style="color: red;">Error: "' . $error . '" for payment ID:<br> ' . $payment_id . '</p>',
                             'payever-woocommerce-gateway'));
                     } else {
                         $order->add_order_note(__('<p style="color: green;">Shipped successfully</p>',

@@ -3,7 +3,7 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 1.5.3
+ * Version: 1.6.0
  * Author: payever
  * Author URI: https://getpayever.com/
  *
@@ -40,11 +40,14 @@ function wc_payever_init() {
 	}
 
 	// include all the payment files
-	include_once( dirname( __FILE__ ) . '/includes/api/OauthToken.php' );
-	include_once( dirname( __FILE__ ) . '/includes/api/payeverApi.php' );
-	include_once( dirname( __FILE__ ) . '/includes/api/ApiClientRegistry.php' );
-	include_once( dirname( __FILE__ ) . '/includes/class-wc-payever-functions.php' );
-	include_once( dirname( __FILE__ ) . '/includes/admin/class-wc-payever-settings.php' );
+	require_once( dirname( __FILE__ ) . '/includes/api/Payever/ExternalIntegration/Core/Engine.php' );
+	\Payever\ExternalIntegration\Core\Engine::getLoader();
+	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-configuration.php' );
+	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-api.php' );
+	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-token.php' );
+	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-tokenlist.php' );
+	require_once( dirname( __FILE__ ) . '/includes/class-wc-payever-functions.php' );
+	require_once( dirname( __FILE__ ) . '/includes/admin/class-wc-payever-settings.php' );
 
 	if ( ! class_exists( 'Payever_Payment_Gateway' ) ) {
 		// If we made it this far, then include our Gateway Class
@@ -113,6 +116,7 @@ function wc_payever_init() {
 		$methods['payever_santander_installment_se'] = 'WC_Gateway_Payever_Santanderinstallment_Se';
 		$methods['payever_santander_invoice_no']     = 'WC_Gateway_Payever_Santanderinvoice';
 		$methods['payever_santander_invoice_de']     = 'WC_Gateway_Payever_Santanderinvoice_De';
+		$methods['payever_santander_factoring_de']   = 'WC_Gateway_Payever_Santanderfactoring_De';
 		$methods['payever_paypal']                   = 'WC_Gateway_Payever_Paypal';
 		$methods['payever_stripe']                   = 'WC_Gateway_Payever_Creditcard';
 		$methods['payever_payex_faktura']            = 'WC_Gateway_Payever_Payex_Faktura';
@@ -136,9 +140,6 @@ function wc_payever_init() {
 }
 
 function install() {
-	include_once( dirname( __FILE__ ) . '/includes/api/payeverApi.php' );
-	include_once( dirname( __FILE__ ) . '/includes/api/ApiClientRegistry.php' );
-	include_once( dirname( __FILE__ ) . '/includes/class-wc-payever-functions.php' );
 }
 
 register_activation_hook( __FILE__, 'install' );
