@@ -327,7 +327,7 @@ abstract class Api implements IApi
             throw new \Exception('Payever Core Credentials are not set!');
         }
 
-        $request = RequestBuilder::post($this->getListPaymentsURL())
+        $request = RequestBuilder::get($this->getListPaymentsURL())
             ->setParams(
                 array(
                     'limit'        => $limit,
@@ -422,6 +422,8 @@ abstract class Api implements IApi
     /**
      * {@inheritdoc}
      *
+     * @deprecated This request is only available for Santa DE Invoice and not used anywhere
+     *
      * @throws \Exception
      */
     public function remindPaymentRequest($paymentId)
@@ -448,6 +450,8 @@ abstract class Api implements IApi
     /**
      * {@inheritdoc}
      *
+     * @deprecated This request is only available for Santa DE Invoice and not used anywhere
+     *
      * @throws \Exception
      */
     public function collectPaymentsRequest($paymentId)
@@ -473,6 +477,8 @@ abstract class Api implements IApi
 
     /**
      * {@inheritdoc}
+     *
+     * @deprecated This request is only available for Santa DE Invoice and not used anywhere
      *
      * @throws \Exception
      */

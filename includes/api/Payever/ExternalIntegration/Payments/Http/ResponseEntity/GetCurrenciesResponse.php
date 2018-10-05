@@ -36,7 +36,11 @@ class GetCurrenciesResponse extends ResponseEntity
      */
     public function load($data)
     {
-        return parent::load(array('result' => $data));
+        if (!is_array($data) || !isset($data['result'])) {
+            $data = array('result' => $data);
+        }
+
+        return parent::load($data);
     }
 
     /**

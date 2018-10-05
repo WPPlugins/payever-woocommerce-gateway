@@ -31,7 +31,7 @@ use Payever\ExternalIntegration\Payments\Http\MessageEntity\ListPaymentsResultEn
  * @link      https://getpayever.com/shopsystem/
  *
  * @method string getRedirectUrl()
- * @method self   setRedirectUrl()
+ * @method self   setRedirectUrl(string $url)
  */
 class ListPaymentsResponse extends ResponseEntity
 {

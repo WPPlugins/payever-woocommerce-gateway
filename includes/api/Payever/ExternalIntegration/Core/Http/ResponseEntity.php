@@ -16,7 +16,6 @@ namespace Payever\ExternalIntegration\Core\Http;
 
 use Payever\ExternalIntegration\Core\Base\MessageEntity;
 use Payever\ExternalIntegration\Payments\Http\MessageEntity\CallEntity;
-use Payever\ExternalIntegration\Payments\Http\MessageEntity\ErrorEntity;
 use Payever\ExternalIntegration\Payments\Http\MessageEntity\ResultEntity;
 
 /**
@@ -88,13 +87,16 @@ class ResponseEntity extends MessageEntity
      */
     public function setCall($call)
     {
+        /**
+         * @TODO CallEntity is a dependency from an external package Payments, reconsider it here
+         */
         $this->call = new CallEntity($call);
     }
 
     /**
      * Sets Error Property
      *
-     * @param array $error
+     * @param array|string $error
      */
     public function setError($error)
     {
@@ -108,7 +110,7 @@ class ResponseEntity extends MessageEntity
     /**
      * Sets ErrorDescription Property
      *
-     * @param array $errorDescription
+     * @param array|string $errorDescription
      */
     public function setErrorDescription($errorDescription)
     {
@@ -126,6 +128,9 @@ class ResponseEntity extends MessageEntity
      */
     public function setResult($result)
     {
+        /**
+         * @TODO ResultEntity is a dependency from an external package Payments, reconsider it here
+         */
         $this->result = new ResultEntity($result);
     }
 }

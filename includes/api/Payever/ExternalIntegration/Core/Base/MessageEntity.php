@@ -176,7 +176,7 @@ abstract class MessageEntity implements IMessageEntity, \ArrayAccess
     {
         $property = StringHelper::camelize($offset);
 
-        return property_exists($this, $this->{$property});
+        return property_exists($this, $property);
     }
 
     /**
@@ -204,7 +204,7 @@ abstract class MessageEntity implements IMessageEntity, \ArrayAccess
     {
         $property = StringHelper::camelize($offset);
 
-        if (property_exists($this, $this->{$property})) {
+        if (property_exists($this, $property)) {
             return $this->{$property};
         }
 

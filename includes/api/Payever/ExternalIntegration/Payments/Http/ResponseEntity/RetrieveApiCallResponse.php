@@ -36,7 +36,11 @@ class RetrieveApiCallResponse extends ResponseEntity
      */
     public function load($data)
     {
-        return parent::load(array('call' => $data));
+        if (!is_array($data) || !isset($data['call'])) {
+            $data = array('call' => $data);
+        }
+
+        return parent::load($data);
     }
 
     /**

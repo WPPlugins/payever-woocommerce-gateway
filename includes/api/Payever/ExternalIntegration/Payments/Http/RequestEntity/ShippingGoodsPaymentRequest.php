@@ -31,8 +31,8 @@ use Payever\ExternalIntegration\Core\Http\RequestEntity;
  * @method string    getCustomerId()
  * @method string    getInvoiceId()
  * @method \DateTime getInvoiceDate()
- * @method self      setCustomerId()
- * @method self      setInvoiceId()
+ * @method self      setCustomerId(string $id)
+ * @method self      setInvoiceId(string $id)
  */
 class ShippingGoodsPaymentRequest extends RequestEntity
 {

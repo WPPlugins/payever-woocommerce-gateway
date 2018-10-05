@@ -131,7 +131,7 @@ class NamedList
      */
     public function contains($value)
     {
-        if (in_array($value, array_values($this->list))) {
+        if (in_array($value, array_values($this->list), true)) {
             return true;
         }
 

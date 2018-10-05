@@ -35,11 +35,11 @@ use Payever\ExternalIntegration\Payments\Api;
  * @method string getClientSecret()
  * @method string getGrantType()
  * @method string getRefreshToken()
- * @method self   setScope()
- * @method self   setClientId()
- * @method self   setClientSecret()
- * @method self   setGrantType()
- * @method self   setRefreshToken()
+ * @method self   setScope(string $scope)
+ * @method self   setClientId(string $id)
+ * @method self   setClientSecret(string $secret)
+ * @method self   setGrantType(string $type)
+ * @method self   setRefreshToken(string $scope)
  */
 class AuthenticationRequest extends RequestEntity
 {

@@ -34,11 +34,11 @@ use Payever\ExternalIntegration\Core\Http\ResponseEntity;
  * @method int    getExpiresIn()
  * @method string getScope()
  * @method string getTokenType()
- * @method self   setAccessToken()
- * @method self   setRefreshToken()
- * @method self   setExpiresIn()
- * @method self   setScope()
- * @method self   setTokenType()
+ * @method self   setAccessToken(string $token)
+ * @method self   setRefreshToken(string $token)
+ * @method self   setExpiresIn(int $seconds)
+ * @method self   setScope(string $scope)
+ * @method self   setTokenType(string $type)
  */
 class AuthenticationResponse extends ResponseEntity
 {

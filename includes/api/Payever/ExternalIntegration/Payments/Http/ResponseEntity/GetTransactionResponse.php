@@ -16,7 +16,6 @@ namespace Payever\ExternalIntegration\Payments\Http\ResponseEntity;
 
 use Payever\ExternalIntegration\Core\Http\ResponseEntity;
 use Payever\ExternalIntegration\Payments\Http\MessageEntity\GetTransactionResultEntity;
-use Payever\ExternalIntegration\Payments\Http\MessageEntity\ResultEntity;
 
 /**
  * This class represents Get Transaction Response Entity
@@ -37,7 +36,11 @@ class GetTransactionResponse extends ResponseEntity
      */
     public function load($data)
     {
-        return parent::load(array('result' => $data));
+        if (!is_array($data) || !isset($data['result'])) {
+            $data = array('result' => $data);
+        }
+
+        return parent::load($data);
     }
 
     /**

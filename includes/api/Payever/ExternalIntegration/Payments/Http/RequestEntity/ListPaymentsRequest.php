@@ -35,11 +35,11 @@ use Payever\ExternalIntegration\Payments\Status;
  * @method string     getCurrency()
  * @method string     getState()
  * @method int|string getLimit()
- * @method self       setAccessToken()
- * @method self       setPaymentMethod()
- * @method self       setCurrency()
- * @method self       setState()
- * @method self       setLimit()
+ * @method self       setAccessToken(string $token)
+ * @method self       setPaymentMethod(string $method)
+ * @method self       setCurrency(string $currency)
+ * @method self       setState(string $state)
+ * @method self       setLimit(int|string $limit)
  */
 class ListPaymentsRequest extends RequestEntity
 {

@@ -29,7 +29,7 @@ use Payever\ExternalIntegration\Core\Http\RequestEntity;
  * @link      https://getpayever.com/shopsystem/
  *
  * @method float getAmount()
- * @method self  setAmount()
+ * @method self  setAmount(float $amount)
  */
 class RefundPaymentRequest extends RequestEntity
 {
