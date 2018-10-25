@@ -28,7 +28,18 @@ if (!class_exists('WC_Payever_Order_Changes')) :
                 if ($new_status == 'cancelled' && $old_status != 'pending'
                     && (strpos($payment_method, 'santander') || strpos($payment_method, 'payex'))
                 ) {
-                    $cancel_response = WC_Payever_Api::getInstance()->cancelPaymentRequest($payment_id);
+                    try {
+                        $cancel_response = WC_Payever_Api::getInstance()->cancelPaymentRequest($payment_id);
+                    } catch (Exception $e) {
+                        if ( trim ( $e->getMessage() ) == self::REFRESH_TOKEN_ERROR ) {
+                            /**
+                             * Reset tokens in case some of them caused this error
+                             */
+                            WC_Payever_Api::getInstance()->getTokens()->clear()->save();
+                            $cancel_response = WC_Payever_Api::getInstance()->cancelPaymentRequest($payment_id);
+                        }
+                    }
+
                     $payever_debug_log->add('debugpayeverpayments', 'Cancel trigger:');
                     $payever_debug_log->add('debugpayeverpayments', print_r($cancel_response->getResponseEntity()->toArray(), true));
                     if ($cancel_response->getResponseEntity()->getCall()->getStatus() == 'success') {
@@ -50,7 +61,18 @@ if (!class_exists('WC_Payever_Order_Changes')) :
                         'invoice_date' => ''
                     );
 
-                    $shipping_goods_response = WC_Payever_Api::getInstance()->shippingGoodsPaymentRequest( $payment_id, $shippedData);
+                    try {
+                        $shipping_goods_response = WC_Payever_Api::getInstance()->shippingGoodsPaymentRequest( $payment_id, $shippedData);
+                    } catch (Exception $e) {
+                        if ( trim ( $e->getMessage() ) == self::REFRESH_TOKEN_ERROR ) {
+                            /**
+                             * Reset tokens in case some of them caused this error
+                             */
+                            WC_Payever_Api::getInstance()->getTokens()->clear()->save();
+                            $shipping_goods_response = WC_Payever_Api::getInstance()->shippingGoodsPaymentRequest( $payment_id, $shippedData);
+                        }
+                    }
+
                     $payever_debug_log->add('debugpayeverpayments', 'Shipping trigger:');
                     $payever_debug_log->add('debugpayeverpayments', print_r($shipping_goods_response->getResponseEntity()->toArray(), true));
                     $error = $shipping_goods_response->getResponseEntity()->getErrorDescription();

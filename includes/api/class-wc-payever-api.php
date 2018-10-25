@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
 
-class  WC_Payever_Api extends PaymentsApi
+class WC_Payever_Api extends PaymentsApi
 {
     protected function loadConfiguration()
     {
@@ -28,8 +28,15 @@ class  WC_Payever_Api extends PaymentsApi
         ;
     }
 
-    public function resetConfiguration()
+    /**
+     * @inheritdoc
+     */
+    public function getClient()
     {
+        if (!$this->client) {
+            $this->client = new WC_Payever_Api_Client();
+        }
 
+        return $this->client;
     }
 }

@@ -73,8 +73,10 @@ if ( ! class_exists( 'WC_Payever_Fees' ) ) :
 			}
 
 			$current_gateway = WC()->session->chosen_payment_method;
-			$subtotal        = $cart->subtotal;
-			$shipping        = $cart->shipping_total + $cart->shipping_taxes[1];
+			$subtotal = version_compare( WOOCOMMERCE_VERSION, '3.2.0', '>=' ) ? $cart->get_subtotal() : $cart->subtotal;
+			$shipping_total = version_compare( WOOCOMMERCE_VERSION, '3.2.0', '>=' ) ? $cart->get_shipping_total() : $cart->shipping_total;
+			$shipping_tax = version_compare( WOOCOMMERCE_VERSION, '3.2.0', '>=' ) ? $cart->get_shipping_tax() : $cart->shipping_taxes[1];
+			$shipping        = $shipping_total + $shipping_tax;
 			$total           = $subtotal + $shipping - $cart->discount_cart - $cart->discount_cart_tax;
 
 			$this->current_gateway = $current_gateway; //Note: this is an object

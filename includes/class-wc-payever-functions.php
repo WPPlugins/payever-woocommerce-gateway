@@ -66,8 +66,10 @@ PE_Fns();
 
 if ( WOOCOMMERCE_VERSION < '2.3.0' ) {
 	add_action( 'woocommerce_order_details_after_order_table', 'wc_payever_display_transaction_info' );
-} else {
+} elseif ( WOOCOMMERCE_VERSION < '3.0.0' )  {
 	add_action( 'woocommerce_order_items_table', 'wc_payever_align_transaction_info' );
+} else {
+	add_action( 'woocommerce_order_details_after_order_table_items', 'wc_payever_align_transaction_info' );
 }
 
 /**
@@ -80,9 +82,9 @@ if ( WOOCOMMERCE_VERSION < '2.3.0' ) {
  */
 function wc_payever_display_transaction_info( $order ) {
 	$payever_payments = wc_payever_get_payments();
-	if ( in_array( $order->payment_method, $payever_payments ) && $order->customer_note ) {
+	if ( in_array( $order->get_payment_method(), $payever_payments ) && $order->get_customer_note() ) {
 		echo wpautop( '<h2>' . __( 'payever transaction details', 'payever-woocommerce-gateway' ) . '</h2>' );
-		echo wpautop( wptexturize( $order->customer_note ) );
+		echo wpautop( wptexturize( $order->get_customer_note() ) );
 	}
 }
 
@@ -96,8 +98,8 @@ function wc_payever_display_transaction_info( $order ) {
  */
 function wc_payever_align_transaction_info( $order ) {
 	$payever_payments = wc_payever_get_payments();
-	if ( in_array( $order->payment_method, $payever_payments ) && $order->customer_note ) {
-		$order->customer_note = wpautop( $order->customer_note );
+	if ( in_array( $order->get_payment_method(), $payever_payments ) && $order->get_customer_note() ) {
+		$order->set_customer_note ( wpautop( $order->get_customer_note() ) );
 	}
 }
 

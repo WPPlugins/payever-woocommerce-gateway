@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Payever_Payment_Gateway extends WC_Payment_Gateway {
 
+	const REFRESH_TOKEN_ERROR = "Invalid refresh token";
 	/**
 	 * WooCemmrec logger.
 	 *
@@ -238,7 +239,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 */
 	function check_payever_callback()
 	{
-		$callback_url = esc_url(WC()->cart->get_cart_url());
+		$callback_url = esc_url( version_compare( WOOCOMMERCE_VERSION, '2.5.0', '>=' ) ? wc_get_cart_url() : WC()->cart->get_cart_url() );
 		$this->addToLog('Callback data: ' . print_r($_REQUEST, true));
 
 		$type = (isset($_GET['type'])) ? sanitize_text_field($_GET['type']) : '';
@@ -365,8 +366,18 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 * @return mixed
 	 */
 	public function payeverRetrievePayment( $payment_id, $order_id = 0 ) {
-		$callback_url = esc_url( WC()->cart->get_cart_url() );
-		$payment_data = $this->preparePayeverPaymentData( $payment_id );
+		$callback_url = esc_url( version_compare( WOOCOMMERCE_VERSION, '2.5.0', '>=' ) ? wc_get_cart_url() : WC()->cart->get_cart_url() );
+		try {
+			$payment_data = $this->preparePayeverPaymentData( $payment_id );
+		} catch (Exception $e) {
+			if ( trim ( $e->getMessage() ) == self::REFRESH_TOKEN_ERROR ) {
+				return $this->payeverRetrievePayment( $payment_id, $order_id );
+			} else {
+				$this->setErrorsToLog( $e->getMessage() );
+				return $callback_url;
+			}
+		}
+
 		if ( ! $order_id ) {
 			$order_id = $payment_data['order_id'];
 		}
@@ -703,7 +714,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'result'   => 'failure',
 			'redirect' => wc_get_endpoint_url( 'checkout' ),
 		);
-
 	}
 
 	/**
@@ -742,17 +752,24 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	{
 		$this->generate_payment_parameters( $order_id );
 
-		$this->addToLog( 'Create payment request: ' . print_r($this->payment_parameters, true) );
-		$payment_response = WC_Payever_Api::getInstance()->createPaymentRequest( $this->payment_parameters );
-		$this->addToLog( 'Create payment response: ' . print_r($payment_response->getResponseEntity()->toArray(), true) );
+		try {
+			$payment_response = WC_Payever_Api::getInstance()->createPaymentRequest( $this->payment_parameters );
+			$this->addToLog( 'Create payment response: ' . print_r($payment_response->getResponseEntity()->toArray(), true) );
+			if ( $payment_response->isSuccessful() ) {
+				$language = empty($this->global_settings['languages']) ? substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2) : $this->global_settings['languages'];
+				return $payment_response->getResponseEntity()->getRedirectUrl() . '?_locale=' . $language;
+			} else {
+				$this->setErrorsToLog( $payment_response->getResponseEntity()->getErrorDescription() );
+			} // End if().
+		} catch (Exception $e) {
+			if ( trim ( $e->getMessage() ) == self::REFRESH_TOKEN_ERROR ) {
+				return $this->getPaymentUrl( $order_id );
+			} else {
+				$this->setErrorsToLog( $e->getMessage() );
+			}
+		}
 
-		if ( $payment_response->isSuccessful() ) {
-			$language = empty($this->global_settings['languages']) ? substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2) : $this->global_settings['languages'];
-			return $payment_response->getResponseEntity()->getRedirectUrl() . '?_locale=' . $language;
-		} else {
-			$this->setErrorsToLog( $payment_response->getResponseEntity()->getErrorDescription() );
-			return false;
-		} // End if().
+		return false;
 	}
 
 	/**
@@ -862,12 +879,12 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 
 		if ( $discount ) {
 			$products[] = array(
-				'name'        => 'Discount',
-				'price'       => round( $discount, 2 ) * ( - 1 ),
-				'quantity'    => 1,
+				'name' => 'Discount',
+				'price' => round($discount, 2) * (-1),
+				'quantity' => 1,
 				'description' => '',
-				'thumbnail'   => '',
-				'url'         => '',
+				'thumbnail' => '',
+				'url' => '',
 			);
 		}
 
@@ -911,8 +928,8 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$products = $this->add_discount_to_products( $products );
 		$products = $this->set_product_balance( $products, $shippingAmount, $total );
 
-		if ( ! empty( $customer_order->billing_country ) ) {
-			$country = $customer_order->billing_country;
+		if ( ! empty( $customer_order->get_billing_country() ) ) {
+			$country = $customer_order->get_billing_country();
 		} else {
 			$base_location = wc_get_base_location();
 			$country       = $base_location['country'];
@@ -925,20 +942,20 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'currency'       => get_woocommerce_currency(),
 			'cart'           => $products,
 			'payment_method' => $payment_method,
-			'first_name'     => $customer_order->billing_first_name,
-			'last_name'      => $customer_order->billing_last_name,
-			'city'           => $customer_order->billing_city,
-			'zip'            => $customer_order->billing_postcode,
-			'street'         => $customer_order->billing_address_1 . ' ' . $customer_order->billing_address_2,
+			'first_name'     => $customer_order->get_billing_first_name(),
+			'last_name'      => $customer_order->get_billing_last_name(),
+			'city'           => $customer_order->get_billing_city(),
+			'zip'            => $customer_order->get_billing_postcode(),
+			'street'         => $customer_order->get_billing_address_1() . ' ' . $customer_order->get_billing_address_2(),
 			'country'        => $country,
-			'email'          => $customer_order->billing_email,
-			'phone'          => $customer_order->billing_phone,
+			'email'          => $customer_order->get_billing_email(),
+			'phone'          => $customer_order->get_billing_phone(),
 			'success_url'    => $redirect_url . 'type=success&paymentId=--PAYMENT-ID--',
 			'pending_url'    => $redirect_url . 'type=processing&paymentId=--PAYMENT-ID--',
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.6.1',
+			'plugin_version' => '1.7.0',
 		);
 	}
 

@@ -3,7 +3,7 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 1.6.1
+ * Version: 1.7.0
  * Author: payever
  * Author URI: https://getpayever.com/
  *
@@ -44,6 +44,7 @@ function wc_payever_init() {
 	\Payever\ExternalIntegration\Core\Engine::getLoader();
 	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-configuration.php' );
 	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-api.php' );
+	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-api-client.php' );
 	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-token.php' );
 	require_once( dirname( __FILE__ ) . '/includes/api/class-wc-payever-tokenlist.php' );
 	require_once( dirname( __FILE__ ) . '/includes/class-wc-payever-functions.php' );
@@ -97,11 +98,13 @@ function wc_payever_init() {
 	add_filter('woocommerce_thankyou_order_received_text', 'payever_thankyou_order_received_text', 10, 2 );
 
 	add_action( 'woocommerce_email_after_order_table', 'add_panid_to_email', 20, 4 );
-	function add_panid_to_email ( $order, $sent_to_admin, $plain_text, $email )
+	function add_panid_to_email ( $order, $sent_to_admin, $plain_text, $email = false  )
 	{
-		if ( $email->id == 'customer_processing_order' || $email->id == 'customer_on_hold_order'
-			|| $email->id == 'customer_invoice') {
-			include dirname( __FILE__ ) . '/views/email-panid-details.php';
+		if(is_object($email)) {
+			if ( $email->id == 'customer_processing_order' || $email->id == 'customer_on_hold_order'
+				|| $email->id == 'customer_invoice') {
+				include dirname( __FILE__ ) . '/views/email-panid-details.php';
+			}
 		}
 	}
 
