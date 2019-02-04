@@ -260,6 +260,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					$this->waitForUnlock($payment_id);
 					$this->lockAndBlock($payment_id);
 					$payment_data = $this->preparePayeverPaymentData($payment_id);
+
 					if ( $payment_data['status'] ) {
 						$shipped_status = get_option('payever_shipped_status');
 						$order = new WC_Order($payment_data['order_id']);
@@ -269,14 +270,14 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 						}
 
 						if ($order_status == $shipped_status) {
-							throw new Exception(__('Payment was shipped so order status can not be updated', 'payever-woocommerce-gateway'));
+							echo json_encode(array('result' => 'failed', 'message' => __('Order has been shipped so status can not be updated', 'payever-woocommerce-gateway'), 'orderId' => $payment_data['order_id']));
 						} else {
 							$this->updateOrder($payment_data);
-							echo json_encode(array('result' => 'success', 'message' => __('Order status is updated', 'payever-woocommerce-gateway')));
+							echo json_encode(array('result' => 'success', 'message' => __('Order status is updated', 'payever-woocommerce-gateway'), 'orderId' => $payment_data['order_id']));
 							$this->unlock($payment_id);
 						}
 					} else {
-						throw new Exception( $payment_data['error_message'] );
+						echo json_encode(array('result' => 'failed', 'message' => $payment_data['error_message'], 'orderId' => $payment_data['order_id']));
 					}
 				} catch (Exception $e) {
 					header('HTTP/1.1 400 BAD REQUEST');
@@ -347,7 +348,14 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$order = new WC_Order( $payment_data['order_id'] );
 		$order->update_status( $payment_data['payever_wc_status'] );
 
-		if ( $this->is_santander( $payment_data['payever_method'] ) ) {
+        /**
+         * Woocommerce restocks products only on 'cancelled' status
+         */
+        if ($payment_data['payever_wc_status'] == 'wc-failed' && version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
+            wc_maybe_increase_stock_levels( $order->get_id() );
+        }
+
+        if ( $this->is_santander( $payment_data['payever_method'] ) ) {
 			update_post_meta( $payment_data['order_id'], 'Santander application number', $payment_data['application_number'] );
 		}
 		update_post_meta( $payment_data['order_id'], 'payment_id', $payment_data['payment_id'] );
@@ -385,6 +393,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		if ( $payment_data['status'] ) {
 			$order = new WC_Order( $order_id );
 			$this->updateOrder( $payment_data );
+            $is_reduced = get_post_meta( $order_id, 'payever_order_stock_reduced', true );
 
 			if ( !self::$payever_status_info[$payment_data['payever_status']] ) {
                 addPayeverHiddenMethod( 'payever_' . $payment_data['payever_method'] );
@@ -394,14 +403,22 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
                     : 'The payment was not successful. Please try again or choose another payment option.';
                 $error_code = __($error, 'payever-woocommerce-gateway');
 
+                if ( $is_reduced && version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
+                    wc_maybe_increase_stock_levels($order_id);
+                }
+
 				wc_payever_clear_info();
 				wc_payever_display_info( $error_code );
 
 			} else {
 				$callback_url = $this->get_return_url( $order );
-				$is_reduced   = get_post_meta( $order_id, 'payever_order_stock_reduced', true );
 				if ( ! $is_reduced ) {
-					$order->reduce_order_stock();
+                    if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
+                        wc_reduce_stock_levels( $order_id );
+                    } else {
+                        $order->reduce_order_stock();
+                    }
+
 					add_post_meta( $order_id, 'payever_order_stock_reduced', '1', true );
 				}
 			} // End if().
@@ -738,7 +755,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		if ( ! isset( WC()->session->payever_receipt_page ) ) {
 			$payment_url = $this->getPaymentUrl( $order_id );
 			if ($payment_url) {
-				echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $this->getPaymentUrl( $order_id ) ) . '" style="border:none; min-height: 600px;"></iframe>';
+				echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $payment_url ) . '" style="border:none; min-height: 600px;"></iframe>';
 				WC()->session->set( 'payever_receipt_page', true );
 			}
 		} // End if().
@@ -955,7 +972,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.7.0',
+			'plugin_version' => '1.8.0',
 		);
 	}
 
