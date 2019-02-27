@@ -264,6 +264,11 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					if ( $payment_data['status'] ) {
 						$shipped_status = get_option('payever_shipped_status');
 						$order = new WC_Order($payment_data['order_id']);
+
+						if ($this->shouldRejectNotification($payment_data['order_id'], $payment_data['payever_notice_created_at'])) {
+							throw new \Exception('Notification rejected: newer notification already processed');
+						}
+
 						$order_status = $order->get_status();
 						if (version_compare(WOOCOMMERCE_VERSION, '2.2.0', '>=')) {
 							$order_status = 'wc-' . $order_status;
@@ -274,11 +279,13 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 						} else {
 							$this->updateOrder($payment_data);
 							echo json_encode(array('result' => 'success', 'message' => __('Order status is updated', 'payever-woocommerce-gateway'), 'orderId' => $payment_data['order_id']));
-							$this->unlock($payment_id);
 						}
+
+						update_post_meta( $payment_data['order_id'], 'notification_timestamp', $payment_data['payever_notice_created_at'] );
 					} else {
 						echo json_encode(array('result' => 'failed', 'message' => $payment_data['error_message'], 'orderId' => $payment_data['order_id']));
 					}
+					$this->unlock($payment_id);
 				} catch (Exception $e) {
 					header('HTTP/1.1 400 BAD REQUEST');
 					echo json_encode(array('result' => 'error', 'message' => $e->getMessage()));
@@ -287,6 +294,13 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 
 				exit;
 		} // End switch().
+	}
+
+	public function shouldRejectNotification($order_id, $notification_timestamp)
+	{
+		$last_timestamp = get_post_meta( $order_id, 'notification_timestamp', true );
+
+		return ($last_timestamp > $notification_timestamp) ? true : false;
 	}
 
 	/**
@@ -315,12 +329,14 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		$this->addToLog( 'Retrieve payment response: ' . print_r($retrieve_payment->getResponseEntity()->toArray(), true) );
 
 		if ( $retrieve_payment->isSuccessful() ) {
+			$raw_data = json_decode(file_get_contents('php://input'), true);
 			$payment_result = $retrieve_payment->getResponseEntity()->getResult();
 			$payment_data['status'] = true;
 			$payment_data['payment_id'] = $payment_id;
 			$payment_data['order_id'] = $payment_result->getReference();
 			$payment_data['payever_status'] = $payment_result->getStatus();
 			$payment_data['payever_method'] = $payment_result->getPaymentType();
+			$payment_data['payever_notice_created_at'] = strtotime($raw_data["created_at"]);
 			$payment_data['application_number'] = !empty($payment_result->getPaymentDetails()->getApplicationNumber()) ?
 				$payment_result->getPaymentDetails()->getApplicationNumber() : '';
 			$status_mapping = wc_payever_status_mapping();
@@ -755,7 +771,10 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		if ( ! isset( WC()->session->payever_receipt_page ) ) {
 			$payment_url = $this->getPaymentUrl( $order_id );
 			if ($payment_url) {
-				echo '<iframe id="payever_iframe" width="100%" src="' . esc_url( $payment_url ) . '" style="border:none; min-height: 600px;"></iframe>';
+				echo '<iframe sandbox="allow-same-origin allow-forms allow-top-navigation allow-scripts" 
+				      id="payever_iframe" width="100%" src="' . esc_url( $payment_url ) . '" style="border:none; 
+				      min-height: 600px;"></iframe>';
+
 				WC()->session->set( 'payever_receipt_page', true );
 			}
 		} // End if().
@@ -801,6 +820,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				$this->payever_log->add( 'payeverpayments', $error );
 			}
 		}
+
 		wc_payever_display_info( $error );
 	}
 
@@ -868,6 +888,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			$price_incl = $price_ex + $tax;
 			$products[] = array(
 				'name'        => $item['name'],
+				'sku'         => wc_get_product($item->get_product_id())->get_sku(),
 				'price'       => round( $price_incl, 2 ),
 				'priceNetto'  => $price_ex,
 				'vatRate'     => round(($price_incl / $price_ex - 1), 2) * 100,
@@ -972,7 +993,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.8.1',
+			'plugin_version' => '1.8.2',
 		);
 	}
 
