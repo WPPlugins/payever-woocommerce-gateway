@@ -64,12 +64,12 @@ msgstr ""
 
 #: includes/admin/class-wc-payever-settings.php:192
 #@ payever-woocommerce-gateway
-msgid "Slug *"
+msgid "Business UUID *"
 msgstr ""
 
 #: includes/admin/class-wc-payever-settings.php:193
 #@ payever-woocommerce-gateway
-msgid "Slug"
+msgid "Business UUID"
 msgstr ""
 
 #: includes/admin/class-wc-payever-settings.php:200
@@ -154,7 +154,7 @@ msgstr ""
 
 #: includes/class-wc-payever-functions.php:204
 #@ payever-woocommerce-gateway
-msgid "Please fill in the Slug"
+msgid "Please fill in the Business UUID"
 msgstr ""
 
 #: woocommerce-payever-gateway.php:25

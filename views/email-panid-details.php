@@ -10,7 +10,7 @@ if (!empty ($pan_id) ) { ?>
             <tbody>
             <tr>
                 <th class="td" scope="row" colspan="2"
-                    style="text-align:<?php echo esc_attr($text_align); ?>;"><?php echo wp_kses_post('PAN ID'); ?></th>
+                    style="text-align:<?php echo esc_attr($text_align); ?>;"><?php echo wp_kses_post('Payment reference'); ?></th>
                 <td class="td"
                     style="text-align:<?php echo esc_attr($text_align); ?>;"><?php echo wp_kses_post($pan_id); ?></td>
             </tr>

@@ -64,12 +64,12 @@ msgid "Client ID Key."
 msgstr "Klient ID-nøkkel"
 
 #: includes/admin/class-wc-payever-settings.php:225
-msgid "Slug *"
-msgstr "Satslinje"
+msgid "Business UUID *"
+msgstr "Business UUID"
 
 #: includes/admin/class-wc-payever-settings.php:226
-msgid "Slug"
-msgstr "Satslinje"
+msgid "Business UUID"
+msgstr "Business UUID"
 
 #: includes/admin/class-wc-payever-settings.php:233 
 #: includes/admin/class-wc-payever-settings.php:234
@@ -125,8 +125,8 @@ msgstr "payever transaksjonsdetaljer"
 
 #: includes/class-wc-payever-functions.php:215 
 #: includes/class-wc-payever-functions.php:363
-msgid "Please fill in the Slug"
-msgstr "Vennligst angi satslinje"
+msgid "Please fill in the Business UUID"
+msgstr "Vennligst angi Business UUID"
 
 #: woocommerce-payever-gateway.php:32
 #, c-format
@@ -219,7 +219,7 @@ msgstr "Ny"
 #: includes/class-wc-payever-functions.php:359
 msgid ""
 "Result with settings from API is empty, please check your Client Secret, "
-"Client ID and Slug."
+"Client ID and Business UUID."
 msgstr ""
 "Resultat med innstillinger fra API er tomt. Vennligst sjekk din "
 "klienthemmelighet, klient-ID og satslinje."

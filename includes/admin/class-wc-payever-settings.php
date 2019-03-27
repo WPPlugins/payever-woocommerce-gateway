@@ -279,8 +279,8 @@ class Payever_Settings
                 'type' => 'text'
             ),
             array(
-                'title' => __('Slug *', 'payever-woocommerce-gateway'),
-                'desc' => '<br/>' . __('Slug', 'payever-woocommerce-gateway'),
+                'title' => __('Business UUID *', 'payever-woocommerce-gateway'),
+                'desc' => '<br/>' . __('Business UUID', 'payever-woocommerce-gateway'),
                 'id' => self::$option_prefix . '_slug',
                 'css' => 'width:25em;',
                 'type' => 'text',

@@ -54,13 +54,13 @@ msgstr "Client ID Schlüssel"
 
 #: includes/admin/class-wc-payever-settings.php:231
 #@ payever-woocommerce-gateway
-msgid "Slug *"
-msgstr "Slug"
+msgid "Business UUID *"
+msgstr "Business UUID"
 
 #: includes/admin/class-wc-payever-settings.php:232
 #@ payever-woocommerce-gateway
-msgid "Slug"
-msgstr "Slug"
+msgid "Business UUID"
+msgstr "Business UUID"
 
 #: includes/admin/class-wc-payever-settings.php:247
 #: includes/admin/class-wc-payever-settings.php:248
@@ -124,8 +124,8 @@ msgstr "payever Transaktionsdetails"
 #: includes/class-wc-payever-functions.php:230
 #: includes/class-wc-payever-functions.php:389
 #@ payever-woocommerce-gateway
-msgid "Please fill in the Slug"
-msgstr "Bitte Slug ausfüllen"
+msgid "Please fill in the Business UUID"
+msgstr "Bitte Business UUID ausfüllen"
 
 #: woocommerce-payever-gateway.php:22
 #, php-format
@@ -187,8 +187,8 @@ msgstr "aktivieren %s"
 #: includes/class-wc-payever-functions.php:226
 #: includes/class-wc-payever-functions.php:385
 #@ payever-woocommerce-gateway
-msgid "Result with settings from API is empty, please check your Client Secret, Client ID and Slug."
-msgstr "Bitte überprüfe die von dir eingegebene Client ID, Client Secret und Slug."
+msgid "Result with settings from API is empty, please check your Client Secret, Client ID and Business UUID."
+msgstr "Bitte überprüfe die von dir eingegebene Client ID, Client Secret und Business UUID."
 
 #: includes/class-wc-payever-functions.php:319
 #, php-format

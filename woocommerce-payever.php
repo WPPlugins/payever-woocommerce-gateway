@@ -266,7 +266,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 						$order = new WC_Order($payment_data['order_id']);
 
 						if ($this->shouldRejectNotification($payment_data['order_id'], $payment_data['payever_notice_created_at'])) {
-							throw new \Exception('Notification rejected: newer notification already processed');
+							throw new \BadMethodCallException('Notification rejected: newer notification already processed');
 						}
 
 						$order_status = $order->get_status();
@@ -286,7 +286,10 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 						echo json_encode(array('result' => 'failed', 'message' => $payment_data['error_message'], 'orderId' => $payment_data['order_id']));
 					}
 					$this->unlock($payment_id);
-				} catch (Exception $e) {
+				} catch (BadMethodCallException $badException) {
+                    echo json_encode(array('failed' => 'error', 'message' => $badException->getMessage()));
+                    $this->unlock($payment_id);
+                } catch (Exception $e) {
 					header('HTTP/1.1 400 BAD REQUEST');
 					echo json_encode(array('result' => 'error', 'message' => $e->getMessage()));
 					$this->unlock($payment_id);
@@ -339,7 +342,9 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			$payment_data['payever_notice_created_at'] = strtotime($raw_data["created_at"]);
 			$payment_data['application_number'] = !empty($payment_result->getPaymentDetails()->getApplicationNumber()) ?
 				$payment_result->getPaymentDetails()->getApplicationNumber() : '';
-			$status_mapping = wc_payever_status_mapping();
+            $payment_data['pan_id'] = $payment_result->getPaymentDetails()->getUsageText();
+
+            $status_mapping = wc_payever_status_mapping();
 			if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
 				$payment_data['payever_wc_status'] = 'wc-' . $status_mapping[ $payment_data['payever_status'] ];
 			} else {
@@ -367,7 +372,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
         /**
          * Woocommerce restocks products only on 'cancelled' status
          */
-        if ($payment_data['payever_wc_status'] == 'wc-failed' && version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
+        if ($payment_data['payever_wc_status'] == 'wc-failed' && version_compare( WOOCOMMERCE_VERSION, '3.5.0', '>=' ) ) {
             wc_maybe_increase_stock_levels( $order->get_id() );
         }
 
@@ -419,7 +424,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
                     : 'The payment was not successful. Please try again or choose another payment option.';
                 $error_code = __($error, 'payever-woocommerce-gateway');
 
-                if ( $is_reduced && version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
+                if ( $is_reduced && version_compare( WOOCOMMERCE_VERSION, '3.5.0', '>=' ) ) {
                     wc_maybe_increase_stock_levels($order_id);
                 }
 
@@ -993,7 +998,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.8.2',
+			'plugin_version' => '1.9.0',
 		);
 	}
 

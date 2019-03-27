@@ -3,7 +3,7 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 1.8.2
+ * Version: 1.9.0
  * Author: payever
  * Author URI: https://getpayever.com/
  *
@@ -11,7 +11,7 @@
  * Domain Path: /languages/
  *
  * WC requires at least: 2.2.0
- * WC tested up to: 3.5.5
+ * WC tested up to: 3.5.7
  */
 
 // Include our Gateway Class and Register Payment Gateway with WooCommerce

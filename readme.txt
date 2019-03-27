@@ -3,7 +3,7 @@ Contributors: payever
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
 Requires at least: 3.8
 Tested up to: 5.1
-Stable tag: 1.8.2
+Stable tag: 1.9.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://getpayever.com/
@@ -91,6 +91,9 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 
 = 1.8.0 =
 * Implemented refund functionality.
+
+= 1.9.0 =
+* Fixed getting pan_id functionality.
 
 == Upgrade Notice ==
 
@@ -210,3 +213,6 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 
 = 1.8.2 =
 * Improved notification handling
+
+= 1.9.0 =
+* Fixed getting pan_id functionality
