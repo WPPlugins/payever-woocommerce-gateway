@@ -491,6 +491,10 @@ function wc_payever_payment_titles() {
 			'en' => 'Credit Card',
 			'de' => 'Kreditkarte'
 		),
+		'stripe_directdebit'       => array(
+			'en' => 'Stripe Direct Debit',
+			'de' => 'Stripe Direct Debit'
+		),
 		'sofort'                   => array(
 			'en' => 'SOFORT Banking',
 			'de' => 'Sofortüberweisung'
@@ -607,6 +611,13 @@ function wc_payever_payment_details() {
 			'currency'     => array( 'any' ),
 			'countries'    => array( 'any' ),
 		),
+		'payever_stripe_directdebit'       => array(
+			'payment_key'  => 'stripe_directdebit',
+			'payment_name' => $titles['stripe_directdebit'][ $lang ],
+			'payment_logo' => 'payever_stripe1.png',
+			'currency'     => array( 'any' ),
+			'countries'    => array( 'any' ),
+		),
 		'payever_payex_faktura'            => array(
 			'payment_key'  => 'payex_faktura',
 			'payment_name' => $titles['payex_faktura'][ $lang ],
@@ -666,6 +677,7 @@ function wc_payever_get_payments() {
 		'payever_santander_factoring_de',
 		'payever_paypal',
 		'payever_stripe',
+		'payever_stripe_directdebit',
 		'payever_payex_faktura',
 		'payever_payex_creditcard'
 	);
