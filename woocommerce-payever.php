@@ -776,7 +776,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 		if ( ! isset( WC()->session->payever_receipt_page ) ) {
 			$payment_url = $this->getPaymentUrl( $order_id );
 			if ($payment_url) {
-				echo '<iframe sandbox="allow-same-origin allow-forms allow-top-navigation allow-scripts" 
+				echo '<iframe sandbox="allow-same-origin allow-forms allow-top-navigation allow-scripts allow-modals allow-popups" 
 				      id="payever_iframe" width="100%" src="' . esc_url( $payment_url ) . '" style="border:none; 
 				      min-height: 600px;"></iframe>';
 
@@ -998,7 +998,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.10.3',
+			'plugin_version' => '1.10.4',
 		);
 	}
 
