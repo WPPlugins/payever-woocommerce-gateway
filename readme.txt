@@ -5,7 +5,7 @@ Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, 
 
 Requires at least: 3.8
 Tested up to: 4.8
-Stable tag: 1.4.7
+Stable tag: 1.4.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,10 +135,13 @@ We offer a modern and highly customizable checkout. Besides the checkout we offe
 * Implemented with payever new checkout.
 
 = 1.4.5 =
-* Integrated shipping functionality. Added setting "Default language in checkout"
+* Integrated shipping functionality. Added setting "Default language in checkout".
 
 = 1.4.6 =
-* Fixed bug with total amounts
+* Fixed bug with total amounts.
 
 = 1.4.7 =
-* Implemented new logic of mix/max limits
+* Implemented new logic of mix/max limits.
+
+= 1.4.8 =
+* Edited thankyou page.

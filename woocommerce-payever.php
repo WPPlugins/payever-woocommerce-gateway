@@ -223,6 +223,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				exit;
 			case 'error':
 			case 'success':
+			case 'processing':
 				$callback_url = $this->payeverRetrievePayment( $payment_id );
 				$this->web_redirect( $callback_url );
 				exit;
@@ -349,19 +350,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				$order = new WC_Order( $order_id );
 				$this->addToLog( 'The retrieve payment response: ' . print_r( $retrieve_payment, true ) );
 
-				$is_progress = false;
-				if ( isset( $retrieve_payment->result->payment_details->specific_status ) ) {
-					$response_status = $retrieve_payment->result->payment_details->specific_status;
-				} else {
-					$response_status = $retrieve_payment->result->status;
-				}
-				$response_status = $payever_api->getPayeverStatus( $response_status );
-				if ( false == $response_status ) {
-					$response_status = $retrieve_payment->result->status;
-				}
-				if ( 'STATUS_IN_PROCESS' == $response_status ) {
-					$is_progress = true;
-				}
+				$response_status = $retrieve_payment->result->status;
 				$status_mapping = wc_payever_status_mapping();
 
 				if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
@@ -441,11 +430,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 					if ( ! $is_reduced ) {
 						$order->reduce_order_stock();
 						add_post_meta( $order_id, 'payever_order_stock_reduced', '1', true );
-					}
-
-					if ( $is_progress ) {
-						wc_payever_clear_info();
-						wc_payever_display_info( 'Status is in process', 'message' );
 					}
 				} // End if().
 			} else {
@@ -829,7 +813,6 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 	 * @param integer $order_id Order id.
 	 */
 	public function thankyou_page( $order_id ) {
-		// $order = new WC_Order( $order_id );
 		if ( ! isset( WC()->session->payever_thankyou_page ) ) {
 			WC()->session->set( 'payever_thankyou_page', true );
 		}
@@ -1102,10 +1085,11 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'email'          => $customer_order->billing_email,
 			'phone'          => $customer_order->billing_phone,
 			'success_url'    => $redirect_url . 'type=success&paymentId=--PAYMENT-ID--',
+			'pending_url'    => $redirect_url . 'type=processing&paymentId=--PAYMENT-ID--',
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.4.7',
+			'plugin_version' => '1.4.8',
 		);
 	}
 }

@@ -3,7 +3,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
-
 class Payever_Functions {
 
 	protected static $_instance = null;
@@ -117,6 +116,7 @@ function wc_payever_clear_session_fragments() {
 		unset( $_SESSION['payever_email_notes'] );
 	}
 }
+
 
 /**
  * Customize the admin error messages on global validation
@@ -436,7 +436,7 @@ function getCurrencies() {
 	$response   = $payeverApi->getCurrencies();
 
 	$ret = array();
-	foreach ( $response as $curr ) {
+	foreach ( $response AS $curr ) {
 		$ret[ $curr->code ] = $curr->rate;
 	}
 
@@ -445,7 +445,7 @@ function getCurrencies() {
 
 function groupByLang( $translations ) {
 	$data = array();
-	foreach ( $translations as $arrayData ) {
+	foreach ( $translations AS $arrayData ) {
 		if ( ! empty( $arrayData->content ) ) {
 			$data[ $arrayData->field ][ $arrayData->locale ] = $arrayData->content;
 		}
@@ -535,7 +535,6 @@ function wc_payever_global_configurations() {
 		'debug_log'                   => get_option( 'payever_debug_log' ),
 		'log'                         => get_option( 'payever_log' ),
 		'payever_url'                 => $payeverApi->getBaseURL(),
-		//'ui_mode'                      => get_option( 'ui_mode' ),
 	);
 
 	return $configuration_data;
