@@ -896,7 +896,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 				'sku'         => wc_get_product($item->get_product_id())->get_sku(),
 				'price'       => round( $price_incl, 2 ),
 				'priceNetto'  => $price_ex,
-				'vatRate'     => round(($price_incl / $price_ex - 1), 2) * 100,
+				'vatRate'     => $price_ex > 0 ? round(($price_incl / $price_ex - 1), 2) * 100 : 0,
 				'quantity'    => 1,
 				'description' => $post->post_excerpt,
 				'thumbnail'   => $thumbnail_url,
@@ -998,7 +998,7 @@ class Payever_Payment_Gateway extends WC_Payment_Gateway {
 			'failure_url'    => $redirect_url . 'type=error&paymentId=--PAYMENT-ID--',
 			'cancel_url'     => $redirect_url . 'type=cancel',
 			'notice_url'     => $redirect_url . 'type=notice&paymentId=--PAYMENT-ID--',
-			'plugin_version' => '1.10.0',
+			'plugin_version' => '1.10.2',
 		);
 	}
 
