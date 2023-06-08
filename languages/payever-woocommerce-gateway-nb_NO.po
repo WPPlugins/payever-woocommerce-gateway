@@ -279,3 +279,7 @@ msgstr "Fast gebyr"
 #: woocommerce-payever.php:273
 msgid "Variable Fee"
 msgstr "Variabelt gebyr"
+
+#: includes/class-wc-payever-synchronization.php:52
+msgid "Could not synch - please check if the credentials you entered are correct and match the mode (live/sandbox)"
+msgstr "Kunne ikke synkronisere - sjekk om legitimasjonen du skrev inn er riktig og samsvarer med modusen (live / sandkasse)"

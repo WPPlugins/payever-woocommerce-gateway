@@ -1,0 +1,8 @@
+{
+  "require": {
+    "payever/sdk-php": "4.7.1"
+  },
+  "autoload": {
+    "classmap": ["includes/"]
+  }
+}
