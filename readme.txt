@@ -3,7 +3,7 @@ Contributors: payever
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
 Requires at least: 4.4
 Tested up to: 6.1.1
-Stable tag: 1.32.1
+Stable tag: 1.32.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://getpayever.com/
@@ -547,4 +547,7 @@ payever is a commerce platform that allows you to easily connect your business t
 * Don't send locale for redirect methods
 
 = 1.31.2 =
+* Fixed PHP Warnings
+
+= 1.31.3 =
 * Fixed PHP Warnings

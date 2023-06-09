@@ -36,6 +36,16 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 	var $amount;
 
 	/**
+	 * @var float
+	 */
+	var $min_amount = 0;
+
+	/**
+	 * @var float
+	 */
+	var $max_amount = 0;
+
+	/**
 	 * Plugin settings.
 	 *
 	 * @var array $plugin_settings
