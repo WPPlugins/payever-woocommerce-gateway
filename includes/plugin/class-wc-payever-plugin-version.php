@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Plugin_Version' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Plugins\Http\ResponseEntity\PluginVersionResponseEntity;
+use Payever\Sdk\Plugins\Http\ResponseEntity\PluginVersionResponseEntity;
 
 class WC_Payever_Plugin_Version {
 

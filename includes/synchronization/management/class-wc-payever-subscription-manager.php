@@ -4,12 +4,12 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Subscription_Manager' )
 	return;
 }
 
-use Payever\ExternalIntegration\Core\PseudoRandomStringGenerator;
-use Payever\ExternalIntegration\Core\Enum\ChannelSet;
-use Payever\ExternalIntegration\ThirdParty\Enum\ActionEnum;
-use Payever\ExternalIntegration\ThirdParty\Http\MessageEntity\SubscriptionActionEntity;
-use Payever\ExternalIntegration\ThirdParty\Http\RequestEntity\SubscriptionRequestEntity;
-use Payever\ExternalIntegration\ThirdParty\Http\ResponseEntity\SubscriptionResponseEntity;
+use Payever\Sdk\Core\PseudoRandomStringGenerator;
+use Payever\Sdk\Core\Enum\ChannelSet;
+use Payever\Sdk\ThirdParty\Enum\ActionEnum;
+use Payever\Sdk\ThirdParty\Http\MessageEntity\SubscriptionActionEntity;
+use Payever\Sdk\ThirdParty\Http\RequestEntity\SubscriptionRequestEntity;
+use Payever\Sdk\ThirdParty\Http\ResponseEntity\SubscriptionResponseEntity;
 
 class WC_Payever_Subscription_Manager {
 

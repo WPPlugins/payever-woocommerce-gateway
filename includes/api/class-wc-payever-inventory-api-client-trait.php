@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || trait_exists( 'WC_Payever_Products_Api_Client_Tra
 	return;
 }
 
-use Payever\ExternalIntegration\Inventory\InventoryApiClient;
+use Payever\Sdk\Inventory\InventoryApiClient;
 
 trait WC_Payever_Inventory_Api_Client_Trait {
 

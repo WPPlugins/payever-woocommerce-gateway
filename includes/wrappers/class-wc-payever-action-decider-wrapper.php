@@ -1,7 +1,7 @@
 <?php
 
-use Payever\ExternalIntegration\Payments\Action\ActionDecider;
-use Payever\ExternalIntegration\Payments\Base\PaymentsApiClientInterface;
+use Payever\Sdk\Payments\Action\ActionDecider;
+use Payever\Sdk\Payments\Base\PaymentsApiClientInterface;
 
 class WC_Payever_Action_Decider_Wrapper {
 

@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || trait_exists( 'WC_Payever_Bidirectional_Action_Pr
 	return;
 }
 
-use Payever\ExternalIntegration\ThirdParty\Action\BidirectionalActionProcessor;
+use Payever\Sdk\ThirdParty\Action\BidirectionalActionProcessor;
 
 trait WC_Payever_Bidirectional_Action_Processor_Trait {
 

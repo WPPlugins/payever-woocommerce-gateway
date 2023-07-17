@@ -4,8 +4,8 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Export_Products' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Products\Base\ProductsIteratorInterface;
-use Payever\ExternalIntegration\Products\Http\RequestEntity\ProductRequestEntity;
+use Payever\Sdk\Products\Base\ProductsIteratorInterface;
+use Payever\Sdk\Products\Http\RequestEntity\ProductRequestEntity;
 
 class WC_Payever_Export_Products implements ProductsIteratorInterface {
 

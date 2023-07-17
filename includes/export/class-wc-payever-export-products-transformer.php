@@ -4,8 +4,8 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Export_Products_Transfo
 	return;
 }
 
-use Payever\ExternalIntegration\Products\Enum\ProductTypeEnum;
-use Payever\ExternalIntegration\Products\Http\RequestEntity\ProductRequestEntity;
+use Payever\Sdk\Products\Enum\ProductTypeEnum;
+use Payever\Sdk\Products\Http\RequestEntity\ProductRequestEntity;
 
 class WC_Payever_Export_Products_Transformer {
 

@@ -4,8 +4,7 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Manager
 	return;
 }
 
-use Payever\ExternalIntegration\ThirdParty\Enum\ActionEnum;
-use Payever\ExternalIntegration\ThirdParty\Enum\DirectionEnum;
+use Payever\Sdk\ThirdParty\Enum\DirectionEnum;
 
 class WC_Payever_Synchronization_Manager {
 

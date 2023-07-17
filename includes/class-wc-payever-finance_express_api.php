@@ -3,10 +3,13 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Finance_Express_Api' ) 
 	return;
 }
 
-use Payever\ExternalIntegration\Payments\Enum\Status;
-use Payever\ExternalIntegration\Payments\Http\MessageEntity\AddressEntity;
+use Payever\Sdk\Payments\Enum\Status;
+use Payever\Sdk\Payments\Http\MessageEntity\AddressEntity;
 
 class WC_Payever_Finance_Express_Api {
+
+	const CART_REFERENCE_PREFIX = 'cart_';
+	const PROD_REFERENCE_PREFIX = 'prod_';
 
 	/** @var WC_Payever_Order_Wrapper */
 	private $order_wrapper;
@@ -23,13 +26,13 @@ class WC_Payever_Finance_Express_Api {
 
 	/**
 	 * Success and pending callback function
-	 * SUCCESS URL: domain/wc-api/finance_express_success?paymentId=--PAYMENT-ID--
+	 * SUCCESS URL: domain/wc-api/finance_express_success?reference=--PAYMENT-ID--
 	 *
 	 * @throws Exception
 	 * @SuppressWarnings(PHPMD.ExitExpression)
 	 */
 	function finance_express_success() {
-		$payment_id = ( isset( $_GET['paymentId'] ) ) ? sanitize_text_field( $_GET['paymentId'] ) : '';
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( $_GET['reference'] ) : '';
 		WC_Payever_Api::getInstance()->getLocker()->acquireLock( $payment_id, 30 );
 		$payment = WC_Payever_Api::getInstance()
 								->getPaymentsApiClient()
@@ -43,7 +46,7 @@ class WC_Payever_Finance_Express_Api {
 
 			wp_redirect( $order->get_checkout_order_received_url() );
 		} catch ( Exception $exception ) {
-			$url     = get_permalink( $payment->getReference() );
+			$url     = $this->get_rejecting_url( $payment->getReference() );
 			$message = sprintf( __( "Order hasn't been created: %s", 'payever-woocommerce-gateway' ), $exception->getMessage() );
 			WC_Payever_Helper::instance()->add_session_notices( $message );
 			WC_Payever_Api::getInstance()->getLocker()->releaseLock( $payment_id );
@@ -72,13 +75,13 @@ class WC_Payever_Finance_Express_Api {
 
 	/**
 	 * Failure callback function
-	 * FAILURE URL: domain/wc-api/finance_express_failure?paymentId=--PAYMENT-ID--
+	 * FAILURE URL: domain/wc-api/finance_express_failure?reference=--PAYMENT-ID--
 	 *
 	 * @throws Exception
 	 * @SuppressWarnings(PHPMD.ExitExpression)
 	 */
 	function finance_express_failure() {
-		$payment_id = ( isset( $_GET['paymentId'] ) ) ? sanitize_text_field( $_GET['paymentId'] ) : '';
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( $_GET['reference'] ) : '';
 		$payment    = WC_Payever_Api::getInstance()
 									->getPaymentsApiClient()
 									->retrievePaymentRequest( $payment_id )
@@ -88,20 +91,21 @@ class WC_Payever_Finance_Express_Api {
 		$message = __( 'Payment has been refused.', 'payever-woocommerce-gateway' );
 		WC_Payever_Helper::instance()->add_session_notices( $message );
 
-		wp_redirect( get_permalink( $payment->getReference() ) );
+		$url     = $this->get_rejecting_url( $payment->getReference() );
+		wp_redirect( $url );
 
 		exit();
 	}
 
 	/**
 	 * Notice callback function
-	 * NOTICE URL: domain/wc-api/finance_express_notice?paymentId=--PAYMENT-ID--
+	 * NOTICE URL: domain/wc-api/finance_express_notice?reference=--PAYMENT-ID--
 	 *
 	 * @throws Exception
 	 * @SuppressWarnings(PHPMD.ExitExpression)
 	 */
 	function finance_express_notice() {
-		$payment_id = ( isset( $_GET['paymentId'] ) ) ? sanitize_text_field( $_GET['paymentId'] ) : '';
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( $_GET['reference'] ) : '';
 		WC_Payever_Api::getInstance()->getLocker()->acquireLock( $payment_id, 30 );
 
 		try {
@@ -200,19 +204,55 @@ class WC_Payever_Finance_Express_Api {
 			'country'    => $paymentAddress->getCountry(),
 		);
 
+		/** $paymentShippingAddress AddressEntity */
+		$paymentShippingAddress = $payment->getShippingAddress();
+		$shippingAddress        = array(
+			'first_name' => $paymentShippingAddress->getFirstName(),
+			'last_name'  => $paymentShippingAddress->getLastName(),
+			'email'      => $paymentShippingAddress->getEmail(),
+			'phone'      => $paymentShippingAddress->getPhone(),
+			'address_1'  => $paymentShippingAddress->getStreet(),
+			'address_2'  => $paymentShippingAddress->getStreetNumber(),
+			'city'       => $paymentShippingAddress->getCity(),
+			'postcode'   => $paymentShippingAddress->getZipCode(),
+			'country'    => $paymentShippingAddress->getCountry(),
+		);
+
 		if ( ! $this->is_successful_payment_status( $payment->getStatus() ) ) {
 			throw new \BadMethodCallException( __( 'The payment hasn\'t been successful.', 'payever-woocommerce-gateway' ) );
 		}
 
-		$product = get_product( $payment->getReference() );
-		if ( floatval( $product->get_price() ) !== floatval( $payment->getTotal() ) ) {
-			$message = sprintf( __( 'The amount really paid (%s) is not equal to the product amount (%s).', 'payever-woocommerce-gateway' ), $payment->getTotal(), $product->get_price() );
-			throw new \UnexpectedValueException( $message );
-		}
-
 		$order = $this->getOrderIfExists( $payment->getId() );
-
 		if ( ! $order ) {
+			$widget_cart = array();
+			$clear_cart = false;
+
+			// create shipping object
+			$shipping = new WC_Order_Item_Shipping();
+			$shipping->set_method_title( $payment->getShippingOption()->getName() );
+			$shipping->set_method_id( $payment->getShippingOption()->getCarrier() );
+			$shipping->set_total( $payment->getShippingOption()->getPrice() );
+
+			if ( strpos( $payment->getReference(), self::CART_REFERENCE_PREFIX ) !== false ) {
+				$widget_cart = $this->build_widget_cart( $payment );
+				$clear_cart = true;
+			} else {
+				$reference = str_replace( self::PROD_REFERENCE_PREFIX, '', $payment->getReference() );
+				$product = wc_get_product( $reference );
+
+				$order_amount = floatval( $product->get_price() ) + floatval( $shipping->get_total() );
+
+				if ( floatval( $order_amount ) !== floatval( $payment->getTotal() ) ) {
+					$message = sprintf( __( 'The amount really paid (%s) is not equal to the product amount (%s).', 'payever-woocommerce-gateway' ), $payment->getTotal(), $product->get_price() );
+					throw new \UnexpectedValueException( $message );
+				}
+
+				$widget_cart[] = array(
+					'product'  => $product,
+					'quantity' => 1,
+				);
+			}
+
 			$user = get_user_by( 'login', $paymentAddress->getEmail() );
 			if ( ! $user ) {
 				$default_password = wp_generate_password();
@@ -221,8 +261,12 @@ class WC_Payever_Finance_Express_Api {
 			}
 
 			$order = wc_create_order( array( 'customer_id' => $user->id ) );
-			$order->add_product( $product, 1 );
+			foreach ( $widget_cart as $widget_cart_item ) {
+				$order->add_product( $widget_cart_item['product'], $widget_cart_item['quantity'] );
+			}
+
 			$order->set_address( $address, 'billing' );
+			$order->set_address( $shippingAddress, 'shipping' );
 			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
 				$order->set_currency( $payment->getCurrency() );
 			} else {
@@ -230,7 +274,13 @@ class WC_Payever_Finance_Express_Api {
 			}
 			$order->set_payment_method( WC_Payever_Helper::instance()->add_payever_prefix( $payment->getPaymentType() ) );
 
+			$order->add_item( $shipping );
+
 			$order->calculate_totals();
+
+			if ( $clear_cart ) {
+				WC()->cart->empty_cart();
+			}
 		}
 
 		$this->updateOrder( $order, $payment );
@@ -309,6 +359,45 @@ class WC_Payever_Finance_Express_Api {
 	}
 
 	/**
+	 * @param $payment
+	 *
+	 * @return array
+	 */
+	private function build_widget_cart( $payment ) {
+		$widget_cart = array();
+		$payment_items = $payment->getItems();
+		if ( ! empty( $payment_items && count( $payment_items ) ) ) {
+			foreach ( $payment_items as $item ) {
+				$product = wc_get_product( $item->getIdentifier() );
+				$widget_cart[] = array(
+					'product'  => $product,
+					'quantity' => intval( $item->getQuantity() ),
+				);
+			}
+
+			return $widget_cart;
+		}
+
+		$cart_hash = WC()->cart->get_cart_hash();
+		$reference = str_replace( self::CART_REFERENCE_PREFIX, '', $payment->getReference() );
+		if ( $cart_hash !== $reference ) {
+			throw new \UnexpectedValueException( __( 'Invalid cart hash validation', 'payever-woocommerce-gateway' ) );
+		}
+
+		$items = WC()->cart->get_cart();
+		foreach ( $items as $item ) {
+			$product_id = $item['variation_id'] ? : $item['product_id'];
+			$product = wc_get_product( $product_id );
+			$widget_cart[] = array(
+				'product'  => $product,
+				'quantity' => intval( $item['quantity'] ),
+			);
+		}
+
+		return $widget_cart;
+	}
+
+	/**
 	 * @return WC_Payever_Order_Wrapper
 	 * @codeCoverageIgnore
 	 */
@@ -317,4 +406,22 @@ class WC_Payever_Finance_Express_Api {
 			? $this->order_wrapper = new WC_Payever_Order_Wrapper()
 			: $this->order_wrapper;
 	}
+
+
+	/**
+	 * Returns rejecting url
+	 *
+	 * @param $reference
+	 *
+	 * @return string|void|null
+	 */
+	private function get_rejecting_url( $reference ) {
+		if ( strpos( $reference, self::CART_REFERENCE_PREFIX ) !== false ) {
+			return esc_url( version_compare( WOOCOMMERCE_VERSION, '2.5.0', '>=' ) ? wc_get_cart_url() : WC()->cart->get_cart_url() );
+		}
+
+		$product_reference = str_replace( self::PROD_REFERENCE_PREFIX, '', $reference );
+		return get_permalink( $product_reference );
+	}
+
 }

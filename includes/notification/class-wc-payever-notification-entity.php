@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Notification_Entity' ) 
 	return;
 }
 
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\NotificationRequestEntity;
+use Payever\Sdk\Payments\Http\RequestEntity\NotificationRequestEntity;
 
 class WC_Payever_Notification_Entity extends NotificationRequestEntity {
 

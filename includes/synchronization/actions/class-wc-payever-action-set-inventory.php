@@ -4,10 +4,10 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_
 	return;
 }
 
-use Payever\ExternalIntegration\Inventory\Http\MessageEntity\InventoryChangedEntity;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionPayload;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionResult;
-use Payever\ExternalIntegration\ThirdParty\Enum\ActionEnum;
+use Payever\Sdk\Inventory\Http\MessageEntity\InventoryChangedEntity;
+use Payever\Sdk\ThirdParty\Action\ActionPayload;
+use Payever\Sdk\ThirdParty\Action\ActionResult;
+use Payever\Sdk\ThirdParty\Enum\ActionEnum;
 
 class WC_Payever_Synchronization_Action_Handler_SetInventory extends WC_Payever_Synchronization_Action_Handler_InventoryBase {
 

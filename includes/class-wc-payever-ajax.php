@@ -1,9 +1,9 @@
 <?php
 
-use Payever\ExternalIntegration\Payments\PaymentsApiClient;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\PaymentItemEntity;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\ShippingGoodsPaymentRequest;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\ShippingDetailsEntity;
+use Payever\Sdk\Payments\PaymentsApiClient;
+use Payever\Sdk\Payments\Http\RequestEntity\PaymentItemEntity;
+use Payever\Sdk\Payments\Http\RequestEntity\ShippingGoodsPaymentRequest;
+use Payever\Sdk\Payments\Http\RequestEntity\ShippingDetailsEntity;
 
 defined( 'ABSPATH' ) || exit;
 

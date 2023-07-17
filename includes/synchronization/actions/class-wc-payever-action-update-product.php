@@ -4,15 +4,15 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_
 	return;
 }
 
-use Payever\ExternalIntegration\Core\Base\ResponseInterface;
-use Payever\ExternalIntegration\Core\Http\MessageEntity\GetCurrenciesResultEntity;
-use Payever\ExternalIntegration\Core\Http\ResponseEntity\GetCurrenciesResponse;
-use Payever\ExternalIntegration\Products\Enum\ProductTypeEnum;
-use Payever\ExternalIntegration\Products\Http\RequestEntity\ProductRequestEntity;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionHandlerInterface;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionPayload;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionResult;
-use Payever\ExternalIntegration\ThirdParty\Enum\ActionEnum;
+use Payever\Sdk\Core\Base\ResponseInterface;
+use Payever\Sdk\Core\Http\MessageEntity\GetCurrenciesResultEntity;
+use Payever\Sdk\Core\Http\ResponseEntity\GetCurrenciesResponse;
+use Payever\Sdk\Products\Enum\ProductTypeEnum;
+use Payever\Sdk\Products\Http\RequestEntity\ProductRequestEntity;
+use Payever\Sdk\ThirdParty\Action\ActionHandlerInterface;
+use Payever\Sdk\ThirdParty\Action\ActionPayload;
+use Payever\Sdk\ThirdParty\Action\ActionResult;
+use Payever\Sdk\ThirdParty\Enum\ActionEnum;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 

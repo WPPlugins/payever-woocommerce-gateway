@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Queue' 
 	return;
 }
 
-use Payever\ExternalIntegration\Core\Base\MessageEntity;
+use Payever\Sdk\Core\Base\MessageEntity;
 
 /**
  * WC_Payever_Synchronization_Queue class.

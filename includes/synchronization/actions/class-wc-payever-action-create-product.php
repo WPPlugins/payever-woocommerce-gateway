@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_
 	return;
 }
 
-use Payever\ExternalIntegration\ThirdParty\Enum\ActionEnum;
+use Payever\Sdk\ThirdParty\Enum\ActionEnum;
 
 class WC_Payever_Synchronization_Action_Handler_CreateProduct extends WC_Payever_Synchronization_Action_Handler_UpdateProduct {
 

@@ -4,8 +4,8 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Export_Inventory' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Inventory\Base\InventoryIteratorInterface;
-use Payever\ExternalIntegration\Inventory\Http\RequestEntity\InventoryCreateRequestEntity;
+use Payever\Sdk\Inventory\Base\InventoryIteratorInterface;
+use Payever\Sdk\Inventory\Http\RequestEntity\InventoryCreateRequestEntity;
 
 class WC_Payever_Export_Inventory implements InventoryIteratorInterface {
 

@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Order_Changes' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\ShippingGoodsPaymentRequest;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\PaymentItemEntity;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\ShippingDetailsEntity;
+use Payever\Sdk\Payments\Http\RequestEntity\ShippingGoodsPaymentRequest;
+use Payever\Sdk\Payments\Http\RequestEntity\PaymentItemEntity;
+use Payever\Sdk\Payments\Http\RequestEntity\ShippingDetailsEntity;
 
 class WC_Payever_Order_Changes {
 

@@ -4,11 +4,11 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_
 	return;
 }
 
-use Payever\ExternalIntegration\Products\Http\RequestEntity\ProductRemovedRequestEntity;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionHandlerInterface;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionPayload;
-use Payever\ExternalIntegration\ThirdParty\Action\ActionResult;
-use Payever\ExternalIntegration\ThirdParty\Enum\ActionEnum;
+use Payever\Sdk\Products\Http\RequestEntity\ProductRemovedRequestEntity;
+use Payever\Sdk\ThirdParty\Action\ActionHandlerInterface;
+use Payever\Sdk\ThirdParty\Action\ActionPayload;
+use Payever\Sdk\ThirdParty\Action\ActionResult;
+use Payever\Sdk\ThirdParty\Enum\ActionEnum;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 

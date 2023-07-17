@@ -3,7 +3,7 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 1.32.2
+ * Version: 2.1.1
  * Author: payever
  * Author URI: https://getpayever.com/
  *
@@ -11,7 +11,7 @@
  * Domain Path: /languages/
  *
  * WC requires at least: 2.6.14
- * WC tested up to: 7.3.0
+ * WC tested up to: 7.7.2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Required minimums and constants
  */
-define( 'WC_PAYEVER_PLUGIN_VERSION', '1.32.2' );
+define( 'WC_PAYEVER_PLUGIN_VERSION', '2.1.1' );
 define( 'WC_PAYEVER_PLUGIN_MIN_PHP_VER', '5.6.0' );
 define( 'WC_PAYEVER_PLUGIN_MIN_WC_VER', '2.6.14' );
 define( 'WC_PAYEVER_PLUGIN_FILE', __FILE__ );
@@ -245,6 +245,7 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 			new WC_Payever_Plugin_Version();
 			new WC_Payever_Outward_Actions();
 			new WC_Payever_Finance_Express_Api();
+			new WC_Payever_Widget();
 			WC_Payever_Synchronization::init();
 			WC_Payever_Migration::init();
 

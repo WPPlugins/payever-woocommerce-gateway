@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_
 	return;
 }
 
-use Payever\ExternalIntegration\ThirdParty\Action\ActionHandlerInterface;
+use Payever\Sdk\ThirdParty\Action\ActionHandlerInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 

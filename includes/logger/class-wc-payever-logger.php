@@ -1,6 +1,6 @@
 <?php
 
-use Payever\ExternalIntegration\Core\Base\OauthTokenInterface;
+use Payever\Sdk\Core\Base\OauthTokenInterface;
 use Psr\Log\LoggerInterface;
 
 if ( ! defined( 'ABSPATH' ) ) {

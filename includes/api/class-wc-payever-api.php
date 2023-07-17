@@ -3,25 +3,26 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Api' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Core\ClientConfiguration;
-use Payever\ExternalIntegration\Core\Logger\FileLogger;
-use Payever\ExternalIntegration\Core\Enum\ChannelSet;
-use Payever\ExternalIntegration\Core\Lock\FileLock;
-use Payever\ExternalIntegration\Core\Lock\LockInterface;
-use Payever\ExternalIntegration\Inventory\InventoryApiClient;
-use Payever\ExternalIntegration\Payments\PaymentsApiClient;
-use Payever\ExternalIntegration\Payments\ThirdPartyPluginsApiClient;
-use Payever\ExternalIntegration\Plugins\Command\PluginCommandExecutorInterface;
-use Payever\ExternalIntegration\Plugins\Command\PluginCommandManager;
-use Payever\ExternalIntegration\Plugins\PluginsApiClient;
-use Payever\ExternalIntegration\Products\ProductsApiClient;
-use Payever\ExternalIntegration\ThirdParty\Action;
-use Payever\ExternalIntegration\ThirdParty\ThirdPartyApiClient;
+use Payever\Sdk\Core\ClientConfiguration;
+use Payever\Sdk\Core\Logger\FileLogger;
+use Payever\Sdk\Core\Enum\ChannelSet;
+use Payever\Sdk\Core\Lock\FileLock;
+use Payever\Sdk\Core\Lock\LockInterface;
+use Payever\Sdk\Inventory\InventoryApiClient;
+use Payever\Sdk\Payments\PaymentsApiClient;
+use Payever\Sdk\Payments\ThirdPartyPluginsApiClient;
+use Payever\Sdk\Plugins\Command\PluginCommandExecutorInterface;
+use Payever\Sdk\Plugins\Command\PluginCommandManager;
+use Payever\Sdk\Plugins\PluginsApiClient;
+use Payever\Sdk\Products\ProductsApiClient;
+use Payever\Sdk\ThirdParty\Action;
+use Payever\Sdk\ThirdParty\ThirdPartyApiClient;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ * @SuppressWarnings(PHPMD.TooManyFields)
  */
 class WC_Payever_Api {
 
@@ -72,7 +73,15 @@ class WC_Payever_Api {
 	/** @var ThirdPartyApiClient */
 	private $thirdPartyApiClient;
 
+	/** @var WC_Payever_Api_Apm_Secret_Service */
+	private $apmSecretService;
+
 	private function __construct() {
+		$this->__init();
+	}
+
+	private function __init() {
+		$this->apmSecretService              = new WC_Payever_Api_Apm_Secret_Service();
 		$this->clientConfiguration           = $this->prepareClientConfiguration();
 		$this->thirdPartyClientConfiguration = $this->prepareTPClientConfiguration();
 		$this->tokenList                     = new WC_Payever_Api_TokenList();
@@ -95,6 +104,10 @@ class WC_Payever_Api {
 
 	public static function reload() {
 		self::$instance = new self();
+	}
+
+	public static function reinit() {
+		self::$instance->__init();
 	}
 
 	/**
@@ -216,20 +229,19 @@ class WC_Payever_Api {
 	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
 	private function prepareLogger() {
-		if ( null === $this->logger ) {
-			if ( version_compare( WOOCOMMERCE_VERSION, '2.7.0', '<' ) ) {
-				$wrapper = new WC_Payever_WP_Wrapper();
+		if ( version_compare( WOOCOMMERCE_VERSION, '2.7.0', '<' ) ) {
+			$wrapper = new WC_Payever_WP_Wrapper();
 
-				$this->logger = new FileLogger(
-					wp_upload_dir()['basedir'] . '/wc-logs/payever.log',
-					$wrapper->get_option( WC_Payever_Helper::PAYEVER_LOG_LEVEL ) ?: 'debug'
-				);
-			} else {
-				$this->logger = new WC_Payever_Logger();
-			}
-
-			$this->clientConfiguration->setLogger( $this->logger );
+			$this->logger = new FileLogger(
+				wp_upload_dir()['basedir'] . '/wc-logs/payever.log',
+				$wrapper->get_option( WC_Payever_Helper::PAYEVER_LOG_LEVEL ) ?: 'debug'
+			);
+		} else {
+			$this->logger = new WC_Payever_Logger();
 		}
+
+		$this->clientConfiguration->setLogger( $this->logger );
+		$this->logger = $this->clientConfiguration->getLogger();
 	}
 
 	/**
@@ -263,6 +275,8 @@ class WC_Payever_Api {
 							->setClientId( get_option( WC_Payever_Helper::PAYEVER_CLIENT_ID ) )
 							->setClientSecret( get_option( WC_Payever_Helper::PAYEVER_CLIENT_SECRET ) )
 							->setBusinessUuid( get_option( WC_Payever_Helper::PAYEVER_BUSINESS_ID ) )
+							->setLogDiagnostic( get_option( WC_Payever_Helper::PAYEVER_LOG_DIAGNOSTIC ) )
+							->setApmSecretService( $this->apmSecretService )
 							->setApiVersion( ClientConfiguration::API_VERSION_2 );
 
 		if ( $this->get_wp_wrapper()->get_option( WC_Payever_Helper::SANDBOX_URL_CONFIG_KEY ) ) {

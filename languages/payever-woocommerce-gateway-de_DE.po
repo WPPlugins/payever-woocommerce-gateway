@@ -307,6 +307,10 @@ msgstr ""
 msgid "Logging level"
 msgstr "Protokollierungstufe"
 
+#: includes/admin/class-wc-payever-admin-settings.php:483
+msgid "Send logs via APM"
+msgstr "Senden Sie Protokolle über APM"
+
 #. Name of the plugin
 msgid "payever - WooCommerce Gateway"
 msgstr "payever - WooCommerce Gateway"

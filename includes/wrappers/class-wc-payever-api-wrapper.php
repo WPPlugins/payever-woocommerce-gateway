@@ -1,12 +1,12 @@
 <?php
 
-use Payever\ExternalIntegration\Payments\PaymentsApiClient;
+use Payever\Sdk\Payments\PaymentsApiClient;
 use Psr\Log\LogLevel;
 
 class WC_Payever_API_Wrapper {
 
 	/**
-	 * @return \Payever\ExternalIntegration\Payments\PaymentsApiClient
+	 * @return \Payever\Sdk\Payments\PaymentsApiClient
 	 * @throws Exception
 	 */
 	public function get_payments_api_client() {
@@ -14,7 +14,7 @@ class WC_Payever_API_Wrapper {
 	}
 
 	/**
-	 * @return \Payever\ExternalIntegration\Core\Http\ResponseEntity
+	 * @return \Payever\Sdk\Core\Http\ResponseEntity
 	 * @throws Exception
 	 */
 	public function get_response_entity() {

@@ -1,6 +1,6 @@
 <?php
 
-use Payever\ExternalIntegration\Core\Logger\FileLogger;
+use Payever\Sdk\Core\Logger\FileLogger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.

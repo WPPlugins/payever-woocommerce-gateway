@@ -3,7 +3,7 @@ Contributors: payever
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
 Requires at least: 4.4
 Tested up to: 6.1.1
-Stable tag: 1.32.2
+Stable tag: 2.1.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://getpayever.com/
@@ -284,6 +284,14 @@ payever is a commerce platform that allows you to easily connect your business t
 = 1.31.2 =
 * Fixed PHP Warnings
 
+= 2.0.0 =
+* Send logs via APM SDK to our Kibana from merchants plugins for diagnostics
+
+= 2.1.0 =
+* Added express widget
+
+= 2.1.1 =
+* Express widget fixes
 
 
 == Upgrade Notice ==
@@ -551,3 +559,18 @@ payever is a commerce platform that allows you to easily connect your business t
 
 = 1.31.3 =
 * Fixed PHP Warnings
+
+= 1.32.3 =
+* Fixed problem with refund button
+
+= 1.32.4 =
+* Fixed: PHP Fatal error: Uncaught Exception: Wrong arguments.
+
+= 2.0.0 =
+* Send logs via APM SDK to our Kibana from merchants plugins for diagnostics
+
+= 2.1.0 =
+* Added express widget
+
+= 2.1.1 =
+* Express widget fixes

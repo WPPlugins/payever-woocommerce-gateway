@@ -1,8 +1,11 @@
 {
-  "require": {
-    "payever/sdk-php": "4.7.1"
-  },
-  "autoload": {
-    "classmap": ["includes/"]
-  }
+    "require": {
+        "payever/core-sdk-php": "1.1.2",
+        "payever/plugins-sdk-php": "1.2.0",
+        "payever/payments-sdk-php": "1.2.3",
+        "payever/products-sdk-php": "1.1.0"
+    },
+    "autoload": {
+        "classmap": ["includes/"]
+    }
 }

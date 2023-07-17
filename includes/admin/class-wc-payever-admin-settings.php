@@ -95,7 +95,7 @@ class WC_Payever_Admin_Settings extends WC_Settings_Page {
 
 	/**
 	 * phpcs:disable Generic.WhiteSpace.DisallowSpaceIndent
-     * phpcs:disable Squiz.PHP.EmbeddedPhp
+	 * phpcs:disable Squiz.PHP.EmbeddedPhp
 	 * phpcs:disable WordPress.WhiteSpace.PrecisionAlignment
 	 */
 	public function embedded_support() { ?>
@@ -223,9 +223,9 @@ class WC_Payever_Admin_Settings extends WC_Settings_Page {
 	 */
 	public static function set_sandbox_mode() {
 		$isset_live = (bool) ( get_option( WC_Payever_Helper::PAYEVER_ISSET_LIVE )
-							   && ! empty( get_option( WC_Payever_Helper::PAYEVER_LIVE_CLIENT_SECRET ) )
-							   && ! empty( get_option( WC_Payever_Helper::PAYEVER_LIVE_CLIENT_ID ) )
-							   && ! empty( get_option( WC_Payever_Helper::PAYEVER_LIVE_BUSINESS_ID ) ) );
+		                       && ! empty( get_option( WC_Payever_Helper::PAYEVER_LIVE_CLIENT_SECRET ) )
+		                       && ! empty( get_option( WC_Payever_Helper::PAYEVER_LIVE_CLIENT_ID ) )
+		                       && ! empty( get_option( WC_Payever_Helper::PAYEVER_LIVE_BUSINESS_ID ) ) );
 		if ( $isset_live ) :
 			?>
             <tr valign="top" class="">
@@ -279,6 +279,7 @@ class WC_Payever_Admin_Settings extends WC_Settings_Page {
 		$sections = array(
 			''             => __( 'Default setting', 'payever-woocommerce-gateway' ),
 			'products_app' => __( 'Products App', 'payever-woocommerce-gateway' ),
+			'fe_widget'    => __( 'Express Widget', 'payever-woocommerce-gateway' ),
 		);
 
 		return $this->get_wp_wrapper()->apply_filters( 'woocommerce_get_sections_' . $this->id, $sections );
@@ -328,6 +329,64 @@ class WC_Payever_Admin_Settings extends WC_Settings_Page {
 							'instant' => __( 'Instantly on HTTP requests', 'payever-woocommerce-gateway' ),
 							'cron'    => __( 'Cron queue processing', 'payever-woocommerce-gateway' ),
 						),
+					),
+				)
+			);
+		} elseif ( 'fe_widget' == $current_section ) {
+			$shipping_methods = WC_Payever_Helper::instance()->get_available_shipping_method_options();
+			$settings         = $this->get_wp_wrapper()->apply_filters(
+				'woocommerce_fe_widget_settings',
+				array(
+					array(
+						'title' => 'Express Widget',
+						'id'    => self::PAYEVER_OPTION_PREFIX . '_global_settings',
+						'desc'  => '',
+						'type'  => 'title',
+					),
+					array(
+						'title' => '',
+						'desc'  => '',
+						'id'    => self::PAYEVER_OPTION_PREFIX . '_embedded_support',
+						'type'  => 'embedded_support',
+					),
+					array(
+						'title'   => __( 'Enable / Disable on product single page', 'payever-woocommerce-gateway' ),
+						'desc'    => '<br/>' . __( 'Enable payever express widget on product single page', 'payever-woocommerce-gateway' ),
+						'id'      => self::PAYEVER_OPTION_PREFIX . '_active_widget_on_single_page',
+						'css'     => 'width:25em;',
+						'type'    => 'checkbox',
+						'default' => '',
+					),
+					array(
+						'title'   => __( 'Enable / Disable on cart', 'payever-woocommerce-gateway' ),
+						'desc'    => '<br/>' . __( 'Enable payever express widget on cart', 'payever-woocommerce-gateway' ),
+						'id'      => self::PAYEVER_OPTION_PREFIX . '_active_widget_on_cart',
+						'css'     => 'width:25em;',
+						'type'    => 'checkbox',
+						'default' => '',
+					),
+					array(
+						'title' => __( 'Widget ID *', 'payever-woocommerce-gateway' ),
+						'desc'  => '<br/>' . __( 'Widget ID Key.', 'payever-woocommerce-gateway' ),
+						'id'    => self::PAYEVER_OPTION_PREFIX . '_widget_id',
+						'css'   => 'width:25em;',
+						'type'  => 'text',
+					),
+					array(
+						'title' => __( 'Checkout ID *', 'payever-woocommerce-gateway' ),
+						'desc'  => '<br/>' . __( 'Checkout ID Key.', 'payever-woocommerce-gateway' ),
+						'id'    => self::PAYEVER_OPTION_PREFIX . '_checkout_id',
+						'css'   => 'width:25em;',
+						'type'  => 'text',
+					),
+					array(
+						'title'   => __( 'Default shipping method', 'payever-woocommerce-gateway' ),
+						'desc'    => '<br/>' . __( 'Choose default shipping method', 'payever-woocommerce-gateway' ),
+						'id'      => self::PAYEVER_OPTION_PREFIX . '_fe_default_shipping_method',
+						'css'     => 'width:25em;',
+						'type'    => 'select',
+						'options' => $shipping_methods,
+						'default' => key( $shipping_methods ),
 					),
 				)
 			);
@@ -478,6 +537,17 @@ class WC_Payever_Admin_Settings extends WC_Settings_Page {
 							'error' => 'Error',
 						),
 						'default' => 'info',
+					),
+					array(
+						'title'   => __( 'Send logs via APM', 'payever-woocommerce-gateway' ),
+						'id'      => self::PAYEVER_OPTION_PREFIX . '_log_diagnostic',
+						'css'     => 'width:25em;',
+						'type'    => 'select',
+						'options' => array(
+							0 => 'No',
+							1 => 'Yes',
+						),
+						'default' => 0,
 					),
 				)
 			);

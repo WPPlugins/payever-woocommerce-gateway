@@ -4,10 +4,10 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Outward_Actions' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Inventory\Http\RequestEntity\InventoryChangedRequestEntity;
-use Payever\ExternalIntegration\Inventory\Http\RequestEntity\InventoryCreateRequestEntity;
-use Payever\ExternalIntegration\Products\Http\RequestEntity\ProductRemovedRequestEntity;
-use Payever\ExternalIntegration\ThirdParty\Enum\ActionEnum;
+use Payever\Sdk\Inventory\Http\RequestEntity\InventoryChangedRequestEntity;
+use Payever\Sdk\Inventory\Http\RequestEntity\InventoryCreateRequestEntity;
+use Payever\Sdk\Products\Http\RequestEntity\ProductRemovedRequestEntity;
+use Payever\Sdk\ThirdParty\Enum\ActionEnum;
 
 /**
  * WC_Payever_Outward_Actions class.

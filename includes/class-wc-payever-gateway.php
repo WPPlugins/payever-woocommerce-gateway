@@ -3,17 +3,17 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Gateway' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Core\Http\RequestEntity;
-use Payever\ExternalIntegration\Core\Enum\ChannelSet;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\CreatePaymentRequest;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\CreatePaymentV2Request;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\PaymentItemEntity;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\SubmitPaymentRequest;
-use Payever\ExternalIntegration\Payments\Http\MessageEntity\CustomerAddressEntity;
-use Payever\ExternalIntegration\Payments\Http\MessageEntity\ChannelEntity;
-use Payever\ExternalIntegration\Payments\Http\MessageEntity\PaymentDataEntity;
-use Payever\ExternalIntegration\Payments\Action\ActionDecider;
-use Payever\ExternalIntegration\Payments\Enum\Status;
+use Payever\Sdk\Core\Http\RequestEntity;
+use Payever\Sdk\Core\Enum\ChannelSet;
+use Payever\Sdk\Payments\Http\RequestEntity\CreatePaymentRequest;
+use Payever\Sdk\Payments\Http\RequestEntity\CreatePaymentV2Request;
+use Payever\Sdk\Payments\Http\RequestEntity\PaymentItemEntity;
+use Payever\Sdk\Payments\Http\RequestEntity\SubmitPaymentRequest;
+use Payever\Sdk\Payments\Http\MessageEntity\CustomerAddressEntity;
+use Payever\Sdk\Payments\Http\MessageEntity\ChannelEntity;
+use Payever\Sdk\Payments\Http\MessageEntity\PaymentDataEntity;
+use Payever\Sdk\Payments\Action\ActionDecider;
+use Payever\Sdk\Payments\Enum\Status;
 
 /**
  * @SuppressWarnings(PHPMD.ElseExpression)
@@ -219,6 +219,8 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 * @SuppressWarnings(PHPMD.DevelopmentCodeFragment)
 	 * @SuppressWarnings(PHPMD.ExitExpression)
+	 * @SuppressWarnings(PHPMD.NPathComplexity)
+	* @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
 	function check_payever_callback() {
 		$callback_url = esc_url( version_compare( WOOCOMMERCE_VERSION, '2.5.0', '>=' ) ? wc_get_cart_url() : WC()->cart->get_cart_url() );

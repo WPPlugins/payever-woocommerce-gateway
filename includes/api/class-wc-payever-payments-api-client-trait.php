@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || trait_exists( 'WC_Payever_Payments_Api_Client_Tra
 	return;
 }
 
-use Payever\ExternalIntegration\Payments\PaymentsApiClient;
+use Payever\Sdk\Payments\PaymentsApiClient;
 
 trait WC_Payever_Payments_Api_Client_Trait {
 

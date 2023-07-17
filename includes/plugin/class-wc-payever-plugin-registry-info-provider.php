@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Plugin_Registry_Info_Pr
 	return;
 }
 
-use Payever\ExternalIntegration\Core\Enum\ChannelSet;
-use Payever\ExternalIntegration\Plugins\Enum\PluginCommandNameEnum;
-use Payever\ExternalIntegration\Plugins\Base\PluginRegistryInfoProviderInterface;
+use Payever\Sdk\Core\Enum\ChannelSet;
+use Payever\Sdk\Plugins\Enum\PluginCommandNameEnum;
+use Payever\Sdk\Plugins\Base\PluginRegistryInfoProviderInterface;
 
 class WC_Payever_Plugin_Registry_Info_Provider implements PluginRegistryInfoProviderInterface {
 

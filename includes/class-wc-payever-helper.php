@@ -3,8 +3,8 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Helper' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Payments\Enum\PaymentMethod;
-use Payever\ExternalIntegration\Payments\Enum\Status;
+use Payever\Sdk\Payments\Enum\PaymentMethod;
+use Payever\Sdk\Payments\Enum\Status;
 
 /**
  * WC_Payever_Helper Class.
@@ -33,6 +33,11 @@ class WC_Payever_Helper {
 	const PAYEVER_CLIENT_SECRET = 'payever_client_secrect';
 	const PAYEVER_CLIENT_ID = 'payever_client_id';
 	const PAYEVER_BUSINESS_ID = 'payever_slug';
+	const PAYEVER_ACTIVE_FE_ON_SINGLE_PAGE = 'payever_active_widget_on_single_page';
+	const PAYEVER_ACTIVE_FE_ON_CART = 'payever_active_widget_on_cart';
+	const PAYEVER_FE_DEFAULT_SHIPPING_METHOD = 'payever_fe_default_shipping_method';
+	const PAYEVER_WIDGET_ID = 'payever_widget_id';
+	const PAYEVER_CHECKOUT_ID = 'payever_checkout_id';
 	const PAYEVER_DISPLAY_TITLE = 'payever_display_payment_name';
 	const PAYEVER_DISPLAY_ICON = 'payever_display_payment_icon';
 	const PAYEVER_DISPLAY_DESCRIPTION = 'payever_display_payment_description';
@@ -40,6 +45,9 @@ class WC_Payever_Helper {
 	const PAYEVER_LANGUAGES = 'payever_languages';
 	const PAYEVER_REDIRECT_MODE = 'payever_redirect_to_payever';
 	const PAYEVER_LOG_LEVEL = 'payever_log_level';
+	const PAYEVER_LOG_DIAGNOSTIC = 'payever_log_diagnostic';
+	const PAYEVER_APM_SECRET_SANDBOX = 'payever_apm_secret_sandbox';
+	const PAYEVER_APM_SECRET_LIVE = 'payever_apm_secret_live';
 	const PAYEVER_ACTIVE_PAYMENTS = 'woocommerce_payever_active_payments';
 	const PAYEVER_ADDRESS_EQUALITY_METHODS = 'payever_address_equality_payments';
 	const PAYEVER_SHIPPING_NOT_ALLOWED_METHODS = 'payever_shipping_not_allowed_payments';
@@ -54,6 +62,7 @@ class WC_Payever_Helper {
 	const PAYEVER_PRODUCTS_SYNC_ENTITY = 'payever_products_synchronization_entity';
 	const PAYEVER_PRODUCTS_SYNC_TOKEN = 'payever_products_synchronization_token';
 	const PAYEVER_PRODUCTS_SYNC_MODE = 'payever_products_synchronization_mode';
+	const PAYEVER_FE_CALLBACK = 'finance_express_%s';
 
 	private static $instance;
 
@@ -110,6 +119,24 @@ class WC_Payever_Helper {
 			self::PAYEVER_LANGUAGES           => $this->get_wp_wrapper()->get_option( self::PAYEVER_LANGUAGES ),
 			self::PAYEVER_REDIRECT_MODE       => $this->get_wp_wrapper()->get_option( self::PAYEVER_REDIRECT_MODE ),
 			self::PAYEVER_LOG_LEVEL           => $this->get_wp_wrapper()->get_option( self::PAYEVER_LOG_LEVEL ),
+			self::PAYEVER_LOG_DIAGNOSTIC      => $this->get_wp_wrapper()->get_option( self::PAYEVER_LOG_DIAGNOSTIC ),
+		);
+	}
+
+	/**
+	 * Fetch the widget configuration values from the database
+	 *
+	 * @return array
+	 */
+	public function get_payever_widget_settings() {
+		return array(
+			self::PAYEVER_ACTIVE_FE_ON_SINGLE_PAGE   => $this->get_wp_wrapper()->get_option( self::PAYEVER_ACTIVE_FE_ON_SINGLE_PAGE ) == 'yes' ? true : false,
+			self::PAYEVER_ACTIVE_FE_ON_CART          => $this->get_wp_wrapper()->get_option( self::PAYEVER_ACTIVE_FE_ON_CART ) == 'yes' ? true : false,
+			self::PAYEVER_FE_DEFAULT_SHIPPING_METHOD => $this->get_wp_wrapper()->get_option( self::PAYEVER_FE_DEFAULT_SHIPPING_METHOD ),
+			self::PAYEVER_ENVIRONMENT                => $this->get_wp_wrapper()->get_option( self::PAYEVER_ENVIRONMENT ),
+			self::PAYEVER_CHECKOUT_ID                => $this->get_wp_wrapper()->get_option( self::PAYEVER_CHECKOUT_ID ),
+			self::PAYEVER_WIDGET_ID                  => $this->get_wp_wrapper()->get_option( self::PAYEVER_WIDGET_ID ),
+			self::PAYEVER_BUSINESS_ID                => $this->get_wp_wrapper()->get_option( self::PAYEVER_BUSINESS_ID ),
 		);
 	}
 
@@ -195,6 +222,7 @@ class WC_Payever_Helper {
 
 	/**
 	 * @param WC_Order $order
+	 *
 	 * @return string|null
 	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
@@ -213,8 +241,9 @@ class WC_Payever_Helper {
 
 	/**
 	 * @param $order_id
-	* @return bool
-	*/
+	 *
+	 * @return bool
+	 */
 	public function is_allow_order_capture_by_qty( $order_id ) {
 		$order_items = $this->get_order_total_model()->get_order_items( $order_id );
 		foreach ( $order_items as $item ) {
@@ -223,15 +252,18 @@ class WC_Payever_Helper {
 				return false;
 			}
 		}
+
 		return true;
 	}
 
 	/**
-	* @param $order_id
-	* @return bool
-	*/
+	 * @param $order_id
+	 *
+	 * @return bool
+	 */
 	public function is_allow_order_capture_by_amount( $order_id ) {
 		$totals = $this->get_order_total_model()->get_totals( $order_id );
+
 		/**
 		 * order not captured yet or not allowed capture by qty
 		 */
@@ -240,6 +272,7 @@ class WC_Payever_Helper {
 
 	/**
 	 * @param WC_Order $order
+	 *
 	 * @return string|null
 	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
@@ -264,8 +297,7 @@ class WC_Payever_Helper {
 	public function add_payever_hidden_method( $method ) {
 		$method         = $this->add_payever_prefix( $method );
 		$hidden_methods = $this->get_payever_hidden_methods();
-		if ( in_array( $method, $this->get_allowed_to_hide_methods() )
-			&& ! in_array( $method, $hidden_methods ) ) {
+		if ( in_array( $method, $this->get_allowed_to_hide_methods() ) && ! in_array( $method, $hidden_methods ) ) {
 			$hidden_methods[] = $method;
 			WC()->session->set( self::SESSION_HIDDEN_METHODS_KEY, $hidden_methods );
 		}
@@ -361,11 +393,11 @@ class WC_Payever_Helper {
 			$isShippingEmpty = true;
 			foreach ( $checkFields as $field ) {
 				$shippingVal = ! empty( $postedData[ 'shipping_' . $field ] ) ? $postedData[ 'shipping_' . $field ] : $checkout->get_value( 'shipping_' . $field );
-				$billingVal = ! empty( $postedData[ 'billing_' . $field ] ) ? $postedData[ 'billing_' . $field ] : $checkout->get_value( 'billing_' . $field );
+				$billingVal  = ! empty( $postedData[ 'billing_' . $field ] ) ? $postedData[ 'billing_' . $field ] : $checkout->get_value( 'billing_' . $field );
 
 				if ( 'postcode' === $field ) {
 					$shippingVal = str_replace( ' ', '', $shippingVal );
-					$billingVal = str_replace( ' ', '', $billingVal );
+					$billingVal  = str_replace( ' ', '', $billingVal );
 				}
 
 				if ( 'country' !== $field && ! empty( $shippingVal ) ) {
@@ -557,6 +589,7 @@ class WC_Payever_Helper {
 
 	/**
 	 * @param string|int $key
+	 *
 	 * @return false|string
 	 * @throws Exception
 	 */
@@ -578,6 +611,41 @@ class WC_Payever_Helper {
 
 		return $this;
 	}
+
+	/**
+	 * @param string $type
+	 *
+	 * @return string
+	 */
+	public function get_widget_callback_url( $type ) {
+		return WC()->api_request_url( '' ) . sprintf( self::PAYEVER_FE_CALLBACK, $type );
+	}
+
+	/**
+	 * @return array
+	 */
+	public function get_available_shipping_methods() {
+		$zones = WC_Shipping_Zones::get_zones();
+
+		$shipping_methods = array_column( $zones, 'shipping_methods' );
+
+		return reset( $shipping_methods );
+	}
+
+	/**
+	 * @return array
+	 */
+	public function get_available_shipping_method_options() {
+		$shipping_methods = $this->get_available_shipping_methods();
+
+		$shipping_method_options = array();
+		foreach ( $shipping_methods as $shipping_method ) {
+			$shipping_method_options[ $shipping_method->id . ':' . $shipping_method->get_instance_id() ] = $shipping_method->get_method_title();
+		}
+
+		return $shipping_method_options;
+	}
+
 
 	/**
 	 * @return WC_Payever_Checkout_Wrapper

@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization' ) ) {
 	return;
 }
 
-use Payever\ExternalIntegration\Payments\Converter\PaymentOptionConverter;
+use Payever\Sdk\Payments\Converter\PaymentOptionConverter;
 
 /**
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)

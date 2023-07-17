@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) || trait_exists( 'WC_Payever_Products_Api_Client_Tra
 	return;
 }
 
-use Payever\ExternalIntegration\Products\ProductsApiClient;
+use Payever\Sdk\Products\ProductsApiClient;
 
 trait WC_Payever_Products_Api_Client_Trait {
 
@@ -23,7 +23,7 @@ trait WC_Payever_Products_Api_Client_Trait {
 	}
 
 	/**
-	 * @return \Payever\ExternalIntegration\Inventory\InventoryApiClient|ProductsApiClient
+	 * @return \Payever\Sdk\Inventory\InventoryApiClient|ProductsApiClient
 	 * @throws Exception
 	 * @codeCoverageIgnore
 	 */

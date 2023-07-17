@@ -298,20 +298,25 @@ class WC_Payever_Admin_Order_Edit {
 	 */
 	public function should_render_refunds( $render_refunds, $order_id, $order ) {
 		if ( ! $render_refunds ) {
+			return false;
+		}
+
+		$payment_method = WC_Payever_Helper::instance()->get_payment_method( $order );
+		if ( ! WC_Payever_Helper::instance()->is_payever_method( $payment_method ) ) {
 			return $render_refunds;
 		}
 
 		$payment_id = $this->get_order_wrapper()->get_payment_id( $order_id );
-		$api            = $this->get_api_wrapper()->get_payments_api_client();
-		$actionDecider  = $this->get_action_decider_wrapper()->get_action_decider( $api );
+		if ( empty( $payment_id ) ) {
+			return false;
+		}
 
-		try {
-			if ( ! $actionDecider->isRefundAllowed( $payment_id ) &&
-				 ! $actionDecider->isPartialRefundAllowed( $payment_id ) //phpcs:ignore
-			) {
-				return false;
-			}
-		} catch ( \Exception $exception ) {
+		$api           = $this->get_api_wrapper()->get_payments_api_client();
+		$actionDecider = $this->get_action_decider_wrapper()->get_action_decider( $api );
+
+		if ( ! $actionDecider->isRefundAllowed( $payment_id, false ) &&
+			 ! $actionDecider->isPartialRefundAllowed( $payment_id, false ) //phpcs:ignore
+		) {
 			return false;
 		}
 

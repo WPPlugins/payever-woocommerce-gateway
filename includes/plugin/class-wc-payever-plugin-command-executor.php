@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Plugin_Command_Executor
 	return;
 }
 
-use Payever\ExternalIntegration\Plugins\Enum\PluginCommandNameEnum;
-use Payever\ExternalIntegration\Plugins\Command\PluginCommandExecutorInterface;
-use Payever\ExternalIntegration\Plugins\Http\MessageEntity\PluginCommandEntity;
+use Payever\Sdk\Plugins\Enum\PluginCommandNameEnum;
+use Payever\Sdk\Plugins\Command\PluginCommandExecutorInterface;
+use Payever\Sdk\Plugins\Http\MessageEntity\PluginCommandEntity;
 
 class WC_Payever_Plugin_Command_Executor implements PluginCommandExecutorInterface {
 

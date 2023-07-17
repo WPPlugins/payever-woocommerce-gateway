@@ -3,10 +3,10 @@ if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Notification_Handler' )
 	return;
 }
 
-use Payever\ExternalIntegration\Payments\Enum\Status;
-use Payever\ExternalIntegration\Payments\Http\RequestEntity\NotificationRequestEntity;
-use Payever\ExternalIntegration\Payments\Notification\NotificationHandlerInterface;
-use Payever\ExternalIntegration\Payments\Notification\NotificationResult;
+use Payever\Sdk\Payments\Enum\Status;
+use Payever\Sdk\Payments\Http\RequestEntity\NotificationRequestEntity;
+use Payever\Sdk\Payments\Notification\NotificationHandlerInterface;
+use Payever\Sdk\Payments\Notification\NotificationResult;
 
 class WC_Payever_Notification_Handler implements NotificationHandlerInterface {
 
