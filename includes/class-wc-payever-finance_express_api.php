@@ -103,6 +103,7 @@ class WC_Payever_Finance_Express_Api {
 	 *
 	 * @throws Exception
 	 * @SuppressWarnings(PHPMD.ExitExpression)
+	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
 	function finance_express_notice() {
 		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( $_GET['reference'] ) : '';
@@ -119,7 +120,24 @@ class WC_Payever_Finance_Express_Api {
 										->getResponseEntity()
 										->getResult();
 
-				$order = $this->processOrder( $payment );
+				$order = $this->processOrder( $payment, false );
+
+				// Handle capture/refund/cancel notification
+				$raw_payment = $raw_data['data']['payment'];
+				if (
+					( isset( $raw_payment['captured_items'] ) && count( $raw_payment['captured_items'] ) > 0 ) ||
+					isset( $raw_payment['refunded_items'] ) && count( $raw_payment['refunded_items'] ) > 0 ||
+					isset( $raw_payment['capture_amount'] ) && $raw_payment['capture_amount'] > 0 ||
+					isset( $raw_payment['refund_amount'] ) && $raw_payment['refund_amount'] > 0 ||
+					isset( $raw_payment['cancel_amount'] ) && $raw_payment['cancel_amount'] > 0
+				) {
+					$payment = array_merge( $raw_payment, $payment->toArray() );
+					$handler = new WC_Payever_Notification_Handler();
+					$handler->handle_notification( $order, $payment );
+				} else {
+					$this->updateOrder( $order, $payment );
+				}
+
 				update_post_meta( $this->getOrderId( $order ), 'notification_timestamp', $notification_timestamp );
 				WC_Payever_Api::getInstance()->getLogger()->debug( sprintf( __( 'The order no.: %s has been successfully processed.', 'payever-woocommerce-gateway' ), $this->getOrderId( $order ) ) );
 
@@ -184,12 +202,13 @@ class WC_Payever_Finance_Express_Api {
 
 	/**
 	 * @param $payment
+	 * @param $update_order
 	 *
 	 * @return WC_Order|WP_Error|null
 	 * @throws WC_Data_Exception
 	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
-	private function processOrder( $payment ) {
+	private function processOrder( $payment, $update_order = true ) {
 		/** $paymentAddress AddressEntity */
 		$paymentAddress = $payment->getAddress();
 		$address        = array(
@@ -240,10 +259,11 @@ class WC_Payever_Finance_Express_Api {
 				$reference = str_replace( self::PROD_REFERENCE_PREFIX, '', $payment->getReference() );
 				$product = wc_get_product( $reference );
 
-				$order_amount = floatval( $product->get_price() ) + floatval( $shipping->get_total() );
+				$product_price = ( is_a( $product, WC_Product::class ) ) ? wc_get_price_including_tax( $product ) : 0;
+				$order_amount  = floatval( $product_price ) + floatval( $shipping->get_total() );
 
 				if ( floatval( $order_amount ) !== floatval( $payment->getTotal() ) ) {
-					$message = sprintf( __( 'The amount really paid (%s) is not equal to the product amount (%s).', 'payever-woocommerce-gateway' ), $payment->getTotal(), $product->get_price() );
+					$message = sprintf( __( 'The amount really paid (%s) is not equal to the product amount (%s).', 'payever-woocommerce-gateway' ), $payment->getTotal(), $order_amount );
 					throw new \UnexpectedValueException( $message );
 				}
 
@@ -283,7 +303,9 @@ class WC_Payever_Finance_Express_Api {
 			}
 		}
 
-		$this->updateOrder( $order, $payment );
+		if ( $update_order ) {
+			$this->updateOrder( $order, $payment );
+		}
 
 		return $order;
 	}
@@ -406,7 +428,6 @@ class WC_Payever_Finance_Express_Api {
 			? $this->order_wrapper = new WC_Payever_Order_Wrapper()
 			: $this->order_wrapper;
 	}
-
 
 	/**
 	 * Returns rejecting url

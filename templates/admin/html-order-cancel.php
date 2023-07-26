@@ -2,12 +2,13 @@
 /** @var WC_Order $order */
 /** @var int $order_id */
 /** @var float $total_cancelled */
+$currency = method_exists( $order, 'get_currency' ) ? $order->get_currency() : $order->get_order_currency();
 ?>
 <div class="wc-order-data-row wc-order-data-row-toggle wc-payever-cancel" style="display: none;">
 	<table class="wc-order-totals payever-order-totals">
 		<tr>
 			<td class="label"><?php esc_html_e( 'Amount already cancelled', 'payever-woocommerce-gateway' ); ?>:</td>
-			<td class="total"><?php echo wc_price( $total_cancelled, array( 'currency' => $order->get_currency() ) ); ?></td>
+			<td class="total"><?php echo wc_price( $total_cancelled, array( 'currency' => $currency ) ); ?></td>
 		</tr>
 		<tr>
 			<td class="label"><label for="cancel_amount"><?php esc_html_e( 'Cancel amount', 'payever-woocommerce-gateway' ); ?>:</label></td>
@@ -19,7 +20,7 @@
 	</table>
 	<div class="clear"></div>
 	<div class="cancel-actions">
-		<?php $amount = '<span class="cancel-amount">' . wc_price( 0, array( 'currency' => $order->get_currency() ) ) . '</span>'; ?>
+		<?php $amount = '<span class="cancel-amount">' . wc_price( 0, array( 'currency' => $currency ) ) . '</span>'; ?>
 		<button type="button" class="button button-primary payever-cancel-action" data-order-id="<?php echo esc_attr( $order_id ); ?>" disabled="disabled">
 			<?php printf( esc_html__( 'Cancel %s', 'payever-woocommerce-gateway' ), $amount ); ?>
 		</button>

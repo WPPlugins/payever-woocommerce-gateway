@@ -108,7 +108,7 @@ class WC_Payever_Widget_Cart {
 		$object = get_object_vars( $this );
 
 		foreach ( $object as $property => $value ) {
-			if ( $value ) {
+			if ( ! is_null( $value ) && false !== $value ) {
 				$result[ $property ] = $value;
 			}
 		}

@@ -52,7 +52,6 @@ class WC_Payever_Ajax {
 		 * Capture by qty
 		 */
 		$this->capture_by_items();
-		return;
 	}
 
 	/**
@@ -61,23 +60,23 @@ class WC_Payever_Ajax {
 	 * @return void
 	 */
 	protected function capture_by_amount() {
-		$amount = $_POST['amount'] ? $_POST['amount'] : false;
-		$orderId = $_POST['order_id'] ? $_POST['order_id'] : false;
+		$amount = $_POST['amount'] ? wc_clean( $_POST['amount'] ) : false;
+		$order_id = $_POST['order_id'] ? wc_clean( $_POST['order_id'] ) : false;
 		$comment = isset( $_POST['comment'] ) ? wc_clean( $_POST['comment'] ) : null;
 
 		try {
-			if ( ! WC_Payever_Helper::instance()->is_allow_order_capture_by_amount( $orderId ) ) {
+			if ( ! WC_Payever_Helper::instance()->is_allow_order_capture_by_amount( $order_id ) ) {
 				throw new \Exception( 'This capture method not allowed.' );
 			}
 			/**
 			 * Validate amount
 			 */
-			$this->validate_captured_amount( $amount, $orderId );
+			$this->validate_captured_amount( $amount, $order_id );
 
 			/**
 			 * Register requested amount per items
 			 */
-			$this->partical_capture( $amount, $orderId );
+			$this->order_total_model->partial_capture( $amount, $order_id );
 
 			/**
 			 * Configure shipping request
@@ -96,12 +95,12 @@ class WC_Payever_Ajax {
 			return;
 		}
 
-		$payment_id = get_post_meta( $orderId, WC_Payever_Gateway::PAYEVER_PAYMENT_ID, true );
+		$payment_id = get_post_meta( $order_id, WC_Payever_Gateway::PAYEVER_PAYMENT_ID, true );
 		try {
 			/**
 			 * get order
 			 */
-			$order = $this->get_order_wrapper()->get_wc_order( $orderId );
+			$order = $this->get_order_wrapper()->get_wc_order( $order_id );
 
 			/**
 			 * Make shipping goods request by amount
@@ -125,9 +124,15 @@ class WC_Payever_Ajax {
 			$this->get_order_wrapper()->add_order_note(
 				$order,
 				__(
-					'<p style="color: green;">Shipped ' . $this->get_wp_wrapper()->wc_price( $amount ) . ' successfully</p>',
+					'<p style="color: green;">Shipped ' . $this->get_wp_wrapper()->wc_price( $amount ) . ' successfully</p>', //phpcs:ignore
 					'payever-woocommerce-gateway'
 				)
+			);
+
+			set_transient(
+				'pe_lock_ship_' . $order_id,
+				$amount,
+				MINUTE_IN_SECONDS
 			);
 
 			wp_send_json_success();
@@ -205,6 +210,9 @@ class WC_Payever_Ajax {
 	 * @param WC_Order $order
 	 * @return array
 	 * @throws Exception
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.ElseExpression)
+	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	protected function get_prepared_payment_items_data( $items, $order ) {
 		if ( count( $items ) === 0 ) {
@@ -242,14 +250,16 @@ class WC_Payever_Ajax {
 				throw new Exception( 'Qty is more than left qty.' );
 			}
 
-			$product_id = $item['product_id'];
 			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-				$product_id = $item->get_product_id();
+				/** @var WC_Order_Item_Product $order_item */
+				$product_id = is_callable( array( $order_item, 'get_product_id' ) ) ? $order_item->get_product_id() : false; //phpcs:ignore
+			} else {
+				$product_id = isset( $order_item['product_id'] ) ? (int) $order_item['product_id'] : false;
 			}
 
 			$result['captured'] += $order_item['unit_price'] * $quantity;
 			$payment_entity = new PaymentItemEntity();
-			$payment_entity->setIdentifier( (string) $product_id )
+			$payment_entity->setIdentifier( strval( $product_id ) )
 				->setName( $this->get_order_item_name( $item ) )
 				->setPrice( round( $order_item['unit_price'], 2 ) )
 				->setQuantity( $quantity );
@@ -258,75 +268,6 @@ class WC_Payever_Ajax {
 		return $result;
 	}
 
-	/**
-	 * Register requested amount per items
-	 *
-	 * @param $amount
-	 * @param $order_id
-	 * @return $this
-	 * @throws Exception
-	 */
-	protected function partical_capture( &$amount, $order_id ) {
-		$order_items = $this->get_order_total_model()->get_order_items( $order_id );
-		$remainedForCapture = $amount;
-		/**
-		 * capture Payment fee first
-		 */
-		foreach ( $order_items as &$item ) {
-			if ( array_key_exists( 'is_payment_fee', $item ) && $item['is_payment_fee'] ) {
-				$this->partical_capture_per_item( $item, $remainedForCapture );
-				break;
-			}
-		}
-		/**
-		 * capture other items
-		 */
-		foreach ( $order_items as &$item ) {
-			if ( array_key_exists( 'is_payment_fee', $item ) && $item['is_payment_fee'] ) {
-				continue;
-			}
-			$this->partical_capture_per_item( $item, $remainedForCapture );
-		}
-		if ( $remainedForCapture && $remainedForCapture <= 0.01 ) {
-			$amount -= $remainedForCapture;
-		}
-		update_post_meta( $order_id, '_payever_order_items', $order_items );
-		return $this;
-	}
-
-	/**
-	 * @param $item
-	 * @param $remainedForCapture
-	 * @return $this
-	 */
-	protected function partical_capture_per_item( &$item, &$remainedForCapture ) {
-		if ( ! $remainedForCapture ) {
-			return $this;
-		}
-		$itemCaptured = 0;
-		if ( array_key_exists( 'captured_amount', $item ) ) {
-			$itemCaptured = $item['captured_amount'];
-		}
-		$itemQty = $item['qty'] - $item['cancelled_qty'] - $item['refunded_qty'];
-		if ( ! $itemQty ) {
-			return $this;
-		}
-		$rowTotal = $item['unit_price'] * $itemQty;
-		$remainTotal = round( $rowTotal - $itemCaptured, 2 );
-		if ( 0 == $remainTotal ) {
-			return $this;
-		}
-		if ( $remainTotal >= $remainedForCapture ) {
-			$item['captured_amount'] += $remainedForCapture;
-			$item['captured_qty'] = floor( $item['captured_amount'] / $item['unit_price'] );
-			$remainedForCapture = 0;
-			return $this;
-		}
-		$item['captured_amount'] += $remainTotal;
-		$item['captured_qty'] = $itemQty;
-		$remainedForCapture -= $remainTotal;
-		return $this;
-	}
 
 	/**
 	 * Capture by items.
@@ -400,6 +341,12 @@ class WC_Payever_Ajax {
 				)
 			);
 
+			set_transient(
+				'pe_lock_ship_' . $order_id,
+				$itemsData['captured'] + $itemsData['delivery_fee'] + $itemsData['payment_fee'],
+				MINUTE_IN_SECONDS
+			);
+
 			wp_send_json_success();
 		} catch ( Exception $exception ) {
 			wp_send_json_error( array( 'error' => $exception->getMessage() ) );
@@ -453,7 +400,7 @@ class WC_Payever_Ajax {
 			);
 		}
 
-		$totals     = $this->get_order_total_model()->get_totals( $order_id );
+		$totals = $this->get_order_total_model()->get_totals( $order_id );
 		$amount = $this->get_amount( $order_id, $items );
 		if ( $amount > $totals['available_cancel']
 			|| round( $totals['cancelled'] + $amount, 2 ) > $totals['available_cancel']
@@ -501,14 +448,17 @@ class WC_Payever_Ajax {
 				) {
 					throw new Exception( 'Qty is more than left qty.' );
 				}
-				$product_id = $item['product_id'];
+
 				if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-					$product_id = $item->get_product_id();
+					/** @var WC_Order_Item_Product $order_item */
+					$product_id = is_callable( array( $order_item, 'get_product_id' ) ) ? $order_item->get_product_id() : false; //phpcs:ignore
+				} else {
+					$product_id = isset( $order_item['product_id'] ) ? (int) $order_item['product_id'] : false;
 				}
 
 				$cancelled += $order_item['unit_price'] * $quantity;
 				$payment_entity = new PaymentItemEntity();
-				$payment_entity->setIdentifier( (string) $product_id )
+				$payment_entity->setIdentifier( strval( $product_id ) )
 							->setName( $this->get_order_item_name( $item ) )
 							->setPrice( round( $order_item['unit_price'], 2 ) )
 							->setQuantity( $quantity );
@@ -547,6 +497,13 @@ class WC_Payever_Ajax {
 					'payever-woocommerce-gateway'
 				)
 			);
+
+			set_transient(
+				'pe_lock_cancel_' . $order_id,
+				$cancelled + $delivery_fee,
+				MINUTE_IN_SECONDS
+			);
+
 			wp_send_json_success();
 		} catch ( Exception $exception ) {
 			wp_send_json_error( array( 'error' => $exception->getMessage() ) );

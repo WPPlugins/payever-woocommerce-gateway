@@ -314,9 +314,13 @@ class WC_Payever_Admin_Order_Edit {
 		$api           = $this->get_api_wrapper()->get_payments_api_client();
 		$actionDecider = $this->get_action_decider_wrapper()->get_action_decider( $api );
 
-		if ( ! $actionDecider->isRefundAllowed( $payment_id, false ) &&
-			 ! $actionDecider->isPartialRefundAllowed( $payment_id, false ) //phpcs:ignore
-		) {
+		try {
+			if ( ! $actionDecider->isRefundAllowed( $payment_id, false ) &&
+			     ! $actionDecider->isPartialRefundAllowed( $payment_id, false ) //phpcs:ignore
+			) {
+				return false;
+			}
+		} catch ( \Exception $exception ) {
 			return false;
 		}
 

@@ -63,6 +63,7 @@ class WC_Payever_Helper {
 	const PAYEVER_PRODUCTS_SYNC_TOKEN = 'payever_products_synchronization_token';
 	const PAYEVER_PRODUCTS_SYNC_MODE = 'payever_products_synchronization_mode';
 	const PAYEVER_FE_CALLBACK = 'finance_express_%s';
+	const PAYEVER_FE_REFERENCE_PLACEHOLDER = '?reference=--PAYMENT-ID--';
 
 	private static $instance;
 
@@ -167,6 +168,21 @@ class WC_Payever_Helper {
 	 */
 	public function is_santander( $payment_method ) {
 		if ( strpos( $payment_method, self::SANTANDER_PREFIX ) !== false ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Checks if payment methods is ivy
+	 *
+	 * @param $payment_method
+	 *
+	 * @return bool
+	 */
+	public function is_ivy( $payment_method ) {
+		if ( strpos( $payment_method, PaymentMethod::METHOD_IVY ) !== false ) {
 			return true;
 		}
 
@@ -480,8 +496,6 @@ class WC_Payever_Helper {
 	/**
 	 * Clears the sessions on each page fragments
 	 *
-	 * @param none
-	 *
 	 * @return void
 	 */
 	public function clear_session_fragments() {
@@ -613,12 +627,27 @@ class WC_Payever_Helper {
 	}
 
 	/**
+	 * Returns callback url for express widget
+	 *
 	 * @param string $type
 	 *
 	 * @return string
 	 */
 	public function get_widget_callback_url( $type ) {
 		return WC()->api_request_url( '' ) . sprintf( self::PAYEVER_FE_CALLBACK, $type );
+	}
+
+	/**
+	 * Returns notice url for express widget
+	 *
+	 * @param string $type
+	 *
+	 * @return string
+	 */
+	public function get_widget_notice_url() {
+		$notice_url = WC()->api_request_url( '' ) . sprintf( self::PAYEVER_FE_CALLBACK, 'notice' );
+
+		return $notice_url . self::PAYEVER_FE_REFERENCE_PLACEHOLDER;
 	}
 
 	/**

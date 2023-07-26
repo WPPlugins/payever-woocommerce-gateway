@@ -5,7 +5,7 @@
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => 'c1415cd22d6a5f6c5dceb1188a49a999ce2f957b',
+        'reference' => '025fe8465e6bccd7110465a42c34ff0ce03ca5fc',
         'name' => '__root__',
         'dev' => false,
     ),
@@ -16,7 +16,7 @@
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => 'c1415cd22d6a5f6c5dceb1188a49a999ce2f957b',
+            'reference' => '025fe8465e6bccd7110465a42c34ff0ce03ca5fc',
             'dev_requirement' => false,
         ),
         'payever/core-sdk-php' => array(

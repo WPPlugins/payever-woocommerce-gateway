@@ -46,7 +46,7 @@ class WC_Payever_Widget {
 	private function render_button_wrapper_registrar() {
 		if ( $this->widget_settings[ WC_Payever_Helper::PAYEVER_ACTIVE_FE_ON_SINGLE_PAGE ] ) {
 			add_action(
-				$this->single_product_renderer_hook(),
+				$this->single_product_add_to_cart_renderer_hook(),
 				function () {
 					$product = wc_get_product();
 
@@ -58,9 +58,9 @@ class WC_Payever_Widget {
 						return;
 					}
 
-					$this->button_renderer();
+					$this->button_renderer_for_product();
 				},
-				31
+				1
 			);
 		}
 
@@ -83,36 +83,67 @@ class WC_Payever_Widget {
 	/**
 	 * Renders the express widget HTML code
 	 */
-	public function button_renderer() {
-		$purchase_unit = $this->get_purchase_unit_from_single_page();
-		$this->render_widget_code( $purchase_unit );
+	public function button_renderer_for_product() {
+		$this->render_widget_code_for_single_page();
 	}
 
 	/**
 	 * Converts purchase unit to the express widget HTML code
 	 *
 	 * @param WC_Payever_Widget_Purchase_Unit $purchase_unit
+	 * @param bool $is_variable_product
 	 */
-	protected function render_widget_code( WC_Payever_Widget_Purchase_Unit $purchase_unit ) {
-		$purchase_array_params = $purchase_unit->toArrayParams();
-
-		$html_params = '';
-		foreach ( $purchase_array_params as $purchase_param_key => $purchase_param ) {
-			$html_params .= " $purchase_param_key='$purchase_param'";
-		}
+	protected function render_widget_code( WC_Payever_Widget_Purchase_Unit $purchase_unit, $is_variable_product = false ) {
 		?>
-
 		<div class="payever-widget-wrapper">
-			<div class="payever-widget-finexp"<?php echo $html_params; ?>></div>
+			<div class="payever-widget-finexp"<?php echo $purchase_unit->toHtmlParams( $is_variable_product ); ?>></div>
 			<script>
 				var script = document.createElement('script');
 				script.src = '<?php echo $this->get_widget_js_url(); ?>';
-				script.onload = function () {
-					PayeverPaymentWidgetLoader.init(
-						".payever-widget-finexp"
-					);
-				};
+
+				<?php if ( $is_variable_product ) : ?>
+					<?php
+						$product_name = 'All products';
+						$purchase_cart = $purchase_unit->cart();
+					if ( count( $purchase_cart ) ) {
+						$purchase_item = array_shift( $purchase_cart );
+						$product_name = $purchase_item['name'];
+					}
+					?>
+					jQuery('body').on('found_variation', function( event, variation ) {
+						var price = parseFloat(variation.display_price);
+						var reference = 'prod_' + variation.variation_id;
+
+						PayeverPaymentWidgetLoader.init(
+							'.payever-widget-finexp',
+							null,
+							{
+								amount: price,
+								reference: reference,
+								cart: [{
+									name: '<?php echo $product_name; ?>',
+									description: variation.variation_description,
+									identifier: '' + variation.variation_id,
+									amount: price,
+									price: price,
+									quantity: 1,
+									thumbnail: variation.image.url,
+									unit: 'EACH'
+								}]
+							}
+						);
+					});
+				<?php else : ?>
+					script.onload = function () {
+						PayeverPaymentWidgetLoader.init(
+							".payever-widget-finexp"
+						);
+					};
+				<?php endif; ?>
+
+
 				document.head.appendChild(script);
+
 			</script>
 		</div>
 		<?php
@@ -134,17 +165,19 @@ class WC_Payever_Widget {
 		foreach ( $cart_items as $cart_item ) {
 			$product      = $cart_item['data'];
 			$product_id   = $cart_item['variation_id'] ?: $cart_item['product_id'];
+			$quantity     = $cart_item['quantity'];
 			$thumb        = wp_get_attachment_image_src( $product->get_image_id(), 'thumbnail' );
 			$thumbnailUrl = $thumb ? array_shift( $thumb ) : wc_placeholder_img_src( 'thumbnail' );
 			$price        = ( is_a( $product, WC_Product::class ) ) ? wc_get_price_including_tax( $product ) : 0;
+			$price_amount = ( is_a( $product, WC_Product::class ) ) ? wc_get_price_including_tax( $product, array( 'qty' => $quantity ) ) : 0;
 
 			$widget_cart[] = new WC_Payever_Widget_Cart(
 				strval( $product->get_name() ),
 				strval( $product->get_short_description() ),
 				strval( $product_id ),
 				floatval( $price ),
-				floatval( $cart_item['line_total'] ),
-				intval( $cart_item['quantity'] ),
+				floatval( $price_amount ),
+				intval( $quantity ),
 				strval( $thumbnailUrl )
 			);
 		}
@@ -171,7 +204,7 @@ class WC_Payever_Widget {
 	 *
 	 * @return WC_Payever_Widget_Purchase_Unit
 	 */
-	protected function get_purchase_unit_from_single_page() {
+	protected function render_widget_code_for_single_page() {
 		$product = wc_get_product();
 		$amount  = ( is_a( $product, WC_Product::class ) ) ? wc_get_price_including_tax( $product ) : 0;
 
@@ -192,12 +225,16 @@ class WC_Payever_Widget {
 			strval( $thumbnailUrl )
 		);
 
-		return new WC_Payever_Widget_Purchase_Unit(
+		$purchase_unit = new WC_Payever_Widget_Purchase_Unit(
 			$amount,
 			$reference,
 			$widget_cart,
 			$this->get_widget_shipping_option()
 		);
+
+		$is_variable_product = $product->is_type( 'variable' );
+
+		$this->render_widget_code( $purchase_unit, $is_variable_product );
 	}
 
 	/**
@@ -246,6 +283,15 @@ class WC_Payever_Widget {
 	 */
 	private function single_product_renderer_hook() {
 		return (string) apply_filters( 'woocommerce_payever_payments_single_product_renderer_hook', 'woocommerce_single_product_summary' );
+	}
+
+	/**
+	 * Returns the action name that payever express widget will use for rendering on the single product page after add to cart button.
+	 *
+	 * @return string
+	 */
+	private function single_product_add_to_cart_renderer_hook() {
+		return (string) apply_filters( 'woocommerce_payever_payments_single_product_add_to_cart_renderer_hook', 'woocommerce_after_add_to_cart_button' );
 	}
 
 	/**

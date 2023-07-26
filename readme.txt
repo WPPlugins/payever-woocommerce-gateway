@@ -3,7 +3,7 @@ Contributors: payever
 Tags: payever payment gateway, WooCommerce, e-commerce, wordpress, Credit Card, WooCommerce free payment gateways, WooCommerce payment gateway plugin, PayPal, Direct Debit, Invoice, Sofort Banking, Santander Installments
 Requires at least: 4.4
 Tested up to: 6.1.1
-Stable tag: 2.1.1
+Stable tag: 2.1.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://getpayever.com/
@@ -13,64 +13,194 @@ With payever you can easily add all your preferred payment options to your check
 == Description ==
 
 (Für den deutschen Beschreibungstext bitte nach unten scrollen)
+payever Checkout - Composable Payment Gateway. For Free.
 
-payever is a commerce platform that allows you to connect your business to all relevant payment providers and other services for your online business. The payever Checkout is easy to integrate and payever does neither charge a setup fee nor a monthly fee - you only pay when your customers are using one of the payment methods, and you pay the same transaction fees, as if you had directly integrated PayPal, Klarna, etc. (we don't take any additional charges on top of the payment providers' transaction fees). Over 10,000 merchants already trust us - join them today!
+With payever Checkout you can offer your customers a variety of payment methods - from B2C/B2B Buy Now Pay Later, Installments & Financing to Credit Card payments, PayPal, local payment methods and real time bank transfers based on Open banking technologies - with just one plugin.
+You can also benefit from an exclusive selection of payment options from our close partners Santander, Openbank and Ivy.
+More than 5,000 merchants in 9 countries trust in us already - with a simple integration and just a few clicks you can be part of it too!
+Visit us at [www.getpayever.com/checkout](https://www.getpayever.com/checkout) to learn more!
 
-88% of customers cancel their purchase if none of their preferred payment methods are available. With this payever gateway for WooCommerce you can easily add the most preferred payment options to your checkout: credit card, direct debit, instant transfer, PayPal, wire transfer, as well as invoice, factoring and installments. You can choose any number of payment methods you want to integrate - of course, you can also choose only one payment method if you already have the others.
+**Highlights**
+* B2C & B2B Buy Now Pay Later: Pay in 14 or 30 days, split in up to 36 monthly installments as well as traditional financing with best terms and conditions for both costumers and merchants, we offer different types of buy now pay later products - in cooperation with our partners Santander, Openbank and Allianz Trade.
+* Sustainability: Together with our exclusive partner Ivy, you and your customers can support certified climate protection projects with every payment - without any additional costs.
+* All Payment Options: With payever Checkout you can offer your customers all common payment options via just one partner - without having to install and maintain multiple plugins.
+* Free of Charge: payever is not charging any setup or transaction fees - you only bear the costs of the respective payment provider or bank. You can even benefit from lower partner conditions for specific payment options.
+* Checkout Branding: You can completely customize your payever Checkout - upload your logo and adjust colors, fields as well as buttons so that the checkout fits your online shop perfectly.
 
-This plugin will add all payment options that are enabled in your payever account to your shop. You can choose whether the customer should see the checkout in an iframe within your shop or should be redirected to an external payever domain. After the transaction, the customer will be redirected to your shop. Should you have any questions, our German and English speaking support team is happy to assist you.
+**Our Payment Options**
+Santander BNPL - You get paid right away, your customers pay in 30 days by bank transfer to our partner Santander.
+* Payment period: 30 days
+* Special Feature: No loan agreement or identity check necessary.
+* Availability: Germany, Norway
+* Transaction fees: Please contact support@payever.de to receive an individual offer.
 
-For more information visit [www.getpayever.com](https://getpayever.com)
+Santander Splitpay - You get paid in full right away, your customers pay in affordable installments to our partner Santander.
+* Payment period: 3 - 36 Month (customer interest rate between 0% - 7,9%)
+* Special Feature: No loan agreement or identity check necessary.
+* Availability: Germany
+* Transaction fees: Please contact support@payever.de to receive an individual offer.
 
-**Features & Benefits**
+Santander Financing / Installments - You get paid in full right away with zero risk of default, while your customers pay back at their own pace in up to 72 affordable installments to our partner Santander.
+* Payment period: 6 - 72 Month (0% financing possible)
+* Special Feature: The process is completely digital with video legitimation and electronic signing.
+* Availability: Germany, Austria, Netherlands, Belgium, Sweden, Denmark, Norway, Finland, UK
+* Transaction fees: Please contact support@payever.de to receive an individual offer.
 
-*All Payment Methods In One Extension.* You only need to integrate our payever WooCommerce Gateway instead of 3 or 4 different plugins. This saves you time and minimizes the chance of plugin conflicts.
+Zinia Buy Now Pay Later - You get paid right away, your customers pay after receiving their order by bank transfer to our partner Zinia.
+* Availability: Germany, Netherlands
+* Special Feature: No loan agreement or identity check necessary.
+* Transaction fees: Please contact support@payever.de to receive an individual offer.
 
-*It Only Takes A Few Minutes To Start.* No coding skills are required. First, create a payever account [here](https://commerceos.payever.org/entry/registration/business). Second, download and install the payever WooCommerce Gateway. Third, configure the payment methods you want to integrate. That's it!
+B2B Buy Now Pay Later by Allianz Trade - Allows merchants to offer flexible paymet terms to all their business customers.
+* Availability: Europe, USA
+* Special Feature: Decision in real time. No document check necessary.
+* Transaction fees: Please contact support@payever.de to receive an individual offer.
 
-*Exclusive Payment Methods.* Invoice, factoring, and installments via Santander are only available through payever Checkout. Santander offers merchants more favorable conditions than most other payment providers.
+Swedbank Pay Invoice - You get paid right away, your customers pay after receiving their order by bank transfer to our partner Swedbank.
+* Availability: Sweden, Finland, Norway
+* Special Feature: No loan agreement or identity check necessary.
+* Transaction fees: Please contact support@payever.de to receive an individual offer.
 
-*Free Of Charge.* payever doesn't charge you anything extra - you neither pay set up fees nor monthly recurrent fees to us and aren't contractually bound to us. Transaction fees are only paid to the respective payment provider (for instance, PayPal). payever does NOT add any extra fees on top of that.
+Ivy - Open Banking enables your customers to transfer the purchase amount in real time via online banking access during the checkout process. You will immediately receive the transaction confirmation and can start the delivery process. As a green payment method, Ivy combines the topics payment with sustainability and structurally reduces transaction fees through open banking. Ivy uses these cost savings to offer merchants the lowest transactions fees on the market and to support climate protection projects with every transaction.
+* Availability: Germany, Finland, France, Italy, Estonia, Lithuania, Netherlands, Portugal, Austria, Spain, Great Britain, Belgium, Hungary, Ireland, Latvia, Poland, Australia
+* Transaction fees: Please contact support@payever.de to receive an individual offer.
 
-*First-Class User Experience.* Our modern user interface is consistent across all payment methods, which drives trust. Of course, the payever Checkout is also optimized for mobile devices. Thanks to state-of-the-art technology, payever loads in seconds and does not leave your customers waiting.
+Santander Instant Payments - Open Banking enables your customers to transfer the purchase amount in real time via online banking access during the checkout process. You will immediately receive the transaction confirmation and can start the delivery process.
+* Special Feature: Beneficial terms and conditions in combination with other Santander payment methods.
+* Availability: Germany, Austria, Switzerland
+* Transactions fees: Please contact support@payever.de to receive an individual offer.
 
-*Higher Sales.* The combination of a wide variety of payment methods and the modern and user-friendly interface reduces the likelihood that customers drop out at the last step: up to 20% more revenues can be generated.
+Sofort (Klarna) - The modern version of prepayment. The customer transfers the purchase amount via online banking, you immediately receive a transactions confirmation and can start the shipping process.
+* Availability: Germany, Austria, Netherlands, Belgium, Spain, Italy, Switzerland, Poland, Great Britain
+* Special Feature: Partner Conditions of 0,8% + 0,25€ fix
 
-*Easy Administration.* You can control all your transactions via your payever account. With the easy-to-use payever Transactions app, you can make changes to the transaction status, cancellations, partial cancellations and refunds in a few seconds.
+Stripe Credit Card - Via Stripe or you can accept all common credit cards: Visa, Master, American Express, JCB and Diners.
+* Availability: Worldwide
+* Special Feature: Smooth onboarding for credit card acceptance with Stripe.
+* Transaction Fees: 1.4% + € 0.25 on cards issued in Europe, 2.9% + € 0.25 on cards issued outside Europe.
 
-*Additional Functions.* Your payever account offers other useful tools in addition - e.g., you can send a payment link to customers via email or SMS, and you also have the option to receive payments at your Point of Sale.
+Swedbank Pay Credit Card - Via Swedbank Pay or you can accept all common credit cards: Visa, Master, American Express, JCB and Diners.
+* Availability: Worldwide
+* Special Feature: Smooth onboarding for credit card acceptance with Swedbank Pay.
+* Transaction Fees: Please contact support@payever.de to receive an individual offer.
 
-*Great Support.* Our competent support assists you in both German and English - free of charge. We will reply to your questions within a few hours on business days (8am to 7pm).
+Apple Pay - Apple Pay replaces debit cards and cash with a simpler, safer, and more private payment method, wether in store on a website or in an app.
+* Availability: Worldwide
+* Transaction Fees: 1.4% + € 0.25 on cards issued in Europe, 2.9% + € 0.25 on cards issued outside Europe.
 
+Google Pay - The simple way to pay in store, in apps or in online shops. Your customers can also collect bonuses and store their favourite cards - all at one place.
+* Availability: Worldwide
+* Transaction Fees: 1.4% + € 0.25 on cards issued in Europe, 2.9% + € 0.25 on cards issued outside Europe.
 
+PayPal - This payment provider is popular worldwide and offers you and your customers extra protection in case of lost parcels and attempts of fraud.
+* Availability: Worldwide
+* Special Feature: Smooth onboarding by simply connecting your existing PayPal account.
+* Transaction fees: Between 1.49% to 2.49% (depending on the total monthly volume) + € 0.35 fixed fee.
+
+Prepayment - The customer transfers the money in advance and you ship the goods as soon as the money has arrived.
+* Availability: Worldwide
+* Special Feature: Fast onboarding and instant availability with just a few clicks.
+* Transaction fees: None - Wire transfer is free of charge!
+
+Direct Debit (SEPA): - Direct Debit is still a very common payment method: During the checkout process your customers just give permission to debit the amount from their bank account.
+* Availability: 36 countries within the Single Euro Payment Area (SEPA).
+* Special Feature: Smooth onboarding for credit card acceptance with Stripe.
+* Transactions fees: 0,35€ fix
 
 (DEUTSCH)
+payever Checkout - Kompatibles Zahlungs-Gateway. Kostenfrei.
 
-payever ist eine Commerce-Lösung, die es Ihnen erlaubt, Ihren Shop mit Zahlungsanbietern und anderen Lösungen zu verbinden. payever vereint alle gängigen Zahlungsarten in nur einem Plugin: Kreditkartenzahlung, Lastschrift, Sofortüberweisung, Paypal, Vorkasse, Rechnungskauf, Ratenkauf und Ratenkredit. Das Plugin ist schnell integriert und es fallen weder Einrichtungsgebühren noch monatliche Gebühren an: Sie zahlen nur dann, wenn Ihre Kunden die Zahlungsarten nutzen. Sollten Sie Fragen haben, hilft Ihnen unser deutsch- und englischsprachiger Support umgehend weiter. Über 10.000 Händler vertrauen uns bereits - seien Sie der Nächste.
+Mit payever Checkout können Sie Ihren Kunden eine Vielzahl von Zahlungsmethoden anbieten - von B2C/B2B Buy Now Pay Later, Ratenzahlung & Finanzierung bis hin zu Kreditkartenzahlungen, PayPal, lokalen Zahlungsmethoden und Echtzeit-Überweisungen auf Basis von Open Banking Technologien - mit nur einem Plugin.
+Sie können auch von einer exklusiven Auswahl an Zahlungsoptionen unserer engen Partner Santander, Openbank und Ivy profitieren.
+Mehr als 5.000 Händler in 9 Ländern vertrauen uns bereits - mit einer einfachen Integration und nur wenigen Klicks können auch Sie dazugehören!
+Besuchen Sie uns auf [www.getpayever.com/checkout](https://www.getpayever.com/checkout) und erfahren Sie mehr!
 
-88% der Nutzer brechen den Kaufvorgang ab, wenn keine ihrer gewünschten Zahlungsarten verfügbar ist. Wir bieten Ihnen eine breite Palette an Zahlungsarten - so ist für jeden Kunden die Richtige dabei. Sie können beliebig viele Zahlungsarten auswählen, natürlich auch nur eine Einzelne, falls Sie die Übrigen bereits haben.
+**Höhepunkte**
+* B2C & B2B Jetzt kaufen, später bezahlen: Bezahlen in 14 oder 30 Tagen, aufgeteilt in bis zu 36 Monatsraten sowie klassische Finanzierungen mit besten Konditionen für Kunden und Händler bieten wir in Zusammenarbeit mit unseren Partnern Santander, Openbank und Allianz Trade an.
+* Nachhaltigkeit: Gemeinsam mit unserem Exklusivpartner Ivy können Sie und Ihre Kunden mit jeder Zahlung zertifizierte Klimaschutzprojekte unterstützen - ohne zusätzliche Kosten.
+* Alle Zahlungsoptionen: Mit payever Checkout können Sie Ihren Kunden alle gängigen Zahlungsmöglichkeiten über nur einen Partner anbieten - ohne mehrere Plugins installieren und pflegen zu müssen.
+* Kostenlos: payever erhebt keine Einrichtungs- oder Transaktionsgebühren - Sie tragen nur die Kosten des jeweiligen Zahlungsanbieters oder der Bank. Sie können sogar von günstigeren Partnerkonditionen für bestimmte Zahlungsoptionen profitieren.
+* Checkout-Branding: Sie können Ihren payever Checkout komplett anpassen - laden Sie Ihr Logo hoch und passen Sie Farben, Felder sowie Buttons so an, dass der Checkout perfekt zu Ihrem Online-Shop passt.
 
-Das payever WooCommerce Gateway fügt alle gewünschten Zahlarten aus Ihrem payever Konto zu Ihrem Shop hinzu. Sie können wählen, ob der Kunde direkt in Ihrem Shop in einem iframe bezahlt oder auf eine externe Seite weitergeleitet wird. Nach der Transaktion wird der Kunde in beiden Fällen wieder in Ihren Shop geleitet.
+**Unsere Zahlungsoptionen**
+Santander BNPL - Sie werden sofort bezahlt, Ihre Kunden zahlen innerhalb von 30 Tagen per Überweisung an unseren Partner Santander.
+* Zahlungsfrist: 30 Tage
+* Besonderes Merkmal: Kein Kreditvertrag oder Identitätsprüfung erforderlich.
+* Verfügbarkeit: Deutschland, Norwegen
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-Besuchen Sie uns auf [www.payever.de ](https://www.payever.de) um mehr zu erfahren!
+Santander Splitpay - Sie werden sofort in voller Höhe bezahlt, Ihre Kunden zahlen in günstigen Raten an unseren Partner Santander.
+* Zahlungszeitraum: 3 - 36 Monate (Kundenzinssatz zwischen 0% - 7,9%)
+* Besonderes Merkmal: Kein Kreditvertrag oder Identitätsprüfung notwendig.
+* Verfügbarkeit: Deutschland
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-**Unsere Vorteile**
+Santander-Finanzierung / Ratenzahlung - Sie erhalten sofort den vollen Betrag ohne Ausfallrisiko, während Ihre Kunden in bis zu 72 günstigen Raten an unseren Partner Santander zurückzahlen.
+* Zahlungszeitraum: 6 - 72 Monate (0% Finanzierung möglich)
+* Besonderes Merkmal: Der Prozess ist vollständig digital mit Videolegitimation und elektronischer Unterschrift.
+* Verfügbarkeit: Deutschland, Österreich, Niederlande, Belgien, Schweden, Dänemark, Norwegen, Finnland, UK
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-*Alle Zahlarten in einem Plugin.* Sie müssen nur ein einziges Zahlungsplugin integrieren, statt wie normalerweise üblich 3 oder 4 Unterschiedliche - so sparen Sie Zeit und minimieren die Wahrscheinlichkeit von Plugin-Konflikten.
+Zinia Buy Now Pay Later - Sie werden sofort bezahlt, Ihre Kunden zahlen nach Erhalt ihrer Bestellung per Überweisung an unseren Partner Zinia.
+* Verfügbarkeit: Deutschland, Niederlande
+* Besonderes Merkmal: Kein Kreditvertrag oder Identitätsprüfung notwendig.
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-*Exklusive Zahlarten.* Den Rechnungskauf, Ratenkauf und Ratenkredit von Santander gibt es nur bei uns. Santander bietet Händlern hierfür deutlich günstigere Konditionen als die meisten anderen Anbieter.
+B2B Buy Now Pay Later by Allianz Trade - Ermöglicht es Händlern, allen ihren Geschäftskunden flexible Zahlungsbedingungen anzubieten.
+* Verfügbarkeit: Europa, USA
+* Besonderes Merkmal: Entscheidung in Echtzeit. Keine Dokumentenprüfung erforderlich.
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-*Kostenlos.* payever selbst kostet Sie keinen Cent - Sie zahlen an uns weder Einrichtungsgebühren noch monatliche Gebühren und sind nicht vertraglich an uns gebunden. Auch die Transaktionsgebühren geben wir eins zu eins vom jeweiligen Zahlungsanbieter an Sie weiter: wir schlagen nichts auf deren Preise auf.
+Swedbank Pay Invoice - Sie werden sofort bezahlt, Ihre Kunden zahlen nach Erhalt ihrer Bestellung per Überweisung an unseren Partner Swedbank.
+* Verfügbarkeit: Schweden, Finnland, Norwegen
+* Besonderes Merkmal: Kein Kreditvertrag oder Identitätsprüfung notwendig.
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-*Erstklassige User Experience.* Unser modernes User Interface ist über alle Zahlungsarten hinweg einheitlich und schafft Vertrauen. Selbstverständlich wird der payever Checkout auch auf mobilen Geräten optimal dargestellt. Dank modernster Technologie lädt payever in Lichtgeschwindigkeit und lässt Ihre Kunden nicht unnötig warten.
+Ivy - Open Banking ermöglicht es Ihren Kunden, den Kaufbetrag in Echtzeit per Online-Banking-Zugang während des Bestellvorgangs zu überweisen. Sie erhalten sofort die Transaktionsbestätigung und können den Lieferprozess starten. Als grüne Zahlungsmethode verbindet Ivy die Themen Bezahlen und Nachhaltigkeit und reduziert strukturell die Transaktionsgebühren durch Open Banking. Ivy nutzt diese Kosteneinsparungen, um Händlern die niedrigsten Transaktionsgebühren am Markt zu bieten und mit jeder Transaktion Klimaschutzprojekte zu unterstützen.
+* Verfügbarkeit: Deutschland, Finnland, Frankreich, Italien, Estland, Litauen, Niederlande, Portugal, Österreich, Spanien, Großbritannien, Belgien, Ungarn, Irland, Lettland, Polen, Australien
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-*Höherer Umsatz.* Die Kombination aus einer großen Vielfalt an Zahlungsarten und dem modernen und benutzerfreundlichen Interface verringert die Wahrscheinlichkeit, dass Kunden Ihren digitalen Einkaufskorb an der Kasse stehen lassen und den Vorgang abbrechen: bis zu 20% mehr Umsatz kann so generiert werden.
+Santander Instant Payments - Open Banking ermöglicht Ihren Kunden, den Kaufbetrag in Echtzeit über den Online-Banking-Zugang während des Bestellvorgangs zu überweisen. Sie erhalten sofort die Transaktionsbestätigung und können den Lieferprozess starten.
+* Besonderes Merkmal: Vorteilhafte Konditionen in Kombination mit anderen Santander-Zahlungsarten.
+* Verfügbarkeit: Deutschland, Österreich, Schweiz
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
 
-*Einfache Verwaltung.* Sie haben die Wahl - Sie können alle Transaktionen sowohl direkt in WooCommerce als auch von Ihrem payever Account aus steuern. In der übersichtlichen payever Transactions App können Sie mit wenigen Klicks Statusänderungen, Stornierungen, Teilstornierungen, Rückerstattungen und Analysen durchführen.
+Sofort (Klarna) - Die moderne Variante der Vorkasse. Der Kunde überweist den Kaufbetrag per Online-Banking, Sie erhalten sofort eine Transaktionsbestätigung und können den Versandvorgang starten.
+* Verfügbarkeit: Deutschland, Österreich, Niederlande, Belgien, Spanien, Italien, Schweiz, Polen, Grossbritannien
+* Besonderes Merkmal: Partnerkonditionen von 0,8% + 0,25€ fix
 
-*Zusätzliche Funktionen.* Ihr payever Account bietet zudem noch weitere nützliche Tools - z.B. einen Bezahlungslink, den Sie per Email oder SMS an Kunden versenden können, sowie die Möglichkeit, auch am Point of Sale Zahlungen entgegen zu nehmen.
+Stripe Credit Card - Über Stripe oder können Sie alle gängigen Kreditkarten akzeptieren: Visa, Master, American Express, JCB und Diners.
+* Verfügbarkeit: Weltweit
+* Besonderes Merkmal: Reibungsloses Onboarding für die Kreditkartenakzeptanz mit Stripe.
+* Transaktionsgebühren: 1,4% + € 0,25 für in Europa ausgegebene Karten, 2,9% + € 0,25 für außerhalb Europas ausgegebene Karten.
 
-*Deutschsprachiger Support.* Unser kompetenter Support spricht Deutsch und Englisch und hilft Ihnen bei Integration und technischen Problemen schnell und unkompliziert weiter. Werktags erhalten Sie zwischen 8 und 18 Uhr innerhalb weniger Stunden eine Rückmeldung.
+Swedbank Pay Credit Card - Über Swedbank Pay oder können Sie alle gängigen Kreditkarten akzeptieren: Visa, Master, American Express, JCB und Diners.
+* Verfügbarkeit: Weltweit
+* Besonderes Merkmal: Reibungsloses Onboarding für die Kreditkartenakzeptanz mit Swedbank Pay.
+* Transaktionsgebühren: Bitte kontaktieren Sie support@payever.de, um ein individuelles Angebot zu erhalten.
+
+Apple Pay - Apple Pay ersetzt Debitkarten und Bargeld durch eine einfachere, sicherere und privatere Zahlungsmethode, egal ob im Geschäft, auf einer Website oder in einer App.
+* Verfügbarkeit: Weltweit
+* Transaktionsgebühren: 1,4 % + 0,25 € für in Europa ausgestellte Karten, 2,9 % + 0,25 € für außerhalb Europas ausgestellte Karten.
+
+Google Pay - Die einfache Art, im Geschäft, in Apps oder in Online-Shops zu bezahlen. Ihre Kunden können auch Boni sammeln und ihre Lieblingskarten speichern - alles an einem Ort.
+* Verfügbarkeit: Weltweit
+* Transaktionsgebühren: 1,4 % + 0,25 € für in Europa ausgestellte Karten, 2,9 % + 0,25 € für außerhalb Europas ausgestellte Karten.
+
+PayPal - Dieser Zahlungsanbieter ist weltweit beliebt und bietet Ihnen und Ihren Kunden zusätzlichen Schutz bei verlorenen Paketen und Betrugsversuchen.
+* Verfügbarkeit: Weltweit
+* Besonderes Merkmal: Reibungsloses Onboarding durch einfaches Verbinden Ihres bestehenden PayPal-Kontos.
+* Transaktionsgebühren: Zwischen 1,49% und 2,49% (abhängig vom monatlichen Gesamtvolumen) + 0,35 € Fixgebühr.
+
+Vorkasse - Der Kunde überweist das Geld im Voraus und Sie versenden die Ware, sobald das Geld eingegangen ist.
+* Verfügbarkeit: Weltweit
+* Besonderes Merkmal: Schnelles Onboarding und sofortige Verfügbarkeit mit nur wenigen Klicks.
+* Transaktionsgebühren: Keine - die Überweisung ist kostenlos!
+
+Lastschriftverfahren (SEPA): - Das Lastschriftverfahren ist nach wie vor eine sehr verbreitete Zahlungsmethode: Während des Bezahlvorgangs geben Ihre Kunden einfach die Erlaubnis, den Betrag von ihrem Bankkonto abzubuchen.
+* Verfügbarkeit: 36 Länder innerhalb der Single Euro Payment Area (SEPA).
+* Besonderes Merkmal: Reibungsloses Onboarding für die Kreditkartenakzeptanz mit Stripe.
+* Transaktionsgebühren: 0,35€ fix
 
 == Installation ==
 
@@ -293,6 +423,11 @@ payever is a commerce platform that allows you to easily connect your business t
 = 2.1.1 =
 * Express widget fixes
 
+= 2.1.2 =
+* Extended notification handling
+
+= 2.1.4 =
+* Added region field for payment processing
 
 == Upgrade Notice ==
 
@@ -574,3 +709,9 @@ payever is a commerce platform that allows you to easily connect your business t
 
 = 2.1.1 =
 * Express widget fixes
+
+= 2.1.2 =
+* Extended notification handling
+
+= 2.1.4 =
+* Added region field for payment processing

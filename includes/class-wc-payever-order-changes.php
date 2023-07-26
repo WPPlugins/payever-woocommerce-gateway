@@ -98,6 +98,7 @@ class WC_Payever_Order_Changes {
 	protected function execute_payment_action( $status_action, $order_id ) {
 		$payment_id = $this->get_order_wrapper()->get_payment_id( $order_id );
 		$order      = $this->get_order_wrapper()->get_wc_order( $order_id );
+
 		if ( ! $this->get_helper_wrapper()->validate_order_payment_method( $order ) || empty( $payment_id ) ) {
 			return false;
 		}
@@ -125,6 +126,24 @@ class WC_Payever_Order_Changes {
 				break;
 			case $shipped_status:
 				if ( $actionDecider->isShippingAllowed( $payment_id ) ) {
+					$payment_method = WC_Payever_Helper::instance()->get_payment_method( $order );
+					if ( WC_Payever_Helper::instance()->is_ivy( $payment_method ) ) {
+						$shipping_goods_entity = new ShippingGoodsPaymentRequest();
+						$shipping_goods_entity
+							->setAmount( (float) $order->get_total() );
+
+						$api->shippingGoodsPaymentRequest( $payment_id, $shipping_goods_entity );
+						$this->get_order_wrapper()->add_order_note(
+							$order,
+							__(
+								'<p style="color: green;">Transaction has been captured successfully</p>',
+								'payever-woocommerce-gateway'
+							)
+						);
+
+						return true;
+					}
+
 					$shipped_items = array();
 					$shipping_amount = 0.0;
 
@@ -153,7 +172,7 @@ class WC_Payever_Order_Changes {
 
 							$payment_item_entity
 								->setName( $name )
-								->setIdentifier( strval( $item_id ) )
+								->setIdentifier( 'fee-' . $item_id )
 								->setPrice( round( $total, 2 ) )
 								->setQuantity( 1 );
 

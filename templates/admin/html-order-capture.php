@@ -5,19 +5,20 @@
 /** @var float $remaining_total */
 /** @var array $providers_list */
 $disabled = ! WC_Payever_Helper::instance()->is_allow_order_capture_by_amount( $order_id );
+$currency = method_exists( $order, 'get_currency' ) ? $order->get_currency() : $order->get_order_currency();
 ?>
 <div class="wc-order-data-row wc-order-data-row-toggle wc-payever-capture" style="display:none;">
 	<table class="wc-order-totals payever-order-totals">
 
 		<tr>
 			<td class="label"><?php esc_html_e( 'Amount already captured', 'payever-woocommerce-gateway' ); ?>:</td>
-			<td class="total"><?php echo wc_price( $total_captured, array( 'currency' => $order->get_currency() ) ); ?></td>
+			<td class="total"><?php echo wc_price( $total_captured, array( 'currency' => $currency ) ); ?></td>
 		</tr>
 
 		<?php if ( $remaining_total > 0 ) : ?>
 			<tr>
 				<td class="label"><?php esc_html_e( 'Remaining order total', 'payever-woocommerce-gateway' ); ?>:</td>
-				<td class="total"><?php echo wc_price( $remaining_total, array( 'currency' => $order->get_currency() ) ); ?></td>
+				<td class="total"><?php echo wc_price( $remaining_total, array( 'currency' => $currency ) ); ?></td>
 			</tr>
 		<?php endif; ?>
 
@@ -122,7 +123,7 @@ $disabled = ! WC_Payever_Helper::instance()->is_allow_order_capture_by_amount( $
 	</table>
 	<div class="clear"></div>
 	<div class="capture-actions">
-		<?php $amount = '<span class="capture-amount">' . wc_price( 0, array( 'currency' => $order->get_currency() ) ) . '</span>'; ?>
+		<?php $amount = '<span class="capture-amount">' . wc_price( 0, array( 'currency' => $currency ) ) . '</span>'; ?>
 		<button type="button" class="button button-primary payever-capture-action" data-order-id="<?php echo esc_attr( $order_id ); ?>" disabled="disabled">
 			<?php printf( esc_html__( 'Capture %s', 'payever-woocommerce-gateway' ), $amount ); ?>
 		</button>

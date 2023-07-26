@@ -866,7 +866,7 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 				);
 			}
 
-			if ( WC_Payever_Helper::instance()->is_openbank( $order->payment_method ) ) {
+			if ( WC_Payever_Helper::instance()->is_openbank( $order->payment_method ) ) { // @todo Fix it: payment_method. Get rid of `is_openbank`
 				$transaction = $api->retrievePaymentRequest( $payment_id )->getResponseEntity()->getResult();
 
 				if ( $transaction->getStatus() === Status::STATUS_ACCEPTED &&
@@ -884,6 +884,12 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 					if ( version_compare( WOOCOMMERCE_VERSION, '3.3.0', '>=' ) ) {
 						$refund->set_refunded_payment( true );
 					}
+
+					set_transient(
+						'pe_lock_cancel_' . $order_id,
+						$amount,
+						MINUTE_IN_SECONDS
+					);
 
 					return true;
 				}
@@ -938,6 +944,12 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 							$refund->set_refunded_payment( true );
 						}
 
+						set_transient(
+							'pe_lock_refund_' . $order_id,
+							$total_items_amount,
+							MINUTE_IN_SECONDS
+						);
+
 						return true;
 					}
 				}
@@ -977,8 +989,6 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 
 			return new WP_Error( 'refund_failed', $e->getMessage() );
 		}
-
-		return false;
 	}
 
 	/**
@@ -1078,7 +1088,7 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 	 */
 	protected function get_order_products( $customer_order ) {
 		$products = array();
-		$items    = $customer_order->get_items();
+		$items    = $customer_order->get_items( array( 'line_item' ) );
 
 		foreach ( $items as $item ) {
 			/** @var WC_Order_Item_Product $item */
@@ -1096,6 +1106,9 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 
 				$post = get_post( $item->get_product_id() );
 				$url  = $item->get_product()->get_permalink();
+
+				$product_id   = $item->get_product_id();
+				$variation_id = $item->get_variation_id();
 			} else {
 				$price_ex = $item['item_meta']['_line_subtotal'][0];
 				$tax      = $item['item_meta']['_line_subtotal_tax'][0];
@@ -1108,20 +1121,17 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 
 				$price_incl = ( $price_ex + $tax ) / $quantity;
 				$price_ex   /= $quantity;
-			}
 
-			if ( version_compare( WOOCOMMERCE_VERSION, '3.5', '<' ) ) {
-				$productId = $item['product_id'];
-			} else {
-				$productId = $item->get_product_id();
+				$product_id   = $item['product_id'];
+				$variation_id = $item['variation_id'];
 			}
 
 			$products[] = array(
 				'name'        => $item['name'],
-				'sku'         => sanitize_title( wc_get_product( $productId )->get_sku() ),
+				'sku'         => sanitize_title( wc_get_product( $product_id )->get_sku() ),
 				'price'       => apply_filters( 'pe_round', $price_incl ),
 				'priceNetto'  => apply_filters( 'pe_round', floatval( $price_ex ) ),
-				'identifier'  => strval( $productId ),
+				'identifier'  => strval( $variation_id ? $variation_id : $product_id ),
 				'vatRate'     => $price_ex > 0 ? apply_filters( 'pe_round', ( $price_incl / $price_ex - 1 ) ) * 100 : 0,
 				'quantity'    => intval( $quantity ),
 				'description' => $post->post_excerpt,
@@ -1147,7 +1157,7 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 
 		// Add fee lines
 		$payever_fee = 0;
-		foreach ( $customer_order->get_fees() as $fee_id => $fee ) {
+		foreach ( $customer_order->get_fees() as $fee ) {
 			if ( version_compare( WOOCOMMERCE_VERSION, '3.0', '<' ) ) {
 				$fee_name = $fee['name'];
 				$fee_ex   = floatval( $fee['line_total'] );
@@ -1165,12 +1175,18 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 				continue;
 			}
 
+			if ( version_compare( WOOCOMMERCE_VERSION, '3.5', '<' ) ) {
+				$item_id = $fee['id'];
+			} else {
+				$item_id = $fee->get_id();
+			}
+
 			$fee_rate = ( abs( $fee_tax ) > 0 ) ? round( 100 / ( $fee_ex / $fee_tax ) ) : 0;
 
 			$products[] = array(
 				'name'        => $fee_name,
 				'price'       => apply_filters( 'pe_round', $fee_ex + $fee_tax ),
-				'identifier'  => 'fee-' . $fee_id,
+				'identifier'  => 'fee-' . $item_id,
 				'vatRate'     => $fee_rate,
 				'quantity'    => 1,
 				'description' => '',
@@ -1375,6 +1391,9 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 
 		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.4', '>' ) ) {
 			if ( $customer_order->has_shipping_address() ) {
+				$country = $customer_order->get_shipping_country();
+				$state   = $customer_order->get_shipping_state();
+
 				$shippingAddress = new CustomerAddressEntity();
 				$shippingStreet  = trim( $customer_order->get_shipping_address_1() . ' ' . $customer_order->get_shipping_address_2() );
 				$shippingAddress
@@ -1383,11 +1402,20 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 					->setCity( $customer_order->get_shipping_city() )
 					->setZip( $customer_order->get_shipping_postcode() )
 					->setStreet( $shippingStreet )
-					->setCountry( $customer_order->get_shipping_country() );
+					->setCountry( $country );
+
+				if ( ! empty( $state ) ) {
+					$states = WC()->countries->get_states( $country );
+					$shippingAddress->setRegion( isset( $states[ $state ] ) ? $states[ $state ] : $state );
+				}
+
 				$payment_parameters->setShippingAddress( $shippingAddress );
 			}
 		} else {
 			if ( $customer_order->shipping_address_1 || $customer_order->shipping_address_2 ) {
+				$country = $customer_order->shipping_country;
+				$state   = $customer_order->shipping_state;
+
 				$shippingAddress = new CustomerAddressEntity();
 				$shippingStreet  = trim( $customer_order->shipping_address_1 . ' ' . $customer_order->shipping_address_2 );
 				$shippingAddress
@@ -1396,7 +1424,13 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 					->setCity( $customer_order->shipping_city )
 					->setZip( $customer_order->shipping_postcode )
 					->setStreet( $shippingStreet )
-					->setCountry( $customer_order->shipping_country );
+					->setCountry( $country );
+
+				if ( ! empty( $state ) ) {
+					$states = WC()->countries->get_states( $country );
+					$shippingAddress->setRegion( isset( $states[ $state ] ) ? $states[ $state ] : $state );
+				}
+
 				$payment_parameters->setShippingAddress( $shippingAddress );
 			}
 		}
@@ -1408,6 +1442,7 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 			$lastName        = $customer_order->billing_last_name;
 			$city            = $customer_order->billing_city;
 			$zip             = $customer_order->billing_postcode;
+			$state           = $customer_order->billing_state;
 			$email           = $customer_order->billing_email;
 			$phone           = $customer_order->billing_phone;
 			$company         = $customer_order->billing_company;
@@ -1418,6 +1453,7 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 			$lastName        = $customer_order->get_billing_last_name();
 			$city            = $customer_order->get_billing_city();
 			$zip             = $customer_order->get_billing_postcode();
+			$state           = $customer_order->get_billing_state();
 			$email           = $customer_order->get_billing_email();
 			$phone           = $customer_order->get_billing_phone();
 			$company         = $customer_order->get_billing_company();
@@ -1434,6 +1470,12 @@ class WC_Payever_Gateway extends WC_Payment_Gateway {
 				->setZip( $zip )
 				->setStreet( $street )
 				->setCountry( $country );
+
+			if ( ! empty( $state ) ) {
+				$states = WC()->countries->get_states( $country );
+				$billingAddress->setRegion( isset( $states[ $state ] ) ? $states[ $state ] : $state );
+			}
+
 			$payment_parameters->setBillingAddress( $billingAddress );
 
 			// set channel

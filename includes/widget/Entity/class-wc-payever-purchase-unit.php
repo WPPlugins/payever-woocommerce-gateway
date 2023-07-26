@@ -137,8 +137,8 @@ class WC_Payever_Widget_Purchase_Unit {
 		$this->success_url = WC_Payever_Helper::instance()->get_widget_callback_url( 'success' );
 		$this->pending_url = WC_Payever_Helper::instance()->get_widget_callback_url( 'success' );
 		$this->failure_url = WC_Payever_Helper::instance()->get_widget_callback_url( 'failure' );
-		$this->notice_url  = WC_Payever_Helper::instance()->get_widget_callback_url( 'notice' );
 		$this->cancel_url  = WC_Payever_Helper::instance()->get_widget_callback_url( 'cancel' );
+		$this->notice_url  = WC_Payever_Helper::instance()->get_widget_notice_url();
 	}
 
 	/**
@@ -287,5 +287,27 @@ class WC_Payever_Widget_Purchase_Unit {
 		}
 
 		return $purchase_unit;
+	}
+
+	/**
+	 * Prepares html parameters for widget block
+	 *
+	 * @return string
+	 */
+	public function toHtmlParams( $is_product_page = false ) {
+		$purchase_params = $this->toArrayParams();
+
+		if ( $is_product_page ) {
+			unset( $purchase_params['data-reference'] );
+			unset( $purchase_params['data-amount'] );
+			unset( $purchase_params['data-cart'] );
+		}
+
+		$html_params = '';
+		foreach ( $purchase_params as $purchase_param_key => $purchase_param ) {
+			$html_params .= " $purchase_param_key='$purchase_param'";
+		}
+
+		return $html_params;
 	}
 }
