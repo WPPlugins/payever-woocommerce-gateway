@@ -2,32 +2,29 @@
     "packages": [
         {
             "name": "payever/core-sdk-php",
-            "version": "1.1.2",
-            "version_normalized": "1.1.2.0",
+            "version": "2.0.0",
+            "version_normalized": "2.0.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/core-sdk-php.git",
-                "reference": "282e9861d300097bd002a9ee8379953d571708fd"
+                "reference": "68b06522a084e217f66d73bace7cbbf9f5a628d5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/core-sdk-php/zipball/282e9861d300097bd002a9ee8379953d571708fd",
-                "reference": "282e9861d300097bd002a9ee8379953d571708fd",
+                "url": "https://api.github.com/repos/payeverworldwide/core-sdk-php/zipball/68b06522a084e217f66d73bace7cbbf9f5a628d5",
+                "reference": "68b06522a084e217f66d73bace7cbbf9f5a628d5",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
-                "php": ">=5.4.0",
-                "psr/log": "^1.1"
+                "php": ">=5.4.0"
             },
             "require-dev": {
-                "behat/behat": "^3.4",
                 "friendsofphp/php-cs-fixer": "^2.18",
-                "laminas/laminas-diactoros": "^2.5",
-                "laminas/laminas-httphandlerrunner": "^1.4",
+                "monolog/monolog": "^2.9",
                 "phpmd/phpmd": "^2.9",
-                "phpunit/phpunit": "^9",
+                "phpunit/phpunit": "^7.5",
                 "squizlabs/php_codesniffer": "^3.5"
             },
             "suggest": {
@@ -35,7 +32,7 @@
                 "ext-openssl": "If you want to use openssl at PseudoRandomStringGenerator",
                 "ext-pdo": "If you want to use MySQLLock"
             },
-            "time": "2023-05-18T09:58:32+00:00",
+            "time": "2024-03-14T14:44:38+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -63,31 +60,90 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/core-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/core-sdk-php/tree/1.1.2"
+                "source": "https://github.com/payeverworldwide/core-sdk-php/tree/2.0.0"
             },
             "install-path": "../payever/core-sdk-php"
         },
         {
-            "name": "payever/payments-sdk-php",
-            "version": "1.2.3",
-            "version_normalized": "1.2.3.0",
+            "name": "payever/logger-sdk-php",
+            "version": "1.0.0",
+            "version_normalized": "1.0.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/payeverworldwide/payments-sdk-php.git",
-                "reference": "e3f9114f0c394b0556852ee0e2f2e8ec4d5063ab"
+                "url": "https://github.com/payeverworldwide/logger-sdk-php.git",
+                "reference": "04ddf1576f9f5348447927ef39da1cb04e6466f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/e3f9114f0c394b0556852ee0e2f2e8ec4d5063ab",
-                "reference": "e3f9114f0c394b0556852ee0e2f2e8ec4d5063ab",
+                "url": "https://api.github.com/repos/payeverworldwide/logger-sdk-php/zipball/04ddf1576f9f5348447927ef39da1cb04e6466f5",
+                "reference": "04ddf1576f9f5348447927ef39da1cb04e6466f5",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "payever/core-sdk-php": "^2.0",
+                "php": ">=5.4.0",
+                "psr/log": "^1.1"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^2.18",
+                "phpmd/phpmd": "^2.9",
+                "phpunit/phpunit": "^7.5",
+                "squizlabs/php_codesniffer": "^3.5"
+            },
+            "time": "2024-03-20T14:21:38+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "classmap": [
+                    "lib"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Igor Siaryi",
+                    "email": "igor.siary@gmail.com",
+                    "role": "1.x and further development"
+                }
+            ],
+            "description": "PHP SDK for payever payments",
+            "homepage": "https://github.com/payever/logger-sdk-php",
+            "keywords": [
+                "e-commerce",
+                "pay",
+                "payever",
+                "payments"
+            ],
+            "support": {
+                "issues": "https://github.com/payeverworldwide/logger-sdk-php/issues",
+                "source": "https://github.com/payeverworldwide/logger-sdk-php/tree/1.0.0"
+            },
+            "install-path": "../payever/logger-sdk-php"
+        },
+        {
+            "name": "payever/payments-sdk-php",
+            "version": "2.0.0",
+            "version_normalized": "2.0.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/payeverworldwide/payments-sdk-php.git",
+                "reference": "8cda63244fdf37bcf25b61e1bfb9e566fcf8cf51"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/8cda63244fdf37bcf25b61e1bfb9e566fcf8cf51",
+                "reference": "8cda63244fdf37bcf25b61e1bfb9e566fcf8cf51",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
-                "payever/core-sdk-php": "^1.1",
-                "php": ">=5.4.0",
-                "psr/log": "^1.1"
+                "payever/core-sdk-php": "^2.0",
+                "php": ">=5.4.0"
             },
             "require-dev": {
                 "behat/behat": "^3.4",
@@ -95,10 +151,10 @@
                 "laminas/laminas-diactoros": "^2.5",
                 "laminas/laminas-httphandlerrunner": "^1.4",
                 "phpmd/phpmd": "^2.9",
-                "phpunit/phpunit": "^9",
+                "phpunit/phpunit": "^7.5",
                 "squizlabs/php_codesniffer": "^3.5"
             },
-            "time": "2023-07-11T10:16:29+00:00",
+            "time": "2024-03-19T13:27:48+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -127,42 +183,40 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/payments-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/1.2.3"
+                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/2.0.0"
             },
             "install-path": "../payever/payments-sdk-php"
         },
         {
             "name": "payever/plugins-sdk-php",
-            "version": "1.2.0",
-            "version_normalized": "1.2.0.0",
+            "version": "2.0.0",
+            "version_normalized": "2.0.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/plugins-sdk-php.git",
-                "reference": "0b010b5cd779de45f409a25438f3ebe810206894"
+                "reference": "36be67775e662383fc20c3af6c22bc042310214d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/plugins-sdk-php/zipball/0b010b5cd779de45f409a25438f3ebe810206894",
-                "reference": "0b010b5cd779de45f409a25438f3ebe810206894",
+                "url": "https://api.github.com/repos/payeverworldwide/plugins-sdk-php/zipball/36be67775e662383fc20c3af6c22bc042310214d",
+                "reference": "36be67775e662383fc20c3af6c22bc042310214d",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
-                "payever/core-sdk-php": "^1.1",
-                "php": ">=5.4.0",
-                "psr/log": "^1.1"
+                "payever/core-sdk-php": "^2.0",
+                "php": ">=5.4.0"
             },
             "require-dev": {
-                "behat/behat": "^3.4",
                 "friendsofphp/php-cs-fixer": "^2.18",
                 "laminas/laminas-diactoros": "^2.5",
                 "laminas/laminas-httphandlerrunner": "^1.4",
                 "phpmd/phpmd": "^2.9",
-                "phpunit/phpunit": "^9",
+                "phpunit/phpunit": "^7.5",
                 "squizlabs/php_codesniffer": "^3.5"
             },
-            "time": "2023-05-10T09:17:26+00:00",
+            "time": "2024-03-20T13:37:32+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -190,42 +244,40 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/plugins-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/plugins-sdk-php/tree/1.2.0"
+                "source": "https://github.com/payeverworldwide/plugins-sdk-php/tree/2.0.0"
             },
             "install-path": "../payever/plugins-sdk-php"
         },
         {
             "name": "payever/products-sdk-php",
-            "version": "1.1.0",
-            "version_normalized": "1.1.0.0",
+            "version": "2.0.0",
+            "version_normalized": "2.0.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/products-sdk-php.git",
-                "reference": "9cd34c3a9f529c6f7de9fdc0f301514495fb3413"
+                "reference": "47a7a0d7990d0b74214a002b0d900fade01700ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/products-sdk-php/zipball/9cd34c3a9f529c6f7de9fdc0f301514495fb3413",
-                "reference": "9cd34c3a9f529c6f7de9fdc0f301514495fb3413",
+                "url": "https://api.github.com/repos/payeverworldwide/products-sdk-php/zipball/47a7a0d7990d0b74214a002b0d900fade01700ea",
+                "reference": "47a7a0d7990d0b74214a002b0d900fade01700ea",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
-                "payever/core-sdk-php": "^1.1",
-                "php": ">=5.4.0",
-                "psr/log": "^1.1"
+                "payever/core-sdk-php": "^2.0",
+                "php": ">=5.4.0"
             },
             "require-dev": {
-                "behat/behat": "^3.4",
                 "friendsofphp/php-cs-fixer": "^2.18",
                 "laminas/laminas-diactoros": "^2.5",
                 "laminas/laminas-httphandlerrunner": "^1.4",
                 "phpmd/phpmd": "^2.9",
-                "phpunit/phpunit": "^9",
+                "phpunit/phpunit": "^7.5",
                 "squizlabs/php_codesniffer": "^3.5"
             },
-            "time": "2023-05-10T09:00:28+00:00",
+            "time": "2024-03-20T13:35:45+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -254,7 +306,7 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/products-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/products-sdk-php/tree/1.1.0"
+                "source": "https://github.com/payeverworldwide/products-sdk-php/tree/2.0.0"
             },
             "install-path": "../payever/products-sdk-php"
         },

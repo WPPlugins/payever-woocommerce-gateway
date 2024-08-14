@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Import_Manager' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Import_Manager' ) ) {
 	return;
 }
 

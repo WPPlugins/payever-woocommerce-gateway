@@ -1,6 +1,10 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Outward_Actions' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( class_exists( 'WC_Payever_Outward_Actions' ) ) {
 	return;
 }
 
@@ -17,100 +21,58 @@ use Payever\Sdk\ThirdParty\Enum\ActionEnum;
 class WC_Payever_Outward_Actions {
 
 	use WC_Payever_Export_Products_Transformer_Trait;
-	use WC_Payever_Helper_Wrapper_Trait;
+	use WC_Payever_Helper_Trait;
 	use WC_Payever_Logger_Trait;
 	use WC_Payever_Synchronization_Manager_Trait;
 	use WC_Payever_WP_Wrapper_Trait;
 
-	/** @var array */
-	private $stockOrigins = array();
 
 	/**
 	 * WC_Payever_Outward_Actions constructor.
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
 	public function __construct( $wp_wrapper = null ) {
 		if ( null !== $wp_wrapper ) {
 			$this->set_wp_wrapper( $wp_wrapper );
 		}
 
-		WC_Payever_Helper::assert_wc_version_exists();
-		if ( $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$this->get_wp_wrapper()->add_action( 'woocommerce_new_product', array( $this, 'product_new_after' ) );
-			$this->get_wp_wrapper()->add_action( 'woocommerce_update_product', array( $this, 'product_update_after' ) );
-			$this->get_wp_wrapper()->add_action(
-				'woocommerce_delete_product_variation',
-				array(
-					$this,
-					'product_variant_delete_after',
-				)
-			);
-			$this->get_wp_wrapper()->add_action(
-				'woocommerce_trash_product_variation',
-				array(
-					$this,
-					'product_variant_delete_after',
-				)
-			);
-			$this->get_wp_wrapper()->add_action( 'wp_delete_post', array( $this, 'product_delete_after' ) );
-			$this->get_wp_wrapper()->add_action( 'wp_trash_post', array( $this, 'product_delete_after' ) );
-			$this->get_wp_wrapper()->add_action(
-				'woocommerce_product_object_updated_props',
-				array(
-					$this,
-					'product_object_updated_props',
-				),
-				10,
-				2
-			);
-			$this->get_wp_wrapper()->add_filter(
-				'woocommerce_update_product_stock_query',
-				array(
-					$this,
-					'product_update_stock_after',
-				),
-				10,
-				4
-			);
-		} else {
-			$this->get_wp_wrapper()->add_action( 'pre_post_update', array( $this, 'product_update_before' ) );
-			$this->get_wp_wrapper()->add_action( 'save_post', array( $this, 'product_save_after' ) );
-			$this->get_wp_wrapper()->add_action( 'trash_product', array( $this, 'product_delete_after' ) );
-		}
+		$this->get_wp_wrapper()->add_action( 'woocommerce_new_product', array( $this, 'product_new_after' ) );
+		$this->get_wp_wrapper()->add_action( 'woocommerce_update_product', array( $this, 'product_update_after' ) );
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_delete_product_variation',
+			array(
+				$this,
+				'product_variant_delete_after',
+			)
+		);
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_trash_product_variation',
+			array(
+				$this,
+				'product_variant_delete_after',
+			)
+		);
+		$this->get_wp_wrapper()->add_action( 'wp_delete_post', array( $this, 'product_delete_after' ) );
+		$this->get_wp_wrapper()->add_action( 'wp_trash_post', array( $this, 'product_delete_after' ) );
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_product_object_updated_props',
+			array(
+				$this,
+				'product_object_updated_props',
+			),
+			10,
+			2
+		);
+		$this->get_wp_wrapper()->add_filter(
+			'woocommerce_update_product_stock_query',
+			array(
+				$this,
+				'product_update_stock_after',
+			),
+			10,
+			4
+		);
 	}
 
-	/**
-	 * @param int $product_id
-	 */
-	public function product_update_before( $product_id ) {
-		$stock = $this->get_wp_wrapper()->get_post_meta( $product_id, '_stock', true );
-		if ( null !== $stock && '' !== $stock ) {
-			$this->stockOrigins[ $product_id ] = $stock;
-		}
-	}
-
-	/**
-	 * @param int $product_id
-	 *
-	 * @return bool
-	 */
-	public function product_save_after( $product_id ) {
-		$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
-		if ( in_array( $product->post->post_status, array( 'auto-draft', 'trash' ) ) ) {
-
-			return false;
-		}
-		$this->create_or_update_product( $product_id, $product, false );
-		$newStock = $this->get_wp_wrapper()->get_post_meta( $product_id, '_stock', true );
-		if ( ! empty( $this->stockOrigins[ $product_id ] ) && $newStock ) {
-			$diff = $newStock - $this->stockOrigins[ $product_id ];
-			$this->send_stock_changed_event_to_payever( $product->get_sku(), $diff );
-		} elseif ( $newStock ) {
-			$this->send_stock_created_event_to_payever( $product->get_sku(), $newStock );
-		}
-
-		return true;
-	}
 
 	/**
 	 * New product event
@@ -146,13 +108,16 @@ class WC_Payever_Outward_Actions {
 	 * @return bool
 	 */
 	public function product_delete_after( $product_id ) {
-		$post = $this->get_wp_wrapper()->get_post( $product_id );
-		if ( ! $this->is_action_valid() || 'product' !== $post->post_type ) {
-
+		if ( ! $this->is_action_valid() ) {
 			return false;
 		}
 
-		$this->remove_product_request( $product_id );
+		$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
+		if ( ! $product ) {
+			return false;
+		}
+
+		$this->remove_product_request( $product );
 
 		return true;
 	}
@@ -171,21 +136,25 @@ class WC_Payever_Outward_Actions {
 			return false;
 		}
 
-		$this->remove_product_request( $product_id );
+		$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
+		if ( ! $product ) {
+			return false;
+		}
+
+		$this->remove_product_request( $product );
 
 		return true;
 	}
 
 	/**
-	 * @param int|string $product_id
+	 * @param WC_Product $product
 	 * @return bool
 	 */
-	private function remove_product_request( $product_id ) {
-		$this->get_logger()->debug( __( 'Handling woocommerce_delete/trash_product event', 'payever-woocommerce-gateway' ) );
+	private function remove_product_request( WC_Product $product ) {
+		$this->get_logger()->debug( 'Handling woocommerce_delete/trash_product event' );
 
-		$sku                     = $this->get_wp_wrapper()->get_post_meta( $product_id, '_sku', true );
 		$product_removed_request = new ProductRemovedRequestEntity();
-		$product_removed_request->setSku( $sku );
+		$product_removed_request->setSku( $product->get_sku() );
 		$product_removed_request->setExternalId( $this->get_synchronization_manager()->get_external_id() );
 
 		$this->get_synchronization_manager()->handle_outward_action(
@@ -202,11 +171,9 @@ class WC_Payever_Outward_Actions {
 	 * @param string|mixed $sql
 	 * @param string|mixed $product_id_with_stock
 	 * @param string|mixed $new_stock
-	 * @param string|mixed $operation
 	 * @return mixed
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
-	public function product_update_stock_after( $sql, $product_id_with_stock, $new_stock, $operation ) {
+	public function product_update_stock_after( $sql, $product_id_with_stock, $new_stock ) {
 		if ( ! $this->is_action_valid() ) {
 
 			return $sql;
@@ -236,7 +203,7 @@ class WC_Payever_Outward_Actions {
 		}
 
 		if ( in_array( 'stock_quantity', $updated_props ) ) {
-			$this->get_logger()->debug( __( 'Handling woocommerce_product_object_updated_props event', 'payever-woocommerce-gateway' ) );
+			$this->get_logger()->debug( 'Handling woocommerce_product_object_updated_props event' );
 			$data = $product->get_data();
 			$changes = $product->get_changes();
 			$current_stock_qty = $data['stock_quantity'];
@@ -260,7 +227,7 @@ class WC_Payever_Outward_Actions {
 	 *
 	 * @return bool
 	 */
-	protected function send_stock_created_event_to_payever( $sku, $stock ) {
+	private function send_stock_created_event_to_payever( $sku, $stock ) {
 		if ( ! $this->is_action_valid() ) {
 
 			return false;
@@ -285,8 +252,8 @@ class WC_Payever_Outward_Actions {
 	 *
 	 * @return bool
 	 */
-	protected function send_stock_changed_event_to_payever( $sku, $diff ) {
-		if ( ! $this->is_action_valid() || 0 == $diff ) {
+	private function send_stock_changed_event_to_payever( $sku, $diff ) {
+		if ( ! $this->is_action_valid() || 0 === $diff ) {
 
 			return false;
 		}
@@ -309,27 +276,22 @@ class WC_Payever_Outward_Actions {
 	/**
 	 * @param $product_id
 	 * @param $product
-	 * @param bool $is_new_product
+	 * @param mixed $is_new_product
 	 *
 	 * @return bool
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 */
-	protected function create_or_update_product( $product_id, $product, $is_new_product = false ) {
-		$are_attributes_saved = ! empty( $_POST['product_type'] ) && ! empty( $_POST['action'] ) && 'variable' === $_POST['product_type'] && 'woocommerce_save_attributes' === $_POST['action'];
-		$is_link_variations_action = ! empty( $_POST['action'] ) && 'woocommerce_link_all_variations' === $_POST['action'];
-		// Do not update products on checkout - seems to cause problems with WPML
-		if ( $are_attributes_saved || $is_link_variations_action || ! $this->is_action_valid() || ( function_exists( 'is_checkout' ) && $this->get_wp_wrapper()->is_checkout() ) ) {
+	private function create_or_update_product( $product_id, $product, $is_new_product = null ) {
+		if ( ! $this->can_update() ) {
 
 			return false;
 		}
-
+		/* translators: %s: event name */
 		$this->get_logger()->debug( sprintf( __( 'Handling %s event', 'payever-woocommerce-gateway' ), $is_new_product ? 'woocommerce_new_product' : 'woocommerce_update_product' ) );
 
 		$product = ( ! is_null( $product ) ) ? $product : $this->get_wp_wrapper()->wc_get_product( $product_id );
 		if ( in_array( $product->get_type(), array( 'simple', 'external', 'variable', 'downloadable', 'virtual' ) ) ) {
 			$product_request = $this->get_products_transformer()->transform_woocommerce_into_payever( $product );
-			$product_request->setExternalId( $this->get_helper_wrapper()->get_product_sync_token() );
+			$product_request->setExternalId( $this->get_helper()->get_product_sync_token() );
 
 			$this->get_synchronization_manager()->handle_outward_action(
 				$is_new_product ? ActionEnum::ACTION_CREATE_PRODUCT : ActionEnum::ACTION_UPDATE_PRODUCT,
@@ -343,9 +305,32 @@ class WC_Payever_Outward_Actions {
 	/**
 	 * @return bool
 	 */
+	private function can_update() {
+		if ( $this->is_atributes_saved() || $this->is_link_variations_action() || ! $this->is_action_valid() || ( function_exists( 'is_checkout' ) && $this->get_wp_wrapper()->is_checkout() ) ) {
+			// Do not update products on checkout - seems to cause problems with WPML
+			return false;
+		}
+
+		return true;
+	}
+
+	private function is_atributes_saved() {
+		return ! empty( $_POST['product_type'] ) &&
+			! empty( $_POST['action'] ) &&
+			'variable' === sanitize_text_field( wp_unslash( $_POST['product_type'] ) ) && // WPCS: input var ok, CSRF ok.
+			'woocommerce_save_attributes' === sanitize_text_field( wp_unslash( $_POST['action'] ) ); // WPCS: input var ok, CSRF ok.
+	}
+
+	private function is_link_variations_action() {
+		return ! empty( $_POST['action'] ) && 'woocommerce_link_all_variations' === sanitize_text_field( wp_unslash( $_POST['action'] ) ); // WPCS: input var ok, CSRF ok.
+	}
+
+	/**
+	 * @return bool
+	 */
 	private function is_action_valid() {
-		if ( ! $this->get_helper_wrapper()->is_products_sync_enabled()
-			|| strpos( $_SERVER['REQUEST_URI'], 'payever_synchronization_incoming' ) ) {
+		if ( ! $this->get_helper()->is_products_sync_enabled()
+			|| strpos( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), 'payever_synchronization_incoming' ) ) { // WPCS: input var ok, CSRF ok.
 
 			return false;
 		}

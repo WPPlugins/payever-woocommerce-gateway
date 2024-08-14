@@ -1,432 +1,239 @@
 <?php
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Finance_Express_Api' ) ) {
-	return;
-}
 
-use Payever\Sdk\Payments\Enum\Status;
-use Payever\Sdk\Payments\Http\MessageEntity\AddressEntity;
+defined( 'ABSPATH' ) || exit;
 
+use Payever\Sdk\Core\Lock\LockInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Class WC_Payever_Finance_Express_Api
+ */
 class WC_Payever_Finance_Express_Api {
+	use WC_Payever_WP_Wrapper_Trait;
+	use WC_Payever_Api_Wrapper_Trait;
+	use WC_Payever_Api_Payment_Service_Trait;
+	use WC_Payever_Url_Helper_Trait;
 
-	const CART_REFERENCE_PREFIX = 'cart_';
-	const PROD_REFERENCE_PREFIX = 'prod_';
+	/**
+	 * @var LoggerInterface
+	 */
+	private $logger;
 
-	/** @var WC_Payever_Order_Wrapper */
-	private $order_wrapper;
+	/**
+	 * @var LockInterface
+	 */
+	private $locker;
+
+	/**
+	 * @var WC_Payever_Widget_Quote_Helper
+	 */
+	private $quote_helper;
+
+	/**
+	 * @var WC_Payever_Widget_Success_Handler
+	 */
+	private $success_handler;
+
+	/**
+	 * @var WC_Payever_Notification_Processor
+	 */
+	private $notification_processor;
 
 	/**
 	 * WC_Payever_Finance_Express_Api constructor.
 	 */
 	public function __construct() {
-		add_action( 'woocommerce_api_finance_express_success', array( &$this, 'finance_express_success' ) );
-		add_action( 'woocommerce_api_finance_express_cancel', array( &$this, 'finance_express_cancel' ) );
-		add_action( 'woocommerce_api_finance_express_failure', array( &$this, 'finance_express_failure' ) );
-		add_action( 'woocommerce_api_finance_express_notice', array( &$this, 'finance_express_notice' ) );
+		$this->logger          = $this->get_api_wrapper()->get_logger();
+		$this->locker          = $this->get_api_wrapper()->get_locker();
+		$this->quote_helper    = new WC_Payever_Widget_Quote_Helper();
+		$this->success_handler = new WC_Payever_Widget_Success_Handler();
+
+		if ( $this->locker && $this->logger ) {
+			$this->notification_processor = new WC_Payever_Notification_Processor(
+				new WC_Payever_Widget_Notification_Handler(),
+				$this->locker,
+				$this->logger
+			);
+		}
+
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_api_payever_finance_express_success',
+			array( $this, 'success' )
+		);
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_api_payever_finance_express_cancel',
+			array( $this, 'cancel' )
+		);
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_api_payever_finance_express_failure',
+			array( $this, 'failure' )
+		);
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_api_payever_finance_express_notice',
+			array( $this, 'notice' )
+		);
+		$this->get_wp_wrapper()->add_action(
+			'woocommerce_api_payever_finance_express_quotecallback',
+			array( $this, 'quote' )
+		);
+	}
+
+	/**
+	 * Quote callback for express widget
+	 * SUCCESS URL: domain/wc-api/payever_finance_express_quotecallback?amount=32.00&token=something
+	 */
+	public function quote( $dont_die = null ) {
+		try {
+			$payload = wp_kses_post( sanitize_text_field( $this->get_wp_wrapper()->get_contents( 'php://input' ) ) ); // WPCS: input var ok, CSRF ok.
+			$this->logger->debug( '[QuoteCallback]: Payload: ' . $payload );
+
+			$payload = json_decode( $payload, true );
+			if ( ! isset( $payload['shipping'] ) ) {
+				throw new InvalidArgumentException( '[QuoteCallback]: Shipping was not set.' );
+			}
+
+			$reference = sanitize_text_field( wp_unslash( $_GET['reference'] ) ); // WPCS: input var ok, CSRF ok.
+			$cart_hash = sanitize_text_field( wp_unslash( $_GET['hash'] ) ); // WPCS: input var ok, CSRF ok.
+
+			/** @var WC_Cart $cart */
+			$cart = $this->get_wp_wrapper()->get_transient( 'payever_cart_' . $cart_hash );
+			if ( ! $cart instanceof WC_Cart ) {
+				throw new InvalidArgumentException( '[QuoteCallback]: Cart error.' );
+			}
+
+			if ( false !== strpos( $reference, WC_Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX ) ) {
+				$cart->empty_cart( false );
+
+				$product_id = str_replace(
+					WC_Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX,
+					'',
+					$reference
+				);
+				// @todo Add variation_id
+				$cart->add_to_cart( $product_id, 1 );
+				$cart->calculate_totals();
+			}
+
+			$response = array(
+				'shippingMethods' => $this->quote_helper->estimate(
+					$cart,
+					$payload['shipping']['shippingAddress']
+				),
+			);
+
+			$this->logger->debug(
+				'[QuoteCallback]: Response: ' . wp_json_encode( $response ),
+			);
+
+			$this->get_wp_wrapper()->wp_send_json( $response );
+		} catch ( InvalidArgumentException $exception ) {
+			$this->logger->critical( $exception );
+			$this->get_wp_wrapper()->wp_send_json( array() );
+		}
+
+		$dont_die || die();
 	}
 
 	/**
 	 * Success and pending callback function
-	 * SUCCESS URL: domain/wc-api/finance_express_success?reference=--PAYMENT-ID--
+	 * SUCCESS URL: domain/wc-api/payever_finance_express_success?reference=--PAYMENT-ID--
 	 *
 	 * @throws Exception
-	 * @SuppressWarnings(PHPMD.ExitExpression)
 	 */
-	function finance_express_success() {
-		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( $_GET['reference'] ) : '';
-		WC_Payever_Api::getInstance()->getLocker()->acquireLock( $payment_id, 30 );
-		$payment = WC_Payever_Api::getInstance()
-								->getPaymentsApiClient()
-								->retrievePaymentRequest( $payment_id )
-								->getResponseEntity()
-								->getResult();
+	public function success( $dont_die = null ) {
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$this->logger->info( sprintf( 'Hit finance-express/success for payment %s', esc_attr( $payment_id ) ) );
 
-		try {
-			$order = $this->processOrder( $payment );
-			WC_Payever_Api::getInstance()->getLocker()->releaseLock( $payment_id );
+		$payment = $this->get_api_payment_service()->retrieve( $payment_id );
+		$this->logger->debug(
+			sprintf( 'Payment retrieved. %s', esc_html( $payment_id ) ),
+			$payment->toArray()
+		);
 
-			wp_redirect( $order->get_checkout_order_received_url() );
-		} catch ( Exception $exception ) {
-			$url     = $this->get_rejecting_url( $payment->getReference() );
-			$message = sprintf( __( "Order hasn't been created: %s", 'payever-woocommerce-gateway' ), $exception->getMessage() );
-			WC_Payever_Helper::instance()->add_session_notices( $message );
-			WC_Payever_Api::getInstance()->getLocker()->releaseLock( $payment_id );
-
-			wp_redirect( $url );
+		$order = $this->success_handler->handle( $payment );
+		if ( ! $order ) {
+			$this->get_api_wrapper()->get_locker()->releaseLock( $payment_id );
+			$this->get_wp_wrapper()->wp_redirect(
+				add_query_arg(
+					array(
+						'payever_error' => __( 'The payment was not successful. Please try again or choose another payment option.', 'payever-woocommerce-gateway' ),
+					),
+					$this->get_rejecting_url( $payment->getReference() )
+				)
+			);
+			$dont_die || die();
 		}
 
-		exit();
+		// Redirect to "Pending page"
+		if ( $this->get_api_payment_service()->is_new( $payment ) ||
+			$this->get_api_payment_service()->is_in_process( $payment )
+		) {
+			$this->get_wp_wrapper()->wp_redirect( $this->get_url_helper()->get_pending_page_url( $order, $payment_id ) );
+			$dont_die || die();
+
+			return;
+		}
+
+		$this->get_wp_wrapper()->wp_redirect( $order->get_checkout_order_received_url() );
+		$dont_die || die();
 	}
 
 	/**
 	 * Cancel callback function
-	 * CANCEL URL: domain/wc-api/finance_express_cancel
+	 * CANCEL URL: domain/wc-api/payever_finance_express_cancel
 	 *
 	 * @throws Exception
-	 * @SuppressWarnings(PHPMD.ExitExpression)
 	 */
-	function finance_express_cancel() {
-		$message = __( 'Payment has been cancelled.', 'payever-woocommerce-gateway' );
-		WC_Payever_Helper::instance()->add_session_notices( $message );
+	public function cancel( $dont_die = null ) {
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$this->logger->info( sprintf( 'Hit finance-express/cancel for payment %s', esc_attr( $payment_id ) ) );
 
-		wp_redirect( get_permalink( woocommerce_get_page_id( 'shop' ) ) );
-
-		exit();
+		$this->handle_failure( $payment_id, __( 'Payment has been cancelled.', 'payever-woocommerce-gateway' ) );
+		$dont_die || die();
 	}
 
 	/**
 	 * Failure callback function
-	 * FAILURE URL: domain/wc-api/finance_express_failure?reference=--PAYMENT-ID--
+	 * FAILURE URL: domain/wc-api/payever_finance_express_failure?reference=--PAYMENT-ID--
 	 *
 	 * @throws Exception
-	 * @SuppressWarnings(PHPMD.ExitExpression)
 	 */
-	function finance_express_failure() {
-		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( $_GET['reference'] ) : '';
-		$payment    = WC_Payever_Api::getInstance()
-									->getPaymentsApiClient()
-									->retrievePaymentRequest( $payment_id )
-									->getResponseEntity()
-									->getResult();
+	public function failure( $dont_die = null ) {
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$this->logger->info( sprintf( 'Hit finance-express/failure for payment %s', esc_attr( $payment_id ) ) );
 
-		$message = __( 'Payment has been refused.', 'payever-woocommerce-gateway' );
-		WC_Payever_Helper::instance()->add_session_notices( $message );
-
-		$url     = $this->get_rejecting_url( $payment->getReference() );
-		wp_redirect( $url );
-
-		exit();
+		$this->handle_failure( $payment_id, __( 'Payment has been refused.', 'payever-woocommerce-gateway' ) );
+		$dont_die || die();
 	}
 
 	/**
 	 * Notice callback function
-	 * NOTICE URL: domain/wc-api/finance_express_notice?reference=--PAYMENT-ID--
+	 * NOTICE URL: domain/wc-api/payever_finance_express_notice?reference=--PAYMENT-ID--
 	 *
 	 * @throws Exception
-	 * @SuppressWarnings(PHPMD.ExitExpression)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
-	function finance_express_notice() {
-		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( $_GET['reference'] ) : '';
-		WC_Payever_Api::getInstance()->getLocker()->acquireLock( $payment_id, 30 );
+	public function notice() {
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$raw_data   = wp_kses_post( sanitize_text_field( $this->get_wp_wrapper()->get_contents( 'php://input' ) ) ); // WPCS: input var ok, CSRF ok.
+		$this->logger->info( sprintf( 'Hit finance-express/notice for payment %s', esc_attr( $payment_id ) ) );
+		$this->logger->info( sprintf( 'Payload: %s', esc_attr( $raw_data ) ) );
 
+		$result = false;
 		try {
-			$raw_data               = json_decode( file_get_contents( 'php://input' ), true );
-			$notification_timestamp = strtotime( $raw_data['created_at'] );
-
-			if ( $this->shouldUpdateNotification( $payment_id, $notification_timestamp ) ) {
-				$payment = WC_Payever_Api::getInstance()
-										->getPaymentsApiClient()
-										->retrievePaymentRequest( $payment_id )
-										->getResponseEntity()
-										->getResult();
-
-				$order = $this->processOrder( $payment, false );
-
-				// Handle capture/refund/cancel notification
-				$raw_payment = $raw_data['data']['payment'];
-				if (
-					( isset( $raw_payment['captured_items'] ) && count( $raw_payment['captured_items'] ) > 0 ) ||
-					isset( $raw_payment['refunded_items'] ) && count( $raw_payment['refunded_items'] ) > 0 ||
-					isset( $raw_payment['capture_amount'] ) && $raw_payment['capture_amount'] > 0 ||
-					isset( $raw_payment['refund_amount'] ) && $raw_payment['refund_amount'] > 0 ||
-					isset( $raw_payment['cancel_amount'] ) && $raw_payment['cancel_amount'] > 0
-				) {
-					$payment = array_merge( $raw_payment, $payment->toArray() );
-					$handler = new WC_Payever_Notification_Handler();
-					$handler->handle_notification( $order, $payment );
-				} else {
-					$this->updateOrder( $order, $payment );
-				}
-
-				update_post_meta( $this->getOrderId( $order ), 'notification_timestamp', $notification_timestamp );
-				WC_Payever_Api::getInstance()->getLogger()->debug( sprintf( __( 'The order no.: %s has been successfully processed.', 'payever-woocommerce-gateway' ), $this->getOrderId( $order ) ) );
-
-				echo json_encode(
-					array(
-						'result'  => 'success',
-						'message' => sprintf( __( 'The order has been processed successfully.', 'payever-woocommerce-gateway' ), $this->getOrderId( $order ) ),
-						'orderId' => $this->getOrderId( $order ),
-					)
-				);
-			}
-		} catch ( BadMethodCallException $badException ) {
-			WC_Payever_Api::getInstance()->getLogger()->debug( sprintf( __( 'The order processing has been skipped: %s', 'payever-woocommerce-gateway' ), $badException->getMessage() ) );
-			echo json_encode(
-				array(
-					'failed'  => 'error',
-					'message' => $badException->getMessage(),
-				)
-			);
+			$notification_result = $this->notification_processor
+				->processNotification();
+			$result = ! $notification_result->isFailed();
+			$data = array( 'message' => $notification_result->__toString() );
 		} catch ( Exception $exception ) {
-			header( 'HTTP/1.1 400 BAD REQUEST' );
-			WC_Payever_Api::getInstance()->getLogger()->warning( sprintf( __( "The order hasn't been processed: %s", 'payever-woocommerce-gateway' ), $exception->getMessage() ) );
-			echo json_encode(
-				array(
-					'result'  => 'error',
-					'message' => $exception->getMessage(),
-				)
-			);
+			$this->logger->error( 'Notification callback error: ' . $exception->getMessage() );
+			$data = array( 'message' => $exception->getMessage() );
 		}
 
-		WC_Payever_Api::getInstance()->getLocker()->releaseLock( $payment_id );
-
-		exit();
-	}
-
-	/**
-	 * @param $payment_id
-	 * @param $notification_timestamp
-	 *
-	 * @return bool
-	 */
-	private function shouldUpdateNotification( $payment_id, $notification_timestamp ) {
-		$order = $this->getOrderIfExists( $payment_id );
-		if ( $order ) {
-			$last_timestamp = get_post_meta( $this->getOrderId( $order ), 'notification_timestamp', true );
-			if ( $last_timestamp > $notification_timestamp ) {
-				throw new \BadMethodCallException( 'Notification rejected: newer notification already processed' );
-			}
-
-			$order_status = $order->get_status();
-			if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
-				$order_status = 'wc-' . $order_status;
-			}
-
-			if ( get_option( WC_Payever_Helper::PAYEVER_SHIPPED_STATUS ) == $order_status ) {
-				throw new \BadMethodCallException( 'Order has been shipped so status can not be updated' );
-			}
-		}
-
-		return true;
-	}
-
-	/**
-	 * @param $payment
-	 * @param $update_order
-	 *
-	 * @return WC_Order|WP_Error|null
-	 * @throws WC_Data_Exception
-	 * @SuppressWarnings(PHPMD.ElseExpression)
-	 */
-	private function processOrder( $payment, $update_order = true ) {
-		/** $paymentAddress AddressEntity */
-		$paymentAddress = $payment->getAddress();
-		$address        = array(
-			'first_name' => $paymentAddress->getFirstName(),
-			'last_name'  => $paymentAddress->getLastName(),
-			'email'      => $paymentAddress->getEmail(),
-			'phone'      => $paymentAddress->getPhone(),
-			'address_1'  => $paymentAddress->getStreet(),
-			'address_2'  => $paymentAddress->getStreetNumber(),
-			'city'       => $paymentAddress->getCity(),
-			'postcode'   => $paymentAddress->getZipCode(),
-			'country'    => $paymentAddress->getCountry(),
+		$data['status'] = $result;
+		$this->get_wp_wrapper()->wp_send_json(
+			$data,
+			$result ? 200 : 400
 		);
-
-		/** $paymentShippingAddress AddressEntity */
-		$paymentShippingAddress = $payment->getShippingAddress();
-		$shippingAddress        = array(
-			'first_name' => $paymentShippingAddress->getFirstName(),
-			'last_name'  => $paymentShippingAddress->getLastName(),
-			'email'      => $paymentShippingAddress->getEmail(),
-			'phone'      => $paymentShippingAddress->getPhone(),
-			'address_1'  => $paymentShippingAddress->getStreet(),
-			'address_2'  => $paymentShippingAddress->getStreetNumber(),
-			'city'       => $paymentShippingAddress->getCity(),
-			'postcode'   => $paymentShippingAddress->getZipCode(),
-			'country'    => $paymentShippingAddress->getCountry(),
-		);
-
-		if ( ! $this->is_successful_payment_status( $payment->getStatus() ) ) {
-			throw new \BadMethodCallException( __( 'The payment hasn\'t been successful.', 'payever-woocommerce-gateway' ) );
-		}
-
-		$order = $this->getOrderIfExists( $payment->getId() );
-		if ( ! $order ) {
-			$widget_cart = array();
-			$clear_cart = false;
-
-			// create shipping object
-			$shipping = new WC_Order_Item_Shipping();
-			$shipping->set_method_title( $payment->getShippingOption()->getName() );
-			$shipping->set_method_id( $payment->getShippingOption()->getCarrier() );
-			$shipping->set_total( $payment->getShippingOption()->getPrice() );
-
-			if ( strpos( $payment->getReference(), self::CART_REFERENCE_PREFIX ) !== false ) {
-				$widget_cart = $this->build_widget_cart( $payment );
-				$clear_cart = true;
-			} else {
-				$reference = str_replace( self::PROD_REFERENCE_PREFIX, '', $payment->getReference() );
-				$product = wc_get_product( $reference );
-
-				$product_price = ( is_a( $product, WC_Product::class ) ) ? wc_get_price_including_tax( $product ) : 0;
-				$order_amount  = floatval( $product_price ) + floatval( $shipping->get_total() );
-
-				if ( floatval( $order_amount ) !== floatval( $payment->getTotal() ) ) {
-					$message = sprintf( __( 'The amount really paid (%s) is not equal to the product amount (%s).', 'payever-woocommerce-gateway' ), $payment->getTotal(), $order_amount );
-					throw new \UnexpectedValueException( $message );
-				}
-
-				$widget_cart[] = array(
-					'product'  => $product,
-					'quantity' => 1,
-				);
-			}
-
-			$user = get_user_by( 'login', $paymentAddress->getEmail() );
-			if ( ! $user ) {
-				$default_password = wp_generate_password();
-				$user_id          = wp_create_user( $paymentAddress->getEmail(), $default_password, $paymentAddress->getEmail() );
-				$user             = new WP_User( $user_id );
-			}
-
-			$order = wc_create_order( array( 'customer_id' => $user->id ) );
-			foreach ( $widget_cart as $widget_cart_item ) {
-				$order->add_product( $widget_cart_item['product'], $widget_cart_item['quantity'] );
-			}
-
-			$order->set_address( $address, 'billing' );
-			$order->set_address( $shippingAddress, 'shipping' );
-			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-				$order->set_currency( $payment->getCurrency() );
-			} else {
-				$order->order_currency = $payment->getCurrency();
-			}
-			$order->set_payment_method( WC_Payever_Helper::instance()->add_payever_prefix( $payment->getPaymentType() ) );
-
-			$order->add_item( $shipping );
-
-			$order->calculate_totals();
-
-			if ( $clear_cart ) {
-				WC()->cart->empty_cart();
-			}
-		}
-
-		if ( $update_order ) {
-			$this->updateOrder( $order, $payment );
-		}
-
-		return $order;
-	}
-
-	/**
-	 * @param $payment_id
-	 *
-	 * @return WC_Order|null
-	 */
-	private function getOrderIfExists( $payment_id ) {
-		global $wpdb;
-
-		$results = $wpdb->get_results( $wpdb->prepare( "select post_id from $wpdb->postmeta where meta_key = 'payment_id' and meta_value = %s LIMIT 1", $payment_id ) );
-		if ( count( $results ) ) {
-			return $this->get_order_wrapper()->get_wc_order( $results[0]->post_id );
-		}
-
-		return null;
-	}
-
-	/**
-	 * @param $order
-	 * @param $payment
-	 */
-	private function updateOrder( $order, $payment ) {
-		$status_mapping = WC_Payever_Helper::instance()->get_payever_status_mapping();
-		$wcStatus       = $status_mapping[ $payment->getStatus() ];
-		if ( version_compare( WOOCOMMERCE_VERSION, '2.2.0', '>=' ) ) {
-			$wcStatus = 'wc-' . $wcStatus;
-		}
-
-		$order->update_status( $wcStatus, 'Finance express order', true );
-
-		if ( WC_Payever_Helper::instance()->is_santander( $payment->getPaymentType() ) ) {
-			update_post_meta( $this->getOrderId( $order ), 'Santander application number', $payment->getPaymentDetails()->getApplicationNumber() );
-		}
-
-		$this->get_order_wrapper()->set_payment_id( $this->getOrderId( $order ), $payment->getId() );
-
-		$pan_id = $payment->getPaymentDetails()->getUsageText();
-		if ( ! empty( $pan_id ) ) {
-			update_post_meta( $this->getOrderId( $order ), 'pan_id', $pan_id );
-		}
-	}
-
-	/**
-	 * @param string $status
-	 *
-	 * @return bool
-	 */
-	private static function is_successful_payment_status( $status ) {
-		return in_array(
-			$status,
-			array(
-				Status::STATUS_IN_PROCESS,
-				Status::STATUS_ACCEPTED,
-				Status::STATUS_PAID,
-			)
-		);
-	}
-
-	/**
-	 * @param $order
-	 *
-	 * @return mixed
-	 */
-	private function getOrderId( $order ) {
-		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			return $order->get_id();
-		}
-
-		return $order->id;
-	}
-
-	/**
-	 * @param $payment
-	 *
-	 * @return array
-	 */
-	private function build_widget_cart( $payment ) {
-		$widget_cart = array();
-		$payment_items = $payment->getItems();
-		if ( ! empty( $payment_items && count( $payment_items ) ) ) {
-			foreach ( $payment_items as $item ) {
-				$product = wc_get_product( $item->getIdentifier() );
-				$widget_cart[] = array(
-					'product'  => $product,
-					'quantity' => intval( $item->getQuantity() ),
-				);
-			}
-
-			return $widget_cart;
-		}
-
-		$cart_hash = WC()->cart->get_cart_hash();
-		$reference = str_replace( self::CART_REFERENCE_PREFIX, '', $payment->getReference() );
-		if ( $cart_hash !== $reference ) {
-			throw new \UnexpectedValueException( __( 'Invalid cart hash validation', 'payever-woocommerce-gateway' ) );
-		}
-
-		$items = WC()->cart->get_cart();
-		foreach ( $items as $item ) {
-			$product_id = $item['variation_id'] ? : $item['product_id'];
-			$product = wc_get_product( $product_id );
-			$widget_cart[] = array(
-				'product'  => $product,
-				'quantity' => intval( $item['quantity'] ),
-			);
-		}
-
-		return $widget_cart;
-	}
-
-	/**
-	 * @return WC_Payever_Order_Wrapper
-	 * @codeCoverageIgnore
-	 */
-	private function get_order_wrapper() {
-		return null === $this->order_wrapper
-			? $this->order_wrapper = new WC_Payever_Order_Wrapper()
-			: $this->order_wrapper;
 	}
 
 	/**
@@ -434,15 +241,49 @@ class WC_Payever_Finance_Express_Api {
 	 *
 	 * @param $reference
 	 *
-	 * @return string|void|null
+	 * @return string
 	 */
 	private function get_rejecting_url( $reference ) {
-		if ( strpos( $reference, self::CART_REFERENCE_PREFIX ) !== false ) {
-			return esc_url( version_compare( WOOCOMMERCE_VERSION, '2.5.0', '>=' ) ? wc_get_cart_url() : WC()->cart->get_cart_url() );
+		if ( strpos( $reference, WC_Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX ) !== false ) {
+			/** @var WC_Product $product */
+			$product = $this->get_wp_wrapper()->wc_get_product(
+				str_replace( WC_Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX, '', $reference )
+			);
+
+			return $product->get_permalink();
 		}
 
-		$product_reference = str_replace( self::PROD_REFERENCE_PREFIX, '', $reference );
-		return get_permalink( $product_reference );
+		return esc_url( $this->get_wp_wrapper()->wc_get_cart_url() );
 	}
 
+	/**
+	 * Handles failure of payment
+	 *
+	 * @param string $payment_id The ID of the payment
+	 * @param string $message The error message
+	 *
+	 * @return void
+	 */
+	private function handle_failure( $payment_id, $message ) {
+		$payment   = $this->get_api_payment_service()->retrieve( $payment_id );
+		$reference = $payment->getReference();
+		if ( strpos( $reference, WC_Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX ) !== false &&
+			WC()->cart->is_empty()
+		) {
+			$items = $payment->getItems();
+			foreach ( $items as $item ) {
+				// @todo Add variable product to cart
+				WC()->cart->add_to_cart( $item['identifier'], $item['quantity'] );
+			}
+		}
+
+		$this->get_wp_wrapper()->wp_redirect(
+			add_query_arg(
+				array(
+					'payever_error' => $message,
+				),
+				$this->get_rejecting_url( $payment->getReference() )
+			)
+		);
+	}
 }

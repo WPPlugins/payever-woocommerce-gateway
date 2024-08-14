@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_Handler_UpdateProduct' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Synchronization_Action_Handler_UpdateProduct' ) ) {
 	return;
 }
 
@@ -21,7 +23,7 @@ use Psr\Log\LoggerInterface;
  */
 class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionHandlerInterface, LoggerAwareInterface {
 
-	use WC_Payever_Helper_Wrapper_Trait;
+	use WC_Payever_Helper_Trait;
 	use WC_Payever_Payments_Api_Client_Trait;
 	use WC_Payever_Product_Uuid_Trait;
 	use WC_Payever_Wpdb_Trait;
@@ -31,7 +33,7 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	protected $logger;
 
 	/** @var ActionResult */
-	protected $action_result;
+	private $action_result;
 
 	/** @var bool */
 	private $skip_fs = false;
@@ -79,7 +81,7 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	/**
 	 * @param ProductRequestEntity $product_entity
 	 */
-	protected function process_product_entity( ProductRequestEntity $product_entity ) {
+	private function process_product_entity( ProductRequestEntity $product_entity ) {
 		if ( ! $product_entity->getSku() ) {
 			$this->action_result->incrementSkipped();
 			$this->action_result->addError(
@@ -121,7 +123,7 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	 * @param ProductRequestEntity $request_entity
 	 * @return bool
 	 */
-	protected function is_action_stalled( ProductRequestEntity $request_entity ) {
+	private function is_action_stalled( ProductRequestEntity $request_entity ) {
 		$post_id = $this->get_wp_wrapper()->wc_get_product_id_by_sku( $request_entity->getSku() );
 		if ( ! $post_id ) {
 			return false;
@@ -131,10 +133,7 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 			return false;
 		}
 		$updated_at_from_request = $request_entity->getUpdatedAt();
-		$updated_at = null;
-		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$updated_at = $product->get_date_modified();
-		}
+		$updated_at = $product->get_date_modified();
 		$result = $updated_at_from_request instanceof \DateTime && $updated_at instanceof \DateTime &&
 			$updated_at_from_request->getTimestamp() < $updated_at->getTimestamp();
 		if ( $result ) {
@@ -159,7 +158,7 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	 *
 	 * @return array
 	 */
-	protected function import_product_attributes( $product_id, $attributes ) {
+	private function import_product_attributes( $product_id, $attributes ) {
 		$wpdb = $this->get_wpdb();
 
 		$product_attributes   = array();
@@ -180,7 +179,7 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 
 				$attr_label   = ucfirst( $key );
 				$attr_name    = $this->get_wp_wrapper()->wc_sanitize_taxonomy_name( $key );
-				$attr_label   = '' == $attr_label ? ucfirst( $attr_name ) : $attr_label;
+				$attr_label   = empty( $attr_label ) ? ucfirst( $attr_name ) : $attr_label;
 				$attribute_id = $this->get_attribute_id_by_name( $attr_name );
 
 				if ( empty( $attribute_id ) ) {
@@ -194,7 +193,6 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 					);
 
 					$wpdb->insert( "{$wpdb->prefix}woocommerce_attribute_taxonomies", $args );
-					//delete_transient( 'wc_attribute_taxonomies' );
 					$attribute_id                                  = $this->get_attribute_id_by_name( $attr_name );
 					$args['attribute_id']                          = $attribute_id;
 					$attribute_taxonomies[ 'id:' . $attribute_id ] = (object) $args;
@@ -233,11 +231,13 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	 * @param ProductRequestEntity[] $variants
 	 * @param $entity_currency
 	 */
-	protected function import_product_variations( $product_id, $variants, $entity_currency ) {
+	private function import_product_variations( $product_id, $variants, $entity_currency ) {
+		// @todo Update to allow HPOS
+		// @see https://developer.woocommerce.com/docs/hpos-extension-recipe-book/
 		$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
 		foreach ( $variants as $variant ) {
 			$variation_sku = $variant->getSku();
-			$variation_id  = $this->get_helper_wrapper()->get_product_variation_id_by_sku( $variation_sku );
+			$variation_id  = $this->get_helper()->get_product_variation_id_by_sku( $variation_sku );
 			if ( ! $variation_id ) {
 				$variation_post = array(
 					'post_title'   => $variant->getTitle(),
@@ -273,14 +273,14 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	 *
 	 * @return float|int
 	 */
-	protected function process_entity_price( $entity_price, $entity_currency ) {
+	private function process_entity_price( $entity_price, $entity_currency ) {
 		$default_currency = $this->get_wp_wrapper()->get_woocommerce_currency();
 		if ( $entity_currency && $entity_currency !== $default_currency ) {
 			if ( null === $this->currencies ) {
 				/** @var ResponseInterface $response */
 				$response = $this->get_payments_api_client()->getCurrenciesRequest();
 				/** @var GetCurrenciesResponse $responseEntity */
-				$responseEntity = $response->getResponseEntity();
+				$responseEntity   = $response->getResponseEntity();
 				$this->currencies = $responseEntity->getResult();
 			}
 
@@ -307,11 +307,11 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	/**
 	 * Processes product categories
 	 *
-	 * @param WC_Product $wc_product
+	 * @param WC_Product           $wc_product
 	 * @param ProductRequestEntity $product_entity
 	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
-	protected function process_product_categories( WC_Product $wc_product, ProductRequestEntity $product_entity ) {
+	private function process_product_categories( WC_Product $wc_product, ProductRequestEntity $product_entity ) {
 		$payever_categories = $product_entity->getCategories();
 		$payever_categories = array_filter( (array) $payever_categories );
 
@@ -337,20 +337,20 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 				$product_category_ids[] = $term_id;
 			}
 		}
-		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$wc_product->set_category_ids( $product_category_ids );
-			$wc_product->save();
-		} else {
-			$wpdb = $this->get_wpdb();
-			foreach ( $product_category_ids as $term_id ) {
-				$data = array(
-					'term_taxonomy_id' => $term_id,
-					'object_id'        => $wc_product->id,
-				);
-				$wpdb->delete( $wpdb->term_relationships, $data );
-				$wpdb->insert( $wpdb->term_relationships, $data );
-			}
-		}
+
+		$this->save_product_categories( $wc_product, $product_category_ids );
+	}
+
+	/**
+	 * Processes product categories
+	 *
+	 * @param WC_Product $wc_product
+	 * @param array      $product_category_ids
+	 * @SuppressWarnings(PHPMD.ElseExpression)
+	 */
+	private function save_product_categories( WC_Product $wc_product, array $product_category_ids ) {
+		$wc_product->set_category_ids( $product_category_ids );
+		$wc_product->save();
 	}
 
 	/**
@@ -359,55 +359,20 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	 * @param ProductRequestEntity $product_entity
 	 *
 	 * @return WC_Product
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
-	protected function process_product_import( ProductRequestEntity $product_entity ) {
+	private function process_product_import( ProductRequestEntity $product_entity ) {
 		$is_new_product = false;
-		$post_id = $this->get_product_uuid_manager()->findByUuid( $product_entity->getUuid() );
-		if ( ! $post_id || ! $this->get_wp_wrapper()->get_post( $post_id ) ) {
+		$post_id        = $this->get_product_uuid_manager()->findByUuid( $product_entity->getUuid() );
+		if ( ! $post_id || ! $this->get_wp_wrapper()->wc_get_product( $post_id ) ) {
 			$post_id = $this->get_wp_wrapper()->wc_get_product_id_by_sku( $product_entity->getSku() );
 		}
 		if ( ! $post_id ) {
-			$post = array(
-				'post_author'  => 1,
-				'post_content' => $product_entity->getDescription(),
-				'post_status'  => $product_entity->getActive() ? 'publish' : 'pending',
-				'post_title'   => $product_entity->getTitle(),
-				'post_parent'  => '',
-				'post_type'    => 'product',
-			);
-
-			$post_id = $this->get_wp_wrapper()->wp_insert_post( $post );
-			$this->get_product_uuid_manager()->add_item(
-				array(
-					'product_id' => $post_id,
-					'uuid'       => $product_entity->getUuid(),
-				)
-			);
+			$post_id        = $this->create_new_product( $product_entity );
 			$is_new_product = true;
 		}
 
 		$this->save_product_data( $post_id, $product_entity );
-		$variants = $product_entity->getVariants();
-		if ( $variants && count( $variants ) ) {
-			//for variable products
-			$this->get_wp_wrapper()->wp_set_object_terms( $post_id, 'variable', 'product_type' );
-
-			$attributes = array();
-			foreach ( $variants as $variant ) {
-				foreach ( $variant->getOptions() as $option ) {
-					$attributes[ $option->getName() ][] = $option->getValue();
-				}
-			}
-
-			$product_attributes = $this->import_product_attributes( $post_id, $attributes );
-			$this->get_wp_wrapper()->update_post_meta( $post_id, '_product_attributes', $product_attributes );
-
-			$this->import_product_variations( $post_id, $variants, $product_entity->getCurrency() );
-		} else {
-			$this->get_wp_wrapper()->wp_set_object_terms( $post_id, 'simple', 'product_type' );
-		}
+		$this->save_product_attributes( $product_entity, $post_id );
 
 		$is_new_product
 			? $this->action_result->incrementUpdated()
@@ -417,16 +382,72 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	}
 
 	/**
+	 * @param $product_entity
+	 * @param $post_id
+	 * @return $this
+	 */
+	private function save_product_attributes( $product_entity, $post_id ) {
+		// @todo Update to allow HPOS
+		$variants = $product_entity->getVariants();
+
+		if ( $variants && count( $variants ) ) {
+			// for variable products
+			$this->get_wp_wrapper()->wp_set_object_terms( $post_id, 'variable', 'product_type' );
+			$attributes = array();
+
+			foreach ( $variants as $variant ) {
+				foreach ( $variant->getOptions() as $option ) {
+					$attributes[ $option->getName() ][] = $option->getValue();
+				}
+			}
+			$product_attributes = $this->import_product_attributes( $post_id, $attributes );
+			$this->get_wp_wrapper()->update_post_meta( $post_id, '_product_attributes', $product_attributes );
+			$this->import_product_variations( $post_id, $variants, $product_entity->getCurrency() );
+
+			return $this;
+		}
+		$this->get_wp_wrapper()->wp_set_object_terms( $post_id, 'simple', 'product_type' );
+
+		return $this;
+	}
+
+	/**
+	 * @param $product_entity
+	 * @return int|WP_Error
+	 */
+	private function create_new_product( $product_entity ) {
+		// @todo Update to allow HPOS
+		// @see https://developer.woocommerce.com/docs/hpos-extension-recipe-book/
+		$post = array(
+			'post_author'  => 1,
+			'post_content' => $product_entity->getDescription(),
+			'post_status'  => $product_entity->getActive() ? 'publish' : 'pending',
+			'post_title'   => $product_entity->getTitle(),
+			'post_parent'  => '',
+			'post_type'    => 'product',
+		);
+
+		$post_id = $this->get_wp_wrapper()->wp_insert_post( $post );
+		$this->get_product_uuid_manager()->add_item(
+			array(
+				'product_id' => $post_id,
+				'uuid'       => $product_entity->getUuid(),
+			)
+		);
+
+		return $post_id;
+	}
+
+	/**
 	 * Saves product data
 	 *
 	 * @param $product_id
 	 * @param ProductRequestEntity $product_entity
-	 * @param null $entity_currency
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
+	 * @param null                 $entity_currency
 	 */
 	private function save_product_data( $product_id, ProductRequestEntity $product_entity, $entity_currency = null ) {
+		// @todo Update to allow HPOS
+		// @see https://developer.woocommerce.com/docs/hpos-extension-recipe-book/
 		if ( ! $entity_currency ) {
 			$entity_currency = $product_entity->getCurrency();
 		}
@@ -438,31 +459,28 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 			)
 		);
 
-		$price      = $this->process_entity_price( $product_entity->getPrice(), $entity_currency );
-		$sale_price = $product_entity->getOnSales()
-			? $this->process_entity_price( $product_entity->getSalePrice(), $entity_currency )
-			: '';
-		$metaData = array(
-			'_visibility'            => $product_entity->getActive() || $product_entity->isVariant() ? 'visible' : 'hidden',
-			'_downloadable'          => $product_entity->getType() == ProductTypeEnum::TYPE_DIGITAL ? 'yes' : 'no',
-			'_virtual'               => $product_entity->getType() == ProductTypeEnum::TYPE_DIGITAL ? 'yes' : 'no',
-			'_regular_price'         => $price,
-			'_sale_price'            => $sale_price,
-			'_featured'              => 'no',
-			'_weight'                => $product_entity->getShipping() ? $product_entity->getShipping()->getWeight() : '',
-			'_length'                => $product_entity->getShipping() ? $product_entity->getShipping()->getLength() : '',
-			'_width'                 => $product_entity->getShipping() ? $product_entity->getShipping()->getWidth() : '',
-			'_height'                => $product_entity->getShipping() ? $product_entity->getShipping()->getHeight() : '',
-			'_sku'                   => $product_entity->getSku() ?: str_replace( ' ', '_', strtolower( $product_entity->getTitle() ) ),
-			'_sale_price_dates_from' => '',
-			'_sale_price_dates_to'   => '',
-			'_price'                 => $price,
-			'_backorders'            => 'no',
-		);
-		foreach ( $metaData as $metaKey => $metaValue ) {
-			$this->get_wp_wrapper()->update_post_meta( $product_id, $metaKey, $metaValue );
+		$this
+			->save_product_meta( $product_entity, $entity_currency, $product_id )
+			->update_product_terms( $product_entity, $product_id );
+
+		$featured    = true;
+		$gallery_ids = array();
+		foreach ( $product_entity->getImagesUrl() as $image_url ) {
+			$attachment_id = $this->upload_image( $image_url );
+			if ( $attachment_id ) {
+				if ( $featured ) {
+					$this->get_wp_wrapper()->update_post_meta( $product_id, '_thumbnail_id', $attachment_id );
+					$featured = false;
+					continue;
+				}
+				$gallery_ids[] = $attachment_id;
+			}
 		}
 
+		$this->get_wp_wrapper()->update_post_meta( $product_id, '_product_image_gallery', implode( ',', $gallery_ids ) );
+	}
+
+	private function update_product_terms( $product_entity, $product_id ) {
 		if ( ! $product_entity->isVariant() && $this->get_wp_wrapper()->taxonomy_exists( 'product_visibility' ) ) {
 			$visibility_terms = $product_entity->getActive() ? array() : array( 'exclude-from-catalog', 'exclude-from-search' );
 			$this->get_wp_wrapper()->wp_set_object_terms( $product_id, $visibility_terms, 'product_visibility' );
@@ -475,21 +493,47 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 			);
 		}
 
-		$featured    = true;
-		$gallery_ids = array();
-		foreach ( $product_entity->getImagesUrl() as $image_url ) {
-			$attachment_id = $this->upload_image( $image_url );
-			if ( $attachment_id ) {
-				if ( $featured ) {
-					$this->get_wp_wrapper()->update_post_meta( $product_id, '_thumbnail_id', $attachment_id );
-					$featured = false;
-				} else {
-					$gallery_ids[] = $attachment_id;
-				}
-			}
+		return $this;
+	}
+
+	private function save_product_meta( $product_entity, $entity_currency, $product_id ) {
+		// @todo Update to allow HPOS
+		$price      = $this->process_entity_price( $product_entity->getPrice(), $entity_currency );
+		$sale_price = $product_entity->getOnSales()
+			? $this->process_entity_price( $product_entity->getSalePrice(), $entity_currency )
+			: '';
+		$meta_data  = array(
+			'_visibility'            => $product_entity->getActive() || $product_entity->isVariant() ? 'visible' : 'hidden',
+			'_downloadable'          => 'no',
+			'_virtual'               => 'no',
+			'_regular_price'         => $price,
+			'_sale_price'            => $sale_price,
+			'_featured'              => 'no',
+			'_weight'                => '',
+			'_length'                => '',
+			'_width'                 => '',
+			'_height'                => '',
+			'_sku'                   => $product_entity->getSku() ?: str_replace( ' ', '_', strtolower( (string) $product_entity->getTitle() ) ),
+			'_sale_price_dates_from' => '',
+			'_sale_price_dates_to'   => '',
+			'_price'                 => $price,
+			'_backorders'            => 'no',
+		);
+		if ( ProductTypeEnum::TYPE_DIGITAL === $product_entity->getType() ) {
+			$meta_data['_downloadable'] = 'yes';
+			$meta_data['_virtual']      = 'yes';
+		}
+		if ( $product_entity->getShipping() ) {
+			$meta_data['_weight'] = $product_entity->getShipping()->getWeight();
+			$meta_data['_length'] = $product_entity->getShipping()->getLength();
+			$meta_data['_width']  = $product_entity->getShipping()->getWidth();
+			$meta_data['_height'] = $product_entity->getShipping()->getHeight();
+		}
+		foreach ( $meta_data as $meta_key => $meta_value ) {
+			$this->get_wp_wrapper()->update_post_meta( $product_id, $meta_key, $meta_value );
 		}
 
-		$this->get_wp_wrapper()->update_post_meta( $product_id, '_product_image_gallery', implode( ',', $gallery_ids ) );
+		return $this;
 	}
 
 	/**
@@ -548,23 +592,25 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	 * @return bool
 	 * @codeCoverageIgnore
 	 */
-	protected function download_image( $local_path, $url ) {
-		if ( is_file( $local_path ) && ! is_writable( $local_path ) ) {
-			return false;
-		}
-		if ( ! is_writable( dirname( $local_path ) ) ) {
+	private function download_image( $local_path, $url ) {
+		if ( is_file( $local_path ) && ! wp_is_writable( $local_path ) ) {
 			return false;
 		}
 
+		if ( ! wp_is_writable( dirname( $local_path ) ) ) {
+			return false;
+		}
+
+		$status = true;
 		try {
 			$this->get_payments_api_client()->getHttpClient()->download( $url, $local_path );
 		} catch ( \Exception $exception ) {
-			return false;
+			$status = false;
 		} catch ( \Error $error ) {
-			return false;
+			$status = false;
 		}
 
-		return true;
+		return $status;
 	}
 
 	/**
@@ -574,8 +620,8 @@ class WC_Payever_Synchronization_Action_Handler_UpdateProduct implements ActionH
 	 *
 	 * @return int
 	 */
-	protected function get_attribute_id_by_name( $name ) {
-		$wpdb = $this->get_wpdb();
+	private function get_attribute_id_by_name( $name ) {
+		$wpdb         = $this->get_wpdb();
 		$attribute_id = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT attribute_id FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name LIKE %s",

@@ -1,5 +1,8 @@
 <?php
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Plugin_Registry_Info_Provider' ) ) {
+
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Plugin_Registry_Info_Provider' ) ) {
 	return;
 }
 
@@ -55,7 +58,7 @@ class WC_Payever_Plugin_Registry_Info_Provider implements PluginRegistryInfoProv
 	 * @inheritDoc
 	 */
 	public function getCommandEndpoint() {
-		return WC()->api_request_url( 'execute_commands' );
+		return WC()->api_request_url( 'payever_execute_commands' );
 	}
 
 	/**

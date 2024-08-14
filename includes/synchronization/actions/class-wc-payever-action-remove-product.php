@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_Handler_RemoveProduct' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Synchronization_Action_Handler_RemoveProduct' ) ) {
 	return;
 }
 
@@ -15,15 +17,16 @@ use Psr\Log\LoggerInterface;
 class WC_Payever_Synchronization_Action_Handler_RemoveProduct implements ActionHandlerInterface, LoggerAwareInterface {
 
 	use WC_Payever_WP_Wrapper_Trait;
+	use WC_Payever_Helper_Trait;
 
 	/** @var LoggerInterface */
-	protected $_logger;
+	private $logger;
 
 	/**
 	 * @inheritDoc
 	 */
 	public function setLogger( LoggerInterface $logger ) {
-		$this->_logger = $logger;
+		$this->logger = $logger;
 	}
 
 	/**
@@ -35,30 +38,26 @@ class WC_Payever_Synchronization_Action_Handler_RemoveProduct implements ActionH
 
 	/**
 	 * @inheritdoc
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
 	public function handle( ActionPayload $action_payload, ActionResult $action_result ) {
 		/** @var ProductRemovedRequestEntity $productRemovedEntity */
 		$productRemovedEntity = $action_payload->getPayloadEntity();
 		$sku                  = $productRemovedEntity->getSku();
 
-		$this->_logger->info( sprintf( 'Product will be removed SKU=%s', $sku ) );
+		$this->logger->info( sprintf( 'Product will be removed SKU=%s', $sku ) );
 
-		$wc_product_id = $this->get_wp_wrapper()->wc_get_product_id_by_sku( $sku ) ?:
-			WC_Payever_Helper::instance()->get_product_variation_id_by_sku( $sku );
-		if ( ! $wc_product_id ) {
-			throw new \UnexpectedValueException( sprintf( 'Product not found by SKU=%s', $sku ) );
+		$product_id = $this->get_wp_wrapper()->wc_get_product_id_by_sku( $sku ) ?:
+			$this->get_helper()->get_product_variation_id_by_sku( $sku );
+		if ( ! $product_id ) {
+			throw new \UnexpectedValueException( sprintf( 'Product not found by SKU=%s', esc_html( $sku ) ) );
 		}
 
-		if ( $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$wc_product = $this->get_wp_wrapper()->wc_get_product( $wc_product_id );
-			$wc_product->delete();
-		} else {
-			$this->get_wp_wrapper()->wp_trash_post( $wc_product_id );
+		$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
+		if ( $product ) {
+			$product->delete();
+
+			$action_result->incrementDeleted();
+			$this->logger->info( sprintf( 'Product SKU=%s has been removed', $sku ) );
 		}
-
-		$action_result->incrementDeleted();
-
-		$this->_logger->info( sprintf( 'Product SKU=%s has been removed', $sku ) );
 	}
 }

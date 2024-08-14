@@ -30,3 +30,13 @@ input[idr*=payment_method_payever] {
 .payment_method_payever_stripe {
     clear: both;
 }
+
+span.payever-payment-item {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+span.payever-payment-item img {
+    margin-right: 22px;
+}

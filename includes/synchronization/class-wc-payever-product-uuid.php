@@ -1,6 +1,10 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Product_Uuid' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( class_exists( 'WC_Payever_Product_Uuid' ) ) {
 	return;
 }
 

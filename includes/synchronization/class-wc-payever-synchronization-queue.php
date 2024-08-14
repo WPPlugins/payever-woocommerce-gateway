@@ -1,6 +1,10 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Queue' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( class_exists( 'WC_Payever_Synchronization_Queue' ) ) {
 	return;
 }
 
@@ -23,7 +27,7 @@ class WC_Payever_Synchronization_Queue {
 			array(
 				'action'    => $action,
 				'direction' => $direction,
-				'payload'   => $payload instanceof MessageEntity ? \json_encode( $payload->toArray() ) : $payload,
+				'payload'   => $payload instanceof MessageEntity ? \wp_json_encode( $payload->toArray() ) : $payload,
 				'attempts'  => 0,
 			)
 		);

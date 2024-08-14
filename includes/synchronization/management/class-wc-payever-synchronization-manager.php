@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Manager' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Synchronization_Manager' ) ) {
 	return;
 }
 
@@ -46,7 +48,6 @@ class WC_Payever_Synchronization_Manager {
 	 * @param string $action
 	 * @param string $direction
 	 * @param string $payload
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
 	public function handle_action( $action, $direction, $payload ) {
 		$this->clean_messages();
@@ -55,11 +56,11 @@ class WC_Payever_Synchronization_Manager {
 		}
 
 		try {
-			if ( ! $this->is_instant_mode && $this->get_helper_wrapper()->is_products_sync_cron_mode() ) {
+			if ( ! $this->is_instant_mode && $this->get_helper()->is_products_sync_cron_mode() ) {
 				$this->get_sync_queue_manager()->enqueue_action( $action, $direction, $payload );
 			} elseif ( DirectionEnum::INWARD === $direction ) {
 				$this->get_bidirectional_action_processor()->processInwardAction( $action, $payload );
-			} else {
+			} elseif ( DirectionEnum::OUTWARD === $direction ) {
 				try {
 					$this->get_bidirectional_action_processor()->processOutwardAction( $action, $payload );
 				} catch ( \Exception $exception ) {

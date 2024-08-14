@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_Handler_SetInventory' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Synchronization_Action_Handler_SetInventory' ) ) {
 	return;
 }
 

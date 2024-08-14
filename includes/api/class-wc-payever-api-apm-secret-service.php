@@ -1,5 +1,8 @@
 <?php
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Api_Apm_Secret_Service' ) ) {
+
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Api_Apm_Secret_Service' ) ) {
 	return;
 }
 
@@ -13,11 +16,11 @@ class WC_Payever_Api_Apm_Secret_Service extends ApmSecretService {
 	 * @return string|null
 	 */
 	public function get() {
-		if ( get_option( WC_Payever_Helper::PAYEVER_ENVIRONMENT ) ) {
-			return get_option( WC_Payever_Helper::PAYEVER_APM_SECRET_SANDBOX ) ?: null;
+		if ( $this->get_wp_wrapper()->get_option( WC_Payever_Helper::PAYEVER_ENVIRONMENT ) ) {
+			return $this->get_wp_wrapper()->get_option( WC_Payever_Helper::PAYEVER_APM_SECRET_SANDBOX ) ?: null;
 		}
 
-		return get_option( WC_Payever_Helper::PAYEVER_APM_SECRET_LIVE ) ?: null;
+		return $this->get_wp_wrapper()->get_option( WC_Payever_Helper::PAYEVER_APM_SECRET_LIVE ) ?: null;
 	}
 
 	/**
@@ -31,11 +34,11 @@ class WC_Payever_Api_Apm_Secret_Service extends ApmSecretService {
 		}
 
 		$pathKey = WC_Payever_Helper::PAYEVER_APM_SECRET_LIVE;
-		if ( get_option( WC_Payever_Helper::PAYEVER_ENVIRONMENT ) ) {
+		if ( $this->get_wp_wrapper()->get_option( WC_Payever_Helper::PAYEVER_ENVIRONMENT ) ) {
 			$pathKey = WC_Payever_Helper::PAYEVER_APM_SECRET_SANDBOX;
 		}
 
-		update_option( $pathKey, $apmSecret );
+		$this->get_wp_wrapper()->update_option( $pathKey, $apmSecret );
 
 		return $result;
 	}

@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Export_Products' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Export_Products' ) ) {
 	return;
 }
 
@@ -12,10 +14,10 @@ class WC_Payever_Export_Products implements ProductsIteratorInterface {
 	use WC_Payever_Export_Products_Transformer_Trait;
 
 	/** @var ArrayIterator */
-	protected $products_iterator;
+	private $products_iterator;
 
 	/** @var int  */
-	protected $position = 0;
+	private $position = 0;
 
 	/**
 	 * @param array $wc_products
@@ -36,13 +38,15 @@ class WC_Payever_Export_Products implements ProductsIteratorInterface {
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function next() {
-		$this->position ++;
+		++$this->position;
 	}
 
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function key() {
 		return $this->position;
 	}
@@ -50,6 +54,7 @@ class WC_Payever_Export_Products implements ProductsIteratorInterface {
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function valid() {
 		return isset( $this->products_iterator[ $this->key() ] );
 	}
@@ -57,6 +62,7 @@ class WC_Payever_Export_Products implements ProductsIteratorInterface {
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function rewind() {
 		$this->position = 0;
 	}

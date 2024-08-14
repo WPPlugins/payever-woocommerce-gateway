@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Export_Manager' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Export_Manager' ) ) {
 	return;
 }
 
@@ -136,58 +138,23 @@ class WC_Payever_Export_Manager {
 	 * @param int $limit
 	 * @param null $offset
 	 * @return array|object|stdClass|null
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	private function get_products( $limit, $offset = null ) {
-		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$args = array(
-				'limit' => $limit,
-				'type'  => array(
-					'simple',
-					'external',
-					'variable',
-					'downloadable',
-					'virtual',
-				),
-			);
-			if ( $offset ) {
-				$args['page'] = $offset;
-			}
-
-			return $this->get_wp_wrapper()->wc_get_products( $args );
-		}
-		// phpcs:disable WordPress.DB.PreparedSQL
-		// @codeCoverageIgnoreStart
-		$tableName = $this->get_wpdb()->posts;
-		$query = "SELECT id
-				FROM $tableName AS posts
-				WHERE posts.post_type = 'product'
-				AND posts.post_parent = 0";
-		if ( $limit > 0 ) {
-			$query .= " LIMIT {$limit}";
-			if ( $offset ) {
-				$query .= " OFFSET {$offset}";
-			}
-			$rows   = $this->get_wpdb()->get_results( $query );
-			$result = array();
-			if ( is_array( $rows ) ) {
-				foreach ( $rows as $row ) {
-					if ( is_object( $row ) && property_exists( $row, 'id' ) ) {
-						$result[] = wc_get_product( $row->id );
-					}
-				}
-			}
-
-			return $result;
-		}
-		$result = $this->get_wpdb()->get_results( $query );
-		// phpcs:enable WordPress.DB.PreparedSQL
-		if ( ! $result ) {
-			$result = array();
+		$args = array(
+			'limit' => $limit,
+			'type'  => array(
+				'simple',
+				'external',
+				'variable',
+				'downloadable',
+				'virtual',
+			),
+		);
+		if ( $offset ) {
+			$args['page'] = $offset;
 		}
 
-		return $result;
-		// @codeCoverageIgnoreEnd
+		return $this->get_wp_wrapper()->wc_get_products( $args );
 	}
 
 	/**
@@ -195,14 +162,6 @@ class WC_Payever_Export_Manager {
 	 * @return bool
 	 */
 	private function need_send_stock( $product ) {
-		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			return $product->get_manage_stock()
-				|| $product->get_stock_status() == 'outofstock';
-		}
-
-		// @codeCoverageIgnoreStart
-		return $this->get_wp_wrapper()->get_post_field( '_manage_stock', $product->id, 'db' ) === 'yes'
-			|| $this->get_wp_wrapper()->get_post_field( '_stock_status', $product->id, 'db' ) === 'outofstock';
-		// @codeCoverageIgnoreEnd
+		return $product->get_manage_stock() || 'outofstock' === $product->get_stock_status();
 	}
 }

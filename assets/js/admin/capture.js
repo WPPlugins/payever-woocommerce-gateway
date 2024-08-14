@@ -1,173 +1,193 @@
-jQuery(function( $ ) {
-    'use strict';
+jQuery(
+	function($) {
+		'use strict';
 
-    var payever_wc_capture = {
-        init: function() {
-            var me = this;
+		const payever_wc_capture = {
+			init: function () {
+				this.cacheElements();
+				this.checkCaptureAllowed();
+				this.bindEvents();
+			},
 
-            var isAllowedAmount = !($('#capture_amount').attr('disabled') == 'disabled' ?? false);
-            var isAllowedQty = false;
-            $('.payever-partial-item-qty.payever-capture-action .qty-input').each(function() {
-                isAllowedQty = !($(this).attr('disabled') == 'disabled' ?? false);
-            });
-            $('div.wc-payever-capture').appendTo('#woocommerce-order-items .inside');
-            $('#woocommerce-order-items').on('click', 'button.wc-payever-capture-button', this.partialCaptureShow);
-            $('#woocommerce-order-items').on('click', 'button.payever-capture-action', this.doCapture);
-            $('#woocommerce-order-items').on('change keyup', '.payever-partial-item-qty.payever-capture-action .qty-input', function(e) {
-                /**
-                 * Disable / Enable capture amount field if qty typed
-                 */
-                if ($(this).val() > 0) {
-                    $('#capture_amount').attr('disabled', true);
-                } else {
-                    var valueFlag = false;
-                    $('.payever-partial-item-qty.payever-capture-action .qty-input').each(function() {
-                        if ($(this).val() > 0) {
-                            valueFlag = true;
-                        }
-                    });
-                    if (!valueFlag && isAllowedAmount) {
-                        $('#capture_amount').removeAttr('disabled');
-                    }
-                }
-                /** End */
+			cacheElements: function () {
+				this.payeverCapture    = $( 'div.wc-payever-capture' );
+				this.$captureAmount    = $( '#capture_amount' );
+				this.$qtyInputs        = $( '.payever-partial-item-qty.payever-capture-action .qty-input' );
+				this.$captureActionBtn = $( 'button.payever-capture-action' );
+			},
 
-                var cost = 0,
-                    formattedAmount = '';
+			checkCaptureAllowed: function () {
+				this.isAllowedAmount = ! this.$captureAmount.is( ':disabled' );
+				this.isAllowedQty    = this.$qtyInputs.filter( ':not(:disabled)' ).length > 0;
+				this.toggleCaptureAmount();
+			},
 
-                $.each($('.payever-partial-item-qty.payever-capture-action .qty-input'), function (key, element) {
-                    cost += $(element).attr('data-item-cost') * $(element).val()
-                });
+			toggleCaptureAmount: function () {
+				const hasQtyValue = this.$qtyInputs.filter(
+					function () {
+						return $( this ).val() > 0;
+					}
+				).length > 0;
 
-                if (cost) {
-                    $('button.payever-capture-action').removeAttr('disabled');
-                } else {
-                    $('button.payever-capture-action').attr('disabled', 'disabled');
-                }
-                formattedAmount = me.formatting(cost);
-                $('button .capture-amount .amount').text(formattedAmount);
-                $('#capture_amount').val(formattedAmount);
-            });
-            $('#woocommerce-order-items').on('click', 'button.cancel-action', this.hideQty);
-            $('div.wc-payever-capture').on('change keyup', '#capture_amount', function(e) {
+				this.$captureAmount.prop( 'disabled', hasQtyValue || ! this.isAllowedAmount );
+			},
 
-                /**
-                 * Disable / Enable qty inputs if amount typed
-                 */
-                if ($(this).val()) {
-                    $('.payever-capture-action input.qty-input').val(0);
-                    $('.payever-capture-action input.qty-input').attr('disabled', true);
-                } else if(isAllowedQty) {
-                    $('.payever-capture-action input.qty-input').removeAttr('disabled');
-                }
-                /** End */
+			bindEvents: function () {
+				$( '#woocommerce-order-items' )
+					.on( 'click', 'button.wc-payever-capture-button', this.partialCaptureShow.bind( this ) )
+					.on( 'click', 'button.payever-capture-action', this.doCapture.bind( this ) )
+					.on( 'change keyup', '.payever-partial-item-qty.payever-capture-action .qty-input', this.handleQtyChange.bind( this ) )
+					.on( 'click', 'button.cancel-action', this.hideQty.bind( this ) );
 
-                var total;
-                total = accounting.unformat($(this).val(), woocommerce_admin.mon_decimal_point);
-                if (total) {
-                    $('button.payever-capture-action').removeAttr('disabled');
-                } else {
-                    $('button.payever-capture-action').attr('disabled', 'disabled');
-                }
-                return $('button .capture-amount .amount').text(me.formatting(total));
-            });
+				this.payeverCapture.appendTo( '#woocommerce-order-items .inside' );
+				this.payeverCapture.on( 'change keyup', '#capture_amount', this.handleCaptureAmountChange.bind( this ) );
 
-            $('#wc_shipping_provider').on('change click',function (event) {
-                if ($(this).val() === '') {
-                    $('#provider_custom_row').show();
-                    $('#tracking_url_row').show();
-                } else {
-                    $('#provider_custom_row').hide();
-                    $('#tracking_url_row').hide();
-                    $('#wc_shipping_provider_custom').val($(this).val());
-                }
-            });
+				$( '#wc_shipping_provider' ).on(
+					'change click',
+					function () {
+						const value = $( this ).val();
+						$( '#provider_custom_row, #tracking_url_row' ).toggle( value === '' );
+						$( '#wc_shipping_provider_custom' ).val( value === '' ? '' : value );
+					}
+				);
 
-            $('#wc_shipping_provider, #wc_tracking_number').on('change keypress', function () {
-                var provider = $('#wc_shipping_provider').val();
+				$( '#wc_shipping_provider, #wc_tracking_number' ).on( 'change keypress', this.handleShippingChange.bind( this ) );
+			},
 
-                if (provider !== '') {
-                    var url = $('#wc_shipping_provider option:selected').data('url');
-                    var tracking_url = url.replace('%1$s', $('#wc_tracking_number').val());
+			handleQtyChange: function () {
+				this.toggleCaptureAmount();
+				this.updateCapturedAmount();
+				this.toggleCaptureActionBtn();
+			},
 
-                    $('#wc_tracking_url').val(tracking_url);
-                }
-            });
-        },
-        formatting: function(cost) {
-            return accounting.formatMoney(cost, {
-                symbol: woocommerce_admin_meta_boxes.currency_format_symbol,
-                decimal: woocommerce_admin_meta_boxes.currency_format_decimal_sep,
-                thousand: woocommerce_admin_meta_boxes.currency_format_thousand_sep,
-                precision: woocommerce_admin_meta_boxes.currency_format_num_decimals,
-                format: woocommerce_admin_meta_boxes.currency_format
-            });
-        },
+			handleShippingChange: function () {
+				const providerValue = $( '#wc_shipping_provider' ).val();
+				$( '#provider_custom_row, #tracking_url_row' ).toggle( providerValue === '' );
 
-        hideQty: function() {
-            $('.payever-partial-item-qty.payever-capture-action .qty-input').hide();
-        },
+				if (providerValue !== '') {
+					const url          = $( '#wc_shipping_provider option:selected' ).data( 'url' );
+					const tracking_url = url.replace( '%1$s', $( '#wc_tracking_number' ).val() );
+					$( '#wc_tracking_url' ).val( tracking_url );
+				}
+			},
 
-        /**
-         * Partial capture functionality
-         */
-        partialCaptureShow: function() {
-            $('div.wc-payever-capture').slideDown();
-            $('.payever-partial-item-qty.payever-capture-action .qty-input').show();
-            $('div.wc-order-data-row-toggle').not('div.wc-payever-capture').slideUp();
-            $('div.wc-order-totals-items').slideUp();
-        },
+			handleCaptureAmountChange: function () {
+				const captureAmountVal    = this.$captureAmount.val();
+				const qtyInputs           = $( '.payever-capture-action input.qty-input' );
+				const captureAmountAmount = $( 'button .capture-amount .amount' );
 
-        doCapture: function() {
-            var data = {
-                    action: 'payever_capture_item',
-                    order_id: woocommerce_admin_meta_boxes.post_id,
-                    items: [],
-                    amount: accounting.unformat($('#capture_amount').val(), woocommerce_admin.mon_decimal_point),
-                    comment: $('#capture_comment').val(),
-                    tracking_number: $('#wc_tracking_number').val(),
-                    tracking_url: $('#wc_tracking_url').val(),
-                    shipping_provider: $('#wc_shipping_provider_custom').val(),
-                    shipping_date: $('#wc_shipping_date').val()
-                };
+				if (captureAmountVal) {
+					qtyInputs.val( 0 ).prop( 'disabled', true );
+				} else if (this.isAllowedQty) {
+					qtyInputs.prop( 'disabled', false );
+				}
 
-            $.each($('.payever-partial-item-qty.payever-capture-action .qty-input'), function (key, value) {
-                var element = $(value),
-                    itemId = element.attr('data-item-id'),
-                    qty = element.val();
+				const totalAmount = accounting.unformat( captureAmountVal, woocommerce_admin.mon_decimal_point );
+				this.$captureActionBtn.prop( 'disabled', ! totalAmount );
+				captureAmountAmount.text( this.formatting( totalAmount ) );
+			},
 
-                if (itemId && qty > 0) {
-                    data.items.push({
-                        item_id: itemId,
-                        qty: qty
-                    })
-                }
-            });
+			updateCapturedAmount: function () {
+				const cost            = this.calculateCost();
+				const formattedAmount = this.formatting( cost );
 
-            $('#woocommerce-order-items').block({
-                message: null,
-                overlayCSS: {
-                    background: '#fff',
-                    opacity: 0.46
-                }
-            });
+				$( '.capture-amount .amount' ).text( formattedAmount );
+				this.$captureAmount.val( formattedAmount );
+			},
 
-            $.ajax({
-                url: woocommerce_admin_meta_boxes.ajax_url,
-                data: data,
-                type: 'POST',
-                dataType: 'json'
-            }).done(function( response ) {
-                if ( true === response.success ) {
-                    window.location.reload();
-                } else {
-                    window.alert( response.data.error );
-                }
-            }).always(function () {
-                $('#woocommerce-order-items').unblock();
-            })
-        },
-    }
+			calculateCost: function () {
+				let cost = 0;
+				this.$qtyInputs.each(
+					function () {
+						cost += $( this ).attr( 'data-item-cost' ) * $( this ).val();
+					}
+				);
+				return cost;
+			},
 
-    payever_wc_capture.init();
-});
+			toggleCaptureActionBtn: function () {
+				this.$captureActionBtn.prop( 'disabled', this.calculateCost() === 0 );
+			},
+
+			formatting: function (cost) {
+				return accounting.formatMoney(
+					cost,
+					{
+						symbol: woocommerce_admin_meta_boxes.currency_format_symbol,
+						decimal: woocommerce_admin_meta_boxes.currency_format_decimal_sep,
+						thousand: woocommerce_admin_meta_boxes.currency_format_thousand_sep,
+						precision: woocommerce_admin_meta_boxes.currency_format_num_decimals,
+						format: woocommerce_admin_meta_boxes.currency_format
+					}
+				);
+			},
+
+			hideQty: function () {
+				this.$qtyInputs.hide();
+			},
+
+			partialCaptureShow: function () {
+				this.payeverCapture.slideDown();
+				this.$qtyInputs.show();
+				$( 'div.wc-order-data-row-toggle' ).not( 'div.wc-payever-capture' ).slideUp();
+				$( 'div.wc-order-totals-items' ).slideUp();
+			},
+
+			doCapture: function () {
+				const data = {
+					action: 'payever_capture_item',
+					nonce: woocommerce_admin_meta_boxes.payever_capture_item_nonce,
+					order_id: woocommerce_admin_meta_boxes.post_id,
+					items: [],
+					amount: accounting.unformat( this.$captureAmount.val(), woocommerce_admin.mon_decimal_point ),
+					comment: $( '#capture_comment' ).val(),
+					tracking_number: $( '#wc_tracking_number' ).val(),
+					tracking_url: $( '#wc_tracking_url' ).val(),
+					shipping_provider: $( '#wc_shipping_provider_custom' ).val(),
+					shipping_date: $( '#wc_shipping_date' ).val()
+				};
+
+				this.$qtyInputs.each(
+					function () {
+						const itemId = $( this ).attr( 'data-item-id' );
+						const qty    = $( this ).val();
+
+						if (itemId && qty > 0) {
+							data.items.push( { item_id: itemId, qty: qty } );
+						}
+					}
+				);
+
+				$( '#woocommerce-order-items' ).block(
+					{
+						message: null,
+						overlayCSS: { background: '#fff', opacity: 0.46 }
+					}
+				);
+
+				$.ajax(
+					{
+						url: woocommerce_admin_meta_boxes.ajax_url,
+						data: data,
+						type: 'POST',
+						dataType: 'json'
+					}
+				).done(
+					function (response) {
+						if (response.success) {
+							window.location.reload();
+						} else {
+							window.alert( response.data.error );
+						}
+					}
+				).always(
+					function () {
+						$( '#woocommerce-order-items' ).unblock();
+					}
+				);
+			},
+		};
+
+		payever_wc_capture.init();
+	}
+);

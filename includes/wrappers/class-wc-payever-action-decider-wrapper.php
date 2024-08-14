@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 use Payever\Sdk\Payments\Action\ActionDecider;
 use Payever\Sdk\Payments\Base\PaymentsApiClientInterface;
 

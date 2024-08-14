@@ -1,11 +1,15 @@
 <?php
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Fees' ) ) {
+
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Fees' ) ) {
 	return;
 }
 
 class WC_Payever_Fees {
 
 	use WC_Payever_WP_Wrapper_Trait;
+	use WC_Payever_Helper_Trait;
 
 	/** @var object */
 	public $current_gateway;
@@ -20,7 +24,7 @@ class WC_Payever_Fees {
 		$this->current_gateway             = null;
 		$this->current_extra_charge_amount = 0;
 
-		//Hooks & Filters
+		// Hooks & Filters
 		add_action( 'woocommerce_cart_calculate_fees', array( $this, 'calculate_order_totals' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts_frontend' ) );
 	}
@@ -48,9 +52,6 @@ class WC_Payever_Fees {
 	 *
 	 * @param double $totals
 	 * @return double
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	public function calculate_order_totals( $cart ) {
 		if ( ! defined( 'WOOCOMMERCE_CHECKOUT' ) ) {
@@ -62,22 +63,22 @@ class WC_Payever_Fees {
 			return false;
 		}
 
-		$subtotal       = $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.2.0', '>=' ) ? $cart->get_subtotal() : $cart->subtotal;
-		$shipping_total = $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.2.0', '>=' ) ? $cart->get_shipping_total() : $cart->shipping_total;
-		$shipping_tax   = $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.2.0', '>=' ) ? $cart->get_shipping_tax() : $cart->shipping_taxes[1];
+		$subtotal       = $cart->get_subtotal();
+		$shipping_total = $cart->get_shipping_total();
+		$shipping_tax   = $cart->get_shipping_tax();
 		$shipping       = $shipping_total + $shipping_tax;
 		$total          = $subtotal + $shipping - $cart->discount_cart - $cart->discount_cart_tax;
 
-		$this->current_gateway = $current_gateway; //Note: this is an object
+		$this->current_gateway = $current_gateway; // Note: this is an object
 
-		//Add charges to cart totals
-		$extra_charge_name = __( 'payever Fee', 'payever-woocommerce-gateway' );
-		$paymentData       = $this->get_wp_wrapper()->get_option( 'woocommerce_' . $current_gateway . '_settings' );
+		// Add charges to cart totals
+		$extra_charge_name   = __( 'payever Fee', 'payever-woocommerce-gateway' );
+		$payment_data        = $this->get_wp_wrapper()->get_option( 'woocommerce_' . $current_gateway . '_settings' );
 		$extra_charge_amount = 0;
-		if ( WC_Payever_Helper::instance()->is_payever_method( $current_gateway ) && 'no' == $paymentData['accept_fee'] ) {
-			$paymentData         = $this->get_wp_wrapper()->get_option( 'woocommerce_' . $current_gateway . '_settings' );
-			$fee                 = $paymentData['fee'];
-			$variable_fee        = $paymentData['variable_fee'];
+		if ( $this->get_helper()->is_payever_method( $current_gateway ) && 'no' === $payment_data['accept_fee'] ) {
+			$payment_data        = $this->get_wp_wrapper()->get_option( 'woocommerce_' . $current_gateway . '_settings' );
+			$fee                 = $payment_data['fee'];
+			$variable_fee        = $payment_data['variable_fee'];
 			$extra_charge_amount = $total * $variable_fee / 100 + $fee;
 		}
 
@@ -89,7 +90,7 @@ class WC_Payever_Fees {
 			$subtotal,
 			$current_gateway
 		);
-		$do_apply            = 0 != $extra_charge_amount;
+		$do_apply            = 0 !== $extra_charge_amount;
 		$do_apply            = $this->get_wp_wrapper()->apply_filters(
 			'woocommerce_wc_pf_apply',
 			$do_apply,
@@ -106,27 +107,38 @@ class WC_Payever_Fees {
 		);
 
 		if ( $do_apply ) {
-
-			$already_exists = false;
-			$fees           = $cart->get_fees();
-			$feeCount       = count( $fees );
-			for ( $i = 0; $i < $feeCount; $i ++ ) {
-				if ( 'payment-method-fee' == $fees[ $i ]->id ) {
-					$already_exists = true;
-					$fee_id         = $i;
-				}
-			}
-			//rounding down eg 4.165 to 4.16
-			$extra_charge_amount = round( $extra_charge_amount, 2, PHP_ROUND_HALF_DOWN );
-			if ( ! $already_exists ) {
-				$cart->add_fee( $extra_charge_name, $extra_charge_amount, $taxable );
-			} else {
-				$fees[ $fee_id ]->amount = $extra_charge_amount;
-			}
+			$extra_charge_amount = $this->apply_extra_charge(
+				$cart,
+				$extra_charge_amount,
+				$extra_charge_name,
+				$taxable
+			);
 		}
 
 		$this->current_extra_charge_amount = $extra_charge_amount;
 
 		return true;
+	}
+
+	private function apply_extra_charge( $cart, $extra_charge_amount, $extra_charge_name, $taxable ) {
+		$already_exists = false;
+		$fees           = $cart->get_fees();
+		$fee_count      = count( $fees );
+		for ( $i = 0; $i < $fee_count; $i++ ) {
+			if ( 'payment-method-fee' === $fees[ $i ]->id ) {
+				$already_exists = true;
+				$fee_id         = $i;
+			}
+		}
+		// rounding down eg 4.165 to 4.16
+		$extra_charge_amount = round( $extra_charge_amount, 2, PHP_ROUND_HALF_DOWN );
+		if ( ! $already_exists ) {
+			$cart->add_fee( $extra_charge_name, $extra_charge_amount, $taxable );
+
+			return $extra_charge_amount;
+		}
+		$fees[ $fee_id ]->amount = $extra_charge_amount;
+
+		return $extra_charge_amount;
 	}
 }

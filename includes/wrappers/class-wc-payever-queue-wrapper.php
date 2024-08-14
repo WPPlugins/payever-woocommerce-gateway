@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 
 class WC_Payever_Queue_Wrapper {
 

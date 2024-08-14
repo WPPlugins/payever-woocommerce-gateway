@@ -1,57 +1,73 @@
 <?php
 
-use Payever\Sdk\Payments\PaymentsApiClient;
-use Payever\Sdk\Payments\Http\RequestEntity\PaymentItemEntity;
-use Payever\Sdk\Payments\Http\RequestEntity\ShippingGoodsPaymentRequest;
-use Payever\Sdk\Payments\Http\RequestEntity\ShippingDetailsEntity;
-
 defined( 'ABSPATH' ) || exit;
 
-/**
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
- */
 class WC_Payever_Ajax {
 	use WC_Payever_WP_Wrapper_Trait;
-
-	/**
-	 * @var PaymentsApiClient
-	 */
-	private $payments_api_client;
-
-	/**
-	 * @var WC_Payever_Order_Wrapper
-	 */
-	private $order_wrapper;
-
-	/**
-	 * @var WC_Payever_Order_Total
-	 */
-	private $order_total_model;
+	use WC_Payever_Order_Totals_Trait;
+	use WC_Payever_Api_Shipping_Goods_Service_Trait;
+	use WC_Payever_Api_Refund_Service_Trait;
+	use WC_Payever_Api_Wrapper_Trait;
 
 	/**
 	 * Add actions
 	 */
 	public function __construct() {
-		add_action( 'wp_ajax_payever_capture_item', array( $this, 'capture_item' ) );
-		add_action( 'wp_ajax_payever_cancel_item', array( $this, 'cancel_item' ) );
+		$this->get_wp_wrapper()->add_action( 'wp_ajax_payever_capture_item', array( $this, 'capture_item' ) );
+		$this->get_wp_wrapper()->add_action( 'wp_ajax_payever_cancel_item', array( $this, 'cancel_item' ) );
 	}
 
 	/**
 	 * Payment capture action
+	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	public function capture_item() {
-		if ( empty( $_POST['items'] ) && ! empty( $_POST['amount'] ) ) {
-			/**
-			 * Capture by amount
-			 */
-			$this->capture_by_amount();
+		// @todo Add CSRF protection
+		$nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ) );
+
+		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_capture_item' ) ) {
+			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_capture_item nonce.', 'woocommerce-gateway-payever' ) );
+			exit;
+		}
+
+		$order_id          = isset( $_POST['order_id'] ) ? absint( wc_clean( wp_unslash( $_POST['order_id'] ) ) ) : 0; // WPCS: input var ok, CSRF ok.
+		$amount            = ! empty( $_POST['amount'] ) ? wc_clean( wp_unslash( $_POST['amount'] ) ) : false; // WPCS: input var ok, CSRF ok.
+		$items             = isset( $_POST['items'] ) ? (array) wc_clean( wp_unslash( $_POST['items'] ) ) : array(); // WPCS: input var ok, CSRF ok.
+		$comment           = isset( $_POST['comment'] ) ? wc_clean( wp_unslash( $_POST['comment'] ) ) : null; // WPCS: input var ok, CSRF ok.
+		$tracking_number   = isset( $_POST['tracking_number'] ) ? wc_clean( wp_unslash( $_POST['tracking_number'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$tracking_url      = isset( $_POST['tracking_url'] ) ? wc_clean( wp_unslash( $_POST['tracking_url'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$shipping_provider = isset( $_POST['shipping_provider'] ) ? wc_clean( wp_unslash( $_POST['shipping_provider'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$shipping_date     = isset( $_POST['shipping_date'] ) ? wc_clean( wp_unslash( $_POST['shipping_date'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+
+		$order = $this->get_wp_wrapper()->wc_get_order( $order_id );
+		if ( empty( $items ) && ! empty( $amount ) ) {
+			// Capture by amount
+			$this->capture_by_amount(
+				$order,
+				$amount,
+				$comment,
+				$tracking_number,
+				$tracking_url,
+				$shipping_provider,
+				$shipping_date
+			);
+
 			return;
 		}
-		/**
-		 * Capture by qty
-		 */
-		$this->capture_by_items();
+
+		// Capture by qty
+		$this->capture_by_items(
+			$order,
+			$items,
+			$comment,
+			$tracking_number,
+			$tracking_url,
+			$shipping_provider,
+			$shipping_date
+		);
 	}
 
 	/**
@@ -59,33 +75,29 @@ class WC_Payever_Ajax {
 	 *
 	 * @return void
 	 */
-	protected function capture_by_amount() {
-		$amount = $_POST['amount'] ? wc_clean( $_POST['amount'] ) : false;
-		$order_id = $_POST['order_id'] ? wc_clean( $_POST['order_id'] ) : false;
-		$comment = isset( $_POST['comment'] ) ? wc_clean( $_POST['comment'] ) : null;
-
+	private function capture_by_amount(
+		WC_Order $order,
+		$amount,
+		$comment,
+		$tracking_number,
+		$tracking_url,
+		$shipping_provider,
+		$shipping_date
+	) {
 		try {
-			if ( ! WC_Payever_Helper::instance()->is_allow_order_capture_by_amount( $order_id ) ) {
-				throw new \Exception( 'This capture method not allowed.' );
+			if ( ! $this->get_order_total_model()->is_allow_order_capture_by_amount( $order ) ) {
+				throw new \UnexpectedValueException( 'This capture method not allowed.' );
 			}
-			/**
-			 * Validate amount
-			 */
-			$this->validate_captured_amount( $amount, $order_id );
 
-			/**
-			 * Register requested amount per items
-			 */
-			$this->order_total_model->partial_capture( $amount, $order_id );
-
-			/**
-			 * Configure shipping request
-			 */
-			$shippingGoodsEntity = new ShippingGoodsPaymentRequest();
-			$this->set_shipping_information_from_post( $shippingGoodsEntity );
-			$shippingGoodsEntity
-				->setAmount( $amount )
-				->setReason( $comment );
+			$this->get_api_shipping_goods_service()->capture(
+				$order,
+				$amount,
+				$comment,
+				$tracking_number,
+				$tracking_url,
+				$shipping_provider,
+				$shipping_date
+			);
 		} catch ( \Exception $e ) {
 			wp_send_json_error(
 				array(
@@ -94,414 +106,67 @@ class WC_Payever_Ajax {
 			);
 			return;
 		}
-
-		$payment_id = get_post_meta( $order_id, WC_Payever_Gateway::PAYEVER_PAYMENT_ID, true );
-		try {
-			/**
-			 * get order
-			 */
-			$order = $this->get_order_wrapper()->get_wc_order( $order_id );
-
-			/**
-			 * Make shipping goods request by amount
-			 */
-			$response = $this->get_payments_api_client()->shippingGoodsPaymentRequest(
-				$payment_id,
-				$shippingGoodsEntity
-			);
-
-			if ( ! $response ) {
-				throw new \Exception( 'Something wrong. Please try bit later.' );
-			}
-
-			if ( $shippingGoodsEntity->getShippingDetails() ) {
-				$this->add_order_tracking( $order, $shippingGoodsEntity->getShippingDetails() );
-			}
-
-			/**
-			 * Add success note
-			 */
-			$this->get_order_wrapper()->add_order_note(
-				$order,
-				__(
-					'<p style="color: green;">Shipped ' . $this->get_wp_wrapper()->wc_price( $amount ) . ' successfully</p>', //phpcs:ignore
-					'payever-woocommerce-gateway'
-				)
-			);
-
-			set_transient(
-				'pe_lock_ship_' . $order_id,
-				$amount,
-				MINUTE_IN_SECONDS
-			);
-
-			wp_send_json_success();
-		} catch ( \Exception $e ) {
-			wp_send_json_error(
-				array(
-					'error' => $e->getMessage(),
-				)
-			);
-		}
 	}
-
-	/**
-	 * @param $amount
-	 * @param $orderId
-	 * @return bool
-	 * @throws Exception
-	 */
-	protected function validate_captured_amount( &$amount, $orderId ) {
-		if ( $amount <= 0 ) {
-			throw new Exception(
-				sprintf( 'Wrong amount %s value.', $amount )
-			);
-		}
-		$totals = $this->get_order_total_model()->get_totals( $orderId );
-		if ( $amount > $totals['available_capture'] ) {
-			$amount = $totals['available_capture'];
-		}
-		return true;
-	}
-
-	/**
-	 * @param ShippingGoodsPaymentRequest $shippingRequest
-	 * @return $this
-	 */
-	protected function set_shipping_information_from_post( $shippingRequest ) {
-		$tracking_number = apply_filters(
-			'pe_tracking_number',
-			isset( $_POST['tracking_number'] ) ? wc_clean( $_POST['tracking_number'] ) : ''
-		);
-
-		$tracking_url = apply_filters(
-			'pe_tracking_url',
-			isset( $_POST['tracking_url'] ) ? wc_clean( $_POST['tracking_url'] ) : ''
-		);
-
-		$shipping_provider = apply_filters(
-			'pe_shipping_provider',
-			isset( $_POST['shipping_provider'] ) ? wc_clean( $_POST['shipping_provider'] ) : ''
-		);
-
-		$shipping_date = apply_filters(
-			'pe_shipping_date',
-			isset( $_POST['shipping_date'] ) ? wc_clean( $_POST['shipping_date'] ) : ''
-		);
-		if ( ! empty( $tracking_number ) || ! empty( $tracking_url ) || ! empty( $shipping_provider ) ) {
-			$shipping_details = new ShippingDetailsEntity();
-			$shipping_details
-				->setTrackingNumber( $tracking_number )
-				->setTrackingUrl( $tracking_url )
-				->setShippingCarrier( $shipping_provider )
-				->setShippingDate( $shipping_date )
-				->setReturnCarrier( $shipping_provider )
-				->setReturnTrackingNumber( $tracking_number )
-				->setShippingMethod( $shipping_provider )
-				->setReturnTrackingUrl( $tracking_url );
-
-			$shippingRequest->setShippingDetails( $shipping_details );
-		}
-		return $this;
-	}
-
-	/**
-	 * @param $items
-	 * @param WC_Order $order
-	 * @return array
-	 * @throws Exception
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 */
-	protected function get_prepared_payment_items_data( $items, $order ) {
-		if ( count( $items ) === 0 ) {
-			throw new Exception(
-				'Amount doesn\'t match, for capture please use qty inputs inside each item.'
-			);
-		}
-		$result = array(
-			'items'        => array(),
-			'captured'     => 0.0,
-			'delivery_fee' => 0.0,
-			'payment_fee'  => 0.0,
-		);
-		foreach ( $items as $item ) {
-			$item_id  = $item['item_id'];
-			$quantity = $item['qty'];
-
-			/** @var WC_Order_Item $item */
-			$item        = $order->get_item( $item_id );
-			$order_item  = $this->get_order_total_model()->get_order_items( $order->get_id(), $item_id );
-
-			if ( is_a( $item, 'WC_Order_Item_Shipping' ) ) {
-				$result['delivery_fee'] = $order_item['unit_price'];
-				continue;
-			}
-			if ( is_a( $item, 'WC_Order_Item_Fee' ) ) {
-				$result['payment_fee'] = $order_item['unit_price'];
-				continue;
-			}
-
-			// Validate qty
-			if ( $quantity > $item->get_quantity() ||
-				( $quantity + $order_item['captured_qty'] ) > $item->get_quantity()
-			) {
-				throw new Exception( 'Qty is more than left qty.' );
-			}
-
-			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-				/** @var WC_Order_Item_Product $order_item */
-				$product_id = is_callable( array( $order_item, 'get_product_id' ) ) ? $order_item->get_product_id() : false; //phpcs:ignore
-			} else {
-				$product_id = isset( $order_item['product_id'] ) ? (int) $order_item['product_id'] : false;
-			}
-
-			$result['captured'] += $order_item['unit_price'] * $quantity;
-			$payment_entity = new PaymentItemEntity();
-			$payment_entity->setIdentifier( strval( $product_id ) )
-				->setName( $this->get_order_item_name( $item ) )
-				->setPrice( round( $order_item['unit_price'], 2 ) )
-				->setQuantity( $quantity );
-			$result['items'][] = $payment_entity;
-		}
-		return $result;
-	}
-
 
 	/**
 	 * Capture by items.
 	 *
 	 * @return void
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
-	protected function capture_by_items() {
-		$order_id   = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
-		$items      = isset( $_POST['items'] ) ? (array) $_POST['items'] : array();
-		$comment    = isset( $_POST['comment'] ) ? wc_clean( $_POST['comment'] ) : null;
-
-		$payment_id = $this->get_order_wrapper()->get_payment_id( $order_id );
-		$order      = $this->get_order_wrapper()->get_wc_order( $order_id );
+	private function capture_by_items(
+		WC_Order $order,
+		array $items,
+		$comment,
+		$tracking_number,
+		$tracking_url,
+		$shipping_provider,
+		$shipping_date
+	) {
 		try {
-			if ( ! WC_Payever_Helper::instance()->is_allow_order_capture_by_qty( $order_id ) ) {
-				throw new \Exception( 'This capture method not allowed.' );
-			}
-			// Calculate amount of selected items
-			$amount = $this->get_amount( $order_id, $items );
-
-			$this->validate_captured_amount( $amount, $order_id );
-			$itemsData = $this->get_prepared_payment_items_data( $items, $order );
-
-			// Shipping goods payment request
-			$shipping_goods_entity = new ShippingGoodsPaymentRequest();
-			$shipping_goods_entity
-				->setDeliveryFee( $itemsData['delivery_fee'] )
-				->setPaymentItems( $itemsData['items'] )
-				->setPaymentFee( $itemsData['payment_fee'] )
-				->setReason( $comment );
-
-			$this->set_shipping_information_from_post( $shipping_goods_entity );
-
-			$response = $this->get_payments_api_client()->shippingGoodsPaymentRequest(
-				$payment_id,
-				$shipping_goods_entity
-			);
-
-			if ( ! $response ) {
-				throw new \Exception( 'Something wrong. Please try bit later.' );
-			}
-			// Update item qty
-			$order_items = $this->get_order_total_model()->get_order_items( $order_id );
-			foreach ( $items as $item ) {
-				$item_id  = $item['item_id'];
-				$quantity = $item['qty'];
-
-				foreach ( $order_items as $key => $order_item ) {
-					if ( $item_id == $order_item['item_id'] ) {
-						$order_items[ $key ]['captured_qty'] += $quantity;
-					}
-				}
-			}
-			update_post_meta( $order_id, '_payever_order_items', $order_items );
-
-			// Save shipping information
-			if ( $shipping_goods_entity->getShippingDetails() ) {
-				$deliveryDetails = $shipping_goods_entity->getShippingDetails();
-				$this->add_order_tracking( $order, $deliveryDetails );
+			if ( ! $this->get_order_total_model()->is_allow_order_capture_by_qty( $order ) ) {
+				throw new \UnexpectedValueException( 'This capture method not allowed.' );
 			}
 
-			$this->get_order_wrapper()->add_order_note(
+			$this->validate_items_before_capture( $order, $items );
+			$this->get_api_shipping_goods_service()->capture_items(
 				$order,
-				__(
-					'<p style="color: green;">Shipped ' . $this->get_wp_wrapper()->wc_price( $itemsData['captured'] + $itemsData['delivery_fee'] + $itemsData['payment_fee'] ) . ' successfully</p>', //phpcs:ignore
-					'payever-woocommerce-gateway'
-				)
-			);
-
-			set_transient(
-				'pe_lock_ship_' . $order_id,
-				$itemsData['captured'] + $itemsData['delivery_fee'] + $itemsData['payment_fee'],
-				MINUTE_IN_SECONDS
+				$items,
+				$comment,
+				$tracking_number,
+				$tracking_url,
+				$shipping_provider,
+				$shipping_date
 			);
 
 			wp_send_json_success();
 		} catch ( Exception $exception ) {
 			wp_send_json_error( array( 'error' => $exception->getMessage() ) );
 		}
-	}
-
-	/**
-	 * @param WC_Order $order
-	 * @param ShippingDetailsEntity $deliveryDetails
-	 * @return $this
-	 */
-	protected function add_order_tracking( $order, $deliveryDetails ) {
-		update_post_meta( $order->get_id(), '_payever_tracking_number', $deliveryDetails->getTrackingNumber() );
-		update_post_meta( $order->get_id(), '_payever_tracking_url', $deliveryDetails->getTrackingUrl() );
-		update_post_meta( $order->get_id(), '_payever_shipping_provider', $deliveryDetails->getShippingCarrier() );
-		update_post_meta( $order->get_id(), '_payever_shipping_date', $deliveryDetails->getShippingDate() );
-
-		// Call WooCommerce Shipment Tracking if it's installed
-		if ( function_exists( 'wc_st_add_tracking_number' ) ) {
-			wc_st_add_tracking_number(
-				$order->get_id(),
-				$deliveryDetails->getTrackingNumber(),
-				$deliveryDetails->getShippingCarrier(),
-				$deliveryDetails->getShippingDate(),
-				$deliveryDetails->getTrackingUrl()
-			);
-		}
-
-		// Call `pe_add_tracking` action
-		do_action(
-			'pe_add_tracking_data',
-			$order,
-			$deliveryDetails->getTrackingNumber(),
-			$deliveryDetails->getShippingCarrier(),
-			$deliveryDetails->getShippingDate(),
-			$deliveryDetails->getTrackingUrl()
-		);
-		return $this;
-	}
-
-	/**
-	 * @param $items
-	 * @param $order_id
-	 * @return bool
-	 * @throws Exception
-	 */
-	protected function validate_items_before_cancel( $items, $order_id ) {
-		if ( 0 === count( $items ) ) {
-			throw new Exception(
-				'Amount doesn\'t match, for cancel please use qty inputs inside each item.'
-			);
-		}
-
-		$totals = $this->get_order_total_model()->get_totals( $order_id );
-		$amount = $this->get_amount( $order_id, $items );
-		if ( $amount > $totals['available_cancel']
-			|| round( $totals['cancelled'] + $amount, 2 ) > $totals['available_cancel']
-		) {
-			throw new Exception( 'Cancel amount is higher than order remaining amount.' );
-		}
-		return true;
 	}
 
 	/**
 	 * Cancel action.
 	 *
 	 * @return void
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
 	public function cancel_item() {
-		$order_id  = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
-		$items     = isset( $_POST['items'] ) ? (array) $_POST['items'] : array();
-		$payment_id = $this->get_order_wrapper()->get_payment_id( $order_id );
-		$order      = $this->get_order_wrapper()->get_wc_order( $order_id );
+		// @todo Add CSRF protection
+		$nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ) );
+
+		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_cancel_item' ) ) {
+			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_cancel_item nonce.', 'woocommerce-gateway-payever' ) );
+			exit;
+		}
+
+		$order_id   = isset( $_POST['order_id'] ) ? absint( wc_clean( wp_unslash( $_POST['order_id'] ) ) ) : 0; // WPCS: input var ok, CSRF ok.
+		$items      = isset( $_POST['items'] ) ? (array) wc_clean( wp_unslash( $_POST['items'] ) ) : array(); // WPCS: input var ok, CSRF ok.
+		$order      = $this->get_wp_wrapper()->wc_get_order( $order_id );
 
 		try {
-			$this->validate_items_before_cancel( $items, $order_id );
-			$payment_items = array();
-			$cancelled     = 0.0;
-			$delivery_fee  = 0.0;
-			foreach ( $items as $item ) {
-				$item_id  = $item['item_id'];
-				$quantity = $item['qty'];
-
-				/** @var WC_Order_Item $item */
-				$item        = $order->get_item( $item_id );
-				$order_item  = $this->get_order_total_model()->get_order_items( $order_id, $item_id );
-
-				if ( is_a( $item, 'WC_Order_Item_Shipping' ) ) {
-					$delivery_fee = $order_item['unit_price'];
-					continue;
-				}
-
-				if ( $quantity > $item->get_quantity() ||
-					( $quantity + $order_item['cancelled_qty'] ) > $item->get_quantity()
-				) {
-					throw new Exception( 'Qty is more than left qty.' );
-				}
-
-				if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-					/** @var WC_Order_Item_Product $order_item */
-					$product_id = is_callable( array( $order_item, 'get_product_id' ) ) ? $order_item->get_product_id() : false; //phpcs:ignore
-				} else {
-					$product_id = isset( $order_item['product_id'] ) ? (int) $order_item['product_id'] : false;
-				}
-
-				$cancelled += $order_item['unit_price'] * $quantity;
-				$payment_entity = new PaymentItemEntity();
-				$payment_entity->setIdentifier( strval( $product_id ) )
-							->setName( $this->get_order_item_name( $item ) )
-							->setPrice( round( $order_item['unit_price'], 2 ) )
-							->setQuantity( $quantity );
-
-				$payment_items[] = $payment_entity;
-			}
-
-			// Cancel payment request
-			$response = $this->get_payments_api_client()->cancelItemsPaymentRequest(
-				$payment_id,
-				$payment_items,
-				$delivery_fee
-			);
-			if ( ! $response ) {
-				return;
-			}
-			// Update item qty
-			$order_items = $this->get_order_total_model()->get_order_items( $order_id );
-			foreach ( $items as $item ) {
-				$item_id  = $item['item_id'];
-				$quantity = $item['qty'];
-
-				foreach ( $order_items as $key => $order_item ) {
-					if ( $item_id == $order_item['item_id'] ) {
-						$order_items[ $key ]['cancelled_qty'] += $quantity;
-					}
-				}
-
-				update_post_meta( $order_id, '_payever_order_items', $order_items );
-			}
-
-			$this->get_order_wrapper()->add_order_note(
+			$this->validate_items_before_cancel( $order, $items );
+			$this->get_api_refund_service()->cancel_items(
 				$order,
-				__(
-					'<p style="color: green;">Cancelled ' . $this->get_wp_wrapper()->wc_price( $cancelled + $delivery_fee ) . ' successfully</p>', //phpcs:ignore
-					'payever-woocommerce-gateway'
-				)
-			);
-
-			set_transient(
-				'pe_lock_cancel_' . $order_id,
-				$cancelled + $delivery_fee,
-				MINUTE_IN_SECONDS
+				$items
 			);
 
 			wp_send_json_success();
@@ -511,77 +176,76 @@ class WC_Payever_Ajax {
 	}
 
 	/**
-	 * Calculate amount of selected items including taxes.
+	 * Validate items qty and amount before capture.
 	 *
-	 * @param mixed $order_id
+	 * @param WC_Order $order
 	 * @param array $items
-	 *
-	 * @return float|int
-	 * @throws Exception
+	 * @throws InvalidArgumentException
+	 * @throws UnexpectedValueException
 	 */
-	private function get_amount( $order_id, $items ) {
-		$amount = 0.0;
+	private function validate_items_before_capture( WC_Order $order, array $items ) {
+		if ( 0 === count( $items ) ) {
+			throw new \InvalidArgumentException(
+				'Amount doesn\'t match, for cancel please use qty inputs inside each item.'
+			);
+		}
 
+		$amount = 0;
+
+		// Validate available quantities
 		foreach ( $items as $item ) {
-			$item_id  = $item['item_id'];
-			$quantity = $item['qty'];
-
-			$item = $this->get_order_total_model()->get_order_items( $order_id, $item_id );
-			if ( ! $item ) {
-				throw new Exception( 'Unable to get order item ' . $item_id );
+			$item_id    = $item['item_id'];
+			$quantity   = $item['qty'];
+			$order_item = $this->get_order_total_model()->get_order_item( $order, $item_id );
+			if ( $quantity + $order_item['captured_qty'] > $order_item['qty'] ) {
+				throw new \InvalidArgumentException( 'Qty is more than left qty.' );
 			}
 
-			$amount += $item['unit_price'] * $quantity;
+			// Calculate amount
+			$amount += $quantity * $order_item['unit_price'];
 		}
 
-		return $amount;
+		// Validate available amount
+		$totals = $this->get_order_total_model()->get_totals( $order );
+		if ( $amount > $totals['available_capture'] ) {
+			throw new \UnexpectedValueException( 'Capture amount is higher than order remaining amount.' );
+		}
 	}
 
 	/**
-	 * @param WC_Order_Item $order_item
+	 * Validate items qty and amount before cancel.
 	 *
-	 * @return string
-	 * @SuppressWarnings(PHPMD.ElseExpression)
+	 * @param WC_Order $order
+	 * @param array $items
+	 * @throws InvalidArgumentException
+	 * @throws UnexpectedValueException
 	 */
-	private function get_order_item_name( $order_item ) {
-		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$item_name = $order_item->get_name();
-		} else {
-			$item_name = $order_item['name'];
+	private function validate_items_before_cancel( WC_Order $order, array $items ) {
+		if ( 0 === count( $items ) ) {
+			throw new \InvalidArgumentException(
+				'Amount doesn\'t match, for cancel please use qty inputs inside each item.'
+			);
 		}
-		return $item_name;
-	}
 
-	/**
-	 * @return PaymentsApiClient
-	 * @throws Exception
-	 * @codeCoverageIgnore
-	 */
-	private function get_payments_api_client() {
-		$api = new WC_Payever_API_Wrapper();
+		$amount = 0;
 
-		return null === $this->payments_api_client
-			? $this->payments_api_client = $api->get_payments_api_client()
-			: $this->payments_api_client;
-	}
+		// Validate available quantities
+		foreach ( $items as $item ) {
+			$item_id    = $item['item_id'];
+			$quantity   = $item['qty'];
+			$order_item = $this->get_order_total_model()->get_order_item( $order, $item_id );
+			if ( $quantity + $order_item['cancelled_qty'] > $order_item['qty'] ) {
+				throw new \InvalidArgumentException( 'Qty is more than left qty.' );
+			}
 
-	/**
-	 * @return WC_Payever_Order_Wrapper
-	 * @codeCoverageIgnore
-	 */
-	private function get_order_wrapper() {
-		return null === $this->order_wrapper
-			? $this->order_wrapper = new WC_Payever_Order_Wrapper()
-			: $this->order_wrapper;
-	}
+			// Calculate amount
+			$amount += $quantity * $order_item['unit_price'];
+		}
 
-	/**
-	 * @return WC_Payever_Order_Total
-	 * @codeCoverageIgnore
-	 */
-	private function get_order_total_model() {
-		return null === $this->order_total_model
-			? $this->order_total_model = new WC_Payever_Order_Total()
-			: $this->order_total_model;
+		// Validate available amount
+		$totals = $this->get_order_total_model()->get_totals( $order );
+		if ( $amount > $totals['available_cancel'] ) {
+			throw new \UnexpectedValueException( 'Cancel amount is higher than order remaining amount.' );
+		}
 	}
 }

@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Export_Products_Transformer' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Export_Products_Transformer' ) ) {
 	return;
 }
 
@@ -15,7 +17,6 @@ class WC_Payever_Export_Products_Transformer {
 	 * @param WC_Product $wc_product
 	 *
 	 * @return ProductRequestEntity
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
 	public function transform_woocommerce_into_payever( WC_Product $wc_product ) {
 		$wc_products_type = $wc_product->get_type();
@@ -23,29 +24,14 @@ class WC_Payever_Export_Products_Transformer {
 
 		$this->fill_product_request_entity_from_product( $wc_product, $product_entity );
 
+		$product_entity->setType( ProductTypeEnum::TYPE_PHYSICAL );
 		if ( $wc_product->is_virtual() || $wc_product->is_downloadable() ) {
 			$product_entity->setType( ProductTypeEnum::TYPE_DIGITAL );
 		} elseif ( 'service' === $wc_products_type ) {
 			$product_entity->setType( ProductTypeEnum::TYPE_SERVICE );
-		} else {
-			$product_entity->setType( ProductTypeEnum::TYPE_PHYSICAL );
 		}
 
-		if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$wc_product_categories = $this->get_wp_wrapper()->wc_get_product_category_list( $wc_product->get_id(), ',' );
-			$product_entity->setCategories( explode( ',', strip_tags( $wc_product_categories ) ) );
-		} else {
-			$categories = get_the_term_list( $wc_product->id, 'product_cat' );
-			if ( is_array( $categories ) ) {
-				$wc_product_categories = array_map(
-					function ( \WP_Term $category ) {
-						return $category->name;
-					},
-					$categories
-				);
-				$product_entity->setCategories( $wc_product_categories );
-			}
-		}
+		$this->set_product_categories( $wc_product, $product_entity );
 		$product_entity->setImages( $this->collect_product_images( $wc_product ) );
 
 		if ( 'variable' === $wc_products_type ) {
@@ -56,18 +42,28 @@ class WC_Payever_Export_Products_Transformer {
 	}
 
 	/**
+	 * @param $wc_product
+	 * @param $product_entity
+	 * @return $this
+	 */
+	private function set_product_categories( $wc_product, $product_entity ) {
+		$wc_product_categories = $this->get_wp_wrapper()->wc_get_product_category_list( $wc_product->get_id(), ',' );
+		$product_entity->setCategories( explode( ',', wp_strip_all_tags( $wc_product_categories ) ) );
+
+		return $this;
+	}
+
+	/**
 	 * @param WC_Product $wc_product
 	 * @param ProductRequestEntity $product_entity
 	 */
-	protected function fill_product_request_entity_from_product( WC_Product $wc_product, ProductRequestEntity $product_entity ) {
+	private function fill_product_request_entity_from_product( WC_Product $wc_product, ProductRequestEntity $product_entity ) {
 		$product_entity->setPrice( (float) $wc_product->get_regular_price() );
 		$product_entity->setSalePrice( (float) $wc_product->get_sale_price() );
 		$product_entity->setBusinessUuid( $this->get_wp_wrapper()->get_option( WC_Payever_Helper::PAYEVER_BUSINESS_ID ) );
 		$product_entity->setTitle( $wc_product->get_title() );
-		if ( $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$product_entity->setDescription( $wc_product->get_description() );
-			$product_entity->setActive( $wc_product->get_status() === 'publish' ? true : false );
-		}
+		$product_entity->setDescription( $wc_product->get_description() );
+		$product_entity->setActive( $wc_product->get_status() === 'publish' );
 		$product_entity->setSku( $wc_product->get_sku() );
 		$product_entity->setCurrency( $this->get_wp_wrapper()->get_woocommerce_currency() );
 		$product_entity->setShipping(
@@ -83,19 +79,14 @@ class WC_Payever_Export_Products_Transformer {
 	/**
 	 * @param WC_Product $wc_product
 	 * @param ProductRequestEntity $requestEntity
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
-	protected function collect_product_variants( WC_Product $wc_product, ProductRequestEntity $requestEntity ) {
+	private function collect_product_variants( WC_Product $wc_product, ProductRequestEntity $requestEntity ) {
 		foreach ( $this->get_variants( $wc_product ) as $variation ) {
 			$variant = new ProductRequestEntity();
 			$this->fill_product_request_entity_from_product( $variation, $variant );
 
 			$variant->setPrice( (float) $variation->get_regular_price() );
-			if ( version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-				$slug = $variation->get_slug( 'edit' );
-			} else {
-				$slug = sanitize_title( $variation->post->post_name );
-			}
+			$slug = $variation->get_slug( 'edit' );
 			$variant->setSku( $variation->get_sku() === $wc_product->get_sku() ? $slug : $variation->get_sku() );
 			$image_data = $this->get_wp_wrapper()->wc_get_product_attachment_props( $variation->get_image_id() );
 			if ( ! empty( $image_data['image']['full_src'] ) ) {
@@ -115,18 +106,13 @@ class WC_Payever_Export_Products_Transformer {
 	 * @param WC_Product $wc_product
 	 *
 	 * @return array
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
-	protected function collect_product_images( WC_Product $wc_product ) {
+	private function collect_product_images( WC_Product $wc_product ) {
 		$result = array();
 		if ( $wc_product->get_image_id() ) {
 			$result[] = $this->get_wp_wrapper()->wp_get_attachment_image_url( $wc_product->get_image_id(), 'full' );
 		}
-		if ( $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			$gallery_image_ids = $wc_product->get_gallery_image_ids();
-		} else {
-			$gallery_image_ids = $wc_product->get_gallery_attachment_ids();
-		}
+		$gallery_image_ids = $wc_product->get_gallery_image_ids();
 		foreach ( $gallery_image_ids as $image_id ) {
 			$result[] = $this->get_wp_wrapper()->wp_get_attachment_image_url( $image_id, 'full' );
 		}
@@ -138,7 +124,7 @@ class WC_Payever_Export_Products_Transformer {
 	 * @param WC_Product $product
 	 * @return WC_Product[]
 	 */
-	protected function get_variants( WC_Product $product ) {
+	private function get_variants( WC_Product $product ) {
 		$variation_ids = $product->get_children();
 		$variations = array();
 		foreach ( $variation_ids as $variation_id ) {

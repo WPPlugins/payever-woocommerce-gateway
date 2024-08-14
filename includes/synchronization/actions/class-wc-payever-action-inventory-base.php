@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_Handler_InventoryBase' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Synchronization_Action_Handler_InventoryBase' ) ) {
 	return;
 }
 
@@ -8,77 +10,91 @@ use Payever\Sdk\ThirdParty\Action\ActionHandlerInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 
-abstract class WC_Payever_Synchronization_Action_Handler_InventoryBase implements ActionHandlerInterface, LoggerAwareInterface {
+abstract class WC_Payever_Synchronization_Action_Handler_InventoryBase implements
+	ActionHandlerInterface,
+	LoggerAwareInterface {
 
 	use WC_Payever_WP_Wrapper_Trait;
+	use WC_Payever_Helper_Trait;
 
 	/** @var LoggerInterface */
-	protected $_logger;
+	protected $logger;
 
 	/**
 	 * @inheritDoc
 	 */
 	public function setLogger( LoggerInterface $logger ) {
-		$this->_logger = $logger;
+		$this->logger = $logger;
 	}
 
 	/**
-	 * @param string $sku
-	 * @param int $expectedResult
+	 * @param string   $sku
+	 * @param int      $expected_result
 	 * @param int|null $diff +/-
 	 *
 	 * @throws \Exception
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
-	public function change_stock( $sku, $expectedResult, $diff = null ) {
-		$this->_logger->info(
-			sprintf( 'Inventory qty will change for SKU=%s, expected=%d diff=%d', $sku, $expectedResult, $diff )
+	public function change_stock( $sku, $expected_result, $diff = null ) {
+		$this->logger->info(
+			sprintf(
+				'Inventory qty will change for SKU=%s, expected=%d diff=%d',
+				$sku,
+				$expected_result,
+				$diff
+			)
 		);
 
-		$wc_product_id = $this->get_wp_wrapper()->wc_get_product_id_by_sku( $sku ) ?: WC_Payever_Helper::instance()->get_product_variation_id_by_sku( $sku );
-		if ( ! $wc_product_id ) {
-			throw new \UnexpectedValueException( sprintf( 'Product not found by SKU=%s', $sku ) );
-		}
-		$wc_product = $this->get_wp_wrapper()->wc_get_product( $wc_product_id );
-		if ( $this->get_wp_wrapper()->version_compare( WOOCOMMERCE_VERSION, '3.0.0', '>=' ) ) {
-			if ( 'yes' === $wc_product->get_manage_stock() && null !== $diff ) {
-				$diff = (float) $diff;
-				if ( abs( $diff ) === $diff ) {
-					return $this->get_wp_wrapper()->wc_update_product_stock( $wc_product, $diff, 'increase', true );
-				} else {
-					return $this->get_wp_wrapper()->wc_update_product_stock( $wc_product, abs( $diff ), 'decrease', true );
-				}
-			} else {
-				$wc_product->set_manage_stock( 'yes' );
-				$wc_product->set_stock_quantity( $expectedResult );
-				$wc_product->save();
-			}
-		} else {
-			$do_process_diff = 'yes' === get_post_field( '_manage_stock', $wc_product_id, 'db' );
-			if ( $do_process_diff && null !== $diff ) {
-				$stock = get_post_field( '_stock', $wc_product_id, 'db' );
-				wc_update_product_stock( $wc_product_id, (float) $stock + (float) $diff );
-			} else {
-				update_post_meta( $wc_product_id, '_manage_stock', 'yes' );
-				wc_update_product_stock( $wc_product_id, $expectedResult );
-			}
+		$product_id = $this->get_wp_wrapper()->wc_get_product_id_by_sku( $sku ) ?:
+			$this->get_helper()->get_product_variation_id_by_sku( $sku );
+		if ( ! $product_id ) {
+			throw new \UnexpectedValueException( sprintf( 'Product not found by SKU=%s', esc_html( $sku ) ) );
 		}
 
-		$new_stock    = $this->get_wp_wrapper()->get_post_meta( $wc_product_id, '_stock', true );
-		$stock_status = $new_stock > 0 ? 'instock' : 'outofstock';
-		$this->get_wp_wrapper()->update_post_meta( $wc_product_id, '_stock_status', $stock_status );
+		$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
+		$update_result = $this->update_product_stock( $product, $diff, $expected_result );
+		if ( $update_result ) {
+			return $update_result;
+		}
 
-		$this->_logger->info(
+		$new_stock = $product->get_stock_quantity();
+		$product->set_manage_stock( $new_stock > 0 );
+
+		$this->logger->info(
 			sprintf(
 				'Inventory qty changed for SKU=%s, diff=%d, new qty=%d, inStock=%d',
 				$sku,
 				$diff,
 				$new_stock,
-				$stock_status
+				$new_stock > 0 ? 'instock' : 'outofstock'
 			)
 		);
 
 		return $new_stock;
+	}
+
+	/**
+	 * @param WC_Product $product
+	 * @param $diff
+	 * @param $expected_result
+	 * @return bool
+	 */
+	private function update_product_stock( WC_Product $product, $diff, $expected_result ) {
+		if ( $product->get_manage_stock() && null !== $diff ) {
+			$diff      = (float) $diff;
+			$operation = abs( $diff ) === $diff ? 'increase' : 'decrease';
+
+			return $this->get_wp_wrapper()->wc_update_product_stock(
+				$product,
+				abs( $diff ),
+				$operation,
+				true
+			);
+		}
+
+		$product->set_manage_stock( true );
+		$product->set_stock_quantity( $expected_result );
+		$product->save();
+
+		return false;
 	}
 }

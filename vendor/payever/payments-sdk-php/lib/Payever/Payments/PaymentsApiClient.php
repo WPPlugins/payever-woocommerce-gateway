@@ -55,6 +55,7 @@ use Payever\Sdk\Payments\Http\ResponseEntity\CompanySearchResponse;
  * Class represents Payever Payments API Connector
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInterface
 {
@@ -268,19 +269,19 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
-    public function refundPaymentRequest($paymentId, $amount)
+    public function refundPaymentRequest($paymentId, $amount, $uniqueIdentifier = null)
     {
         $this->configuration->assertLoaded();
+        $refundPaymentRequest = new RefundPaymentRequest(['amount' => $amount]);
 
         $request = RequestBuilder::post($this->getRefundPaymentURL($paymentId))
-            ->setParams([
-                'amount' => $amount,
-            ])
             ->addRawHeader(
                 $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
             )
-            ->setRequestEntity(new RefundPaymentRequest())
+            ->contentTypeIsJson()
+            ->setRequestEntity($refundPaymentRequest)
             ->setResponseEntity(new RefundPaymentResponse())
+            ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
         return $this->executeRequest($request);
@@ -291,7 +292,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
-    public function refundItemsPaymentRequest($paymentId, $items, $deliveryFee = null)
+    public function refundItemsPaymentRequest($paymentId, $items, $deliveryFee = null, $uniqueIdentifier = null)
     {
         $this->configuration->assertLoaded();
 
@@ -309,6 +310,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
             ->contentTypeIsJson()
             ->setRequestEntity($refundPaymentRequest)
             ->setResponseEntity(new RefundPaymentResponse())
+            ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
         return $this->executeRequest($request);
@@ -404,7 +406,8 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      */
     public function shippingGoodsPaymentRequest(
         $paymentId,
-        ShippingGoodsPaymentRequest $paymentRequest = null
+        ShippingGoodsPaymentRequest $paymentRequest = null,
+        $uniqueIdentifier = null
     ) {
         $this->configuration->assertLoaded();
 
@@ -415,6 +418,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
             ->contentTypeIsJson()
             ->setRequestEntity($paymentRequest ?: new ShippingGoodsPaymentRequest())
             ->setResponseEntity(new ShippingGoodsPaymentResponse())
+            ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
         return $this->executeRequest($request);
@@ -425,19 +429,19 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
-    public function cancelPaymentRequest($paymentId, $amount = null)
+    public function cancelPaymentRequest($paymentId, $amount = null, $uniqueIdentifier = null)
     {
         $this->configuration->assertLoaded();
+        $cancelRequest = new CancelPaymentRequest(['amount' => $amount]);
 
         $request = RequestBuilder::post($this->getCancelPaymentURL($paymentId))
-            ->setParams([
-                'amount' => $amount,
-            ])
             ->addRawHeader(
                 $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
             )
-            ->setRequestEntity(new CancelPaymentRequest())
+            ->contentTypeIsJson()
+            ->setRequestEntity($cancelRequest)
             ->setResponseEntity(new CancelPaymentResponse())
+            ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
         return $this->executeRequest($request);
@@ -448,7 +452,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
-    public function cancelItemsPaymentRequest($paymentId, $items, $deliveryFee = null)
+    public function cancelItemsPaymentRequest($paymentId, $items, $deliveryFee = null, $uniqueIdentifier = null)
     {
         $this->configuration->assertLoaded();
 
@@ -466,6 +470,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
             ->contentTypeIsJson()
             ->setRequestEntity($cancelPaymentRequest)
             ->setResponseEntity(new CancelPaymentResponse())
+            ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
         return $this->executeRequest($request);
@@ -476,20 +481,20 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
-    public function invoicePaymentRequest($paymentId, $amount = null)
+    public function invoicePaymentRequest($paymentId, $amount = null, $uniqueIdentifier = null)
     {
         $this->configuration->assertLoaded();
 
+        $params = ['amount' => $amount];
         $request = RequestBuilder::post($this->getInvoicePaymentURL($paymentId))
-            ->setParams([
-                'amount' => $amount,
-            ])
+            ->setParams($params)
             ->addRawHeader(
                 $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
             )
             ->contentTypeIsJson()
             ->setRequestEntity(new InvoicePaymentRequest())
             ->setResponseEntity(new InvoicePaymentResponse())
+            ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
         return $this->executeRequest($request);

@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Subscription_Manager' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Subscription_Manager' ) ) {
 	return;
 }
 
@@ -100,7 +102,7 @@ class WC_Payever_Subscription_Manager {
 		$subscription_response_entity = $subscription_entity_response->getResponseEntity();
 		$this->get_wp_wrapper()->update_option(
 			WC_Payever_Helper::PAYEVER_PRODUCTS_SYNC_ENTITY,
-			json_encode( $subscription_response_entity )
+			wp_json_encode( $subscription_response_entity )
 		);
 		$this->get_wp_wrapper()->update_option(
 			WC_Payever_Helper::PAYEVER_PRODUCTS_SYNC_TOKEN,

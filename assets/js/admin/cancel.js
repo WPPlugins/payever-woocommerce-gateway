@@ -1,99 +1,131 @@
-jQuery(function( $ ) {
-    'use strict';
+jQuery(
+	function($) {
+		'use strict';
 
-    var payever_wc_cancel = {
-        init: function() {
-            $('div.wc-payever-cancel').appendTo('#woocommerce-order-items .inside');
-            $('#woocommerce-order-items').on('click', 'button.wc-payever-cancel-button', this.partialShow);
-            $('#woocommerce-order-items').on('click', 'button.payever-cancel-action', this.doCancel);
-            $('#woocommerce-order-items').on('change keyup', '.payever-cancel-action .qty-input', function() {
-                // Calculate cancel amount
-                var cost = 0,
-                    formattedAmount = '';
+		const payever_wc_cancel = {
+			init: function () {
+				this.cacheElements();
+				this.bindEvents();
+			},
 
-                $.each($('.payever-partial-item-qty.payever-cancel-action .qty-input'), function (key, element) {
-                    cost += $(element).attr('data-item-cost') * $(element).val()
-                });
+			cacheElements: function () {
+				this.payeverCancel    = $( 'div.wc-payever-cancel' );
+				this.$cancelAmount    = $( '#cancel_amount' );
+				this.$qtyInputs       = $( '.payever-partial-item-qty.payever-cancel-action .qty-input' );
+				this.$cancelActionBtn = $( 'button.payever-cancel-action' );
+			},
 
-                if (cost) {
-                    $('button.payever-cancel-action').removeAttr('disabled');
-                } else {
-                    $('button.payever-cancel-action').attr('disabled', 'disabled');
-                }
+			bindEvents: function () {
+				$( '#woocommerce-order-items' )
+					.on( 'click', 'button.wc-payever-cancel-button', this.partialCancelShow.bind( this ) )
+					.on( 'click', 'button.payever-cancel-action', this.doCancel.bind( this ) )
+					.on( 'change keyup', '.payever-partial-item-qty.payever-cancel-action .qty-input', this.handleQtyChange.bind( this ) )
+					.on( 'click', 'button.cancel-action', this.hideQty.bind( this ) );
 
-                formattedAmount = accounting.formatMoney(cost, {
-                    symbol: woocommerce_admin_meta_boxes.currency_format_symbol,
-                    decimal: woocommerce_admin_meta_boxes.currency_format_decimal_sep,
-                    thousand: woocommerce_admin_meta_boxes.currency_format_thousand_sep,
-                    precision: woocommerce_admin_meta_boxes.currency_format_num_decimals,
-                    format: woocommerce_admin_meta_boxes.currency_format
-                });
+				this.payeverCancel.appendTo( '#woocommerce-order-items .inside' );
+			},
 
-                $('button .cancel-amount .amount').text(formattedAmount);
-                $('#cancel_amount').val(formattedAmount);
-            });
+			handleQtyChange: function () {
+				this.updateCanceldAmount();
+				this.toggleCancelActionBtn();
+			},
 
-            $('#woocommerce-order-items').on('click', 'button.cancel-action', this.hideQty);
-        },
+			updateCanceldAmount: function () {
+				const cost            = this.calculateCost();
+				const formattedAmount = this.formatting( cost );
 
-        hideQty: function() {
-            $('.payever-partial-item-qty.payever-cancel-action .qty-input').hide();
-        },
+				$( '.cancel-amount .amount' ).text( formattedAmount );
+				this.$cancelAmount.val( formattedAmount );
+			},
 
-        /**
-         * Cancel functionality
-         */
-        partialShow: function() {
-            $('div.wc-payever-cancel').slideDown();
-            $('.payever-partial-item-qty.payever-cancel-action .qty-input').show();
-            $('div.wc-order-data-row-toggle').not('div.wc-payever-cancel').slideUp();
-            $('div.wc-order-totals-items').slideUp();
-        },
+			calculateCost: function () {
+				let cost = 0;
+				this.$qtyInputs.each(
+					function () {
+						cost += $( this ).attr( 'data-item-cost' ) * $( this ).val();
+					}
+				);
+				return cost;
+			},
 
-        doCancel: function() {
-            var data = {
-                action: 'payever_cancel_item',
-                order_id: woocommerce_admin_meta_boxes.post_id,
-                items: []
-            };
+			toggleCancelActionBtn: function () {
+				this.$cancelActionBtn.prop( 'disabled', this.calculateCost() === 0 );
+			},
 
-            $.each($('.payever-partial-item-qty.payever-cancel-action .qty-input'), function (key, value) {
-                var element = $(value),
-                    itemId = element.attr('data-item-id'),
-                    qty = element.val();
+			formatting: function (cost) {
+				return accounting.formatMoney(
+					cost,
+					{
+						symbol: woocommerce_admin_meta_boxes.currency_format_symbol,
+						decimal: woocommerce_admin_meta_boxes.currency_format_decimal_sep,
+						thousand: woocommerce_admin_meta_boxes.currency_format_thousand_sep,
+						precision: woocommerce_admin_meta_boxes.currency_format_num_decimals,
+						format: woocommerce_admin_meta_boxes.currency_format
+					}
+				);
+			},
 
-                if (itemId && qty > 0) {
-                    data.items.push({
-                        item_id: itemId,
-                        qty: qty
-                    })
-                }
-            });
+			hideQty: function () {
+				this.$qtyInputs.hide();
+			},
 
-            $('#woocommerce-order-items').block({
-                message: null,
-                overlayCSS: {
-                    background: '#fff',
-                    opacity: 0.46
-                }
-            });
+			partialCancelShow: function () {
+				this.payeverCancel.slideDown();
+				this.$qtyInputs.show();
+				$( 'div.wc-order-data-row-toggle' ).not( 'div.wc-payever-cancel' ).slideUp();
+				$( 'div.wc-order-totals-items' ).slideUp();
+			},
 
-            $.ajax({
-                url: woocommerce_admin_meta_boxes.ajax_url,
-                data: data,
-                type: 'POST',
-                dataType: 'json'
-            }).done(function( response ) {
-                if ( true === response.success ) {
-                    window.location.reload();
-                } else {
-                    window.alert( response.data.error );
-                }
-            }).always(function () {
-                $('#woocommerce-order-items').unblock();
-            });
-        },
-    }
+			doCancel: function () {
+				const data = {
+					action: 'payever_cancel_item',
+					nonce: woocommerce_admin_meta_boxes.payever_cancel_item_nonce,
+					debug: JSON.stringify(woocommerce_admin_meta_boxes),
+					order_id: woocommerce_admin_meta_boxes.post_id,
+					items: []
+				};
 
-    payever_wc_cancel.init();
-});
+				this.$qtyInputs.each(
+					function () {
+						const itemId = $( this ).attr( 'data-item-id' );
+						const qty    = $( this ).val();
+
+						if (itemId && qty > 0) {
+							data.items.push( { item_id: itemId, qty: qty } );
+						}
+					}
+				);
+
+				$( '#woocommerce-order-items' ).block(
+					{
+						message: null,
+						overlayCSS: { background: '#fff', opacity: 0.46 }
+					}
+				);
+
+				$.ajax(
+					{
+						url: woocommerce_admin_meta_boxes.ajax_url,
+						data: data,
+						type: 'POST',
+						dataType: 'json'
+					}
+				).done(
+					function (response) {
+						if (response.success) {
+							window.location.reload();
+						} else {
+							window.alert( response.data.error );
+						}
+					}
+				).always(
+					function () {
+						$( '#woocommerce-order-items' ).unblock();
+					}
+				);
+			},
+		};
+
+		payever_wc_cancel.init();
+	}
+);

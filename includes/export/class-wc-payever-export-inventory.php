@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Export_Inventory' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Export_Inventory' ) ) {
 	return;
 }
 
@@ -10,10 +12,10 @@ use Payever\Sdk\Inventory\Http\RequestEntity\InventoryCreateRequestEntity;
 class WC_Payever_Export_Inventory implements InventoryIteratorInterface {
 
 	/** @var ArrayIterator */
-	protected $products_iterator;
+	private $products_iterator;
 
 	/** @var int */
-	protected $position = 0;
+	private $position = 0;
 
 	/**
 	 * @param array $wc_products
@@ -36,13 +38,15 @@ class WC_Payever_Export_Inventory implements InventoryIteratorInterface {
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function next() {
-		$this->position ++;
+		++$this->position;
 	}
 
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function key() {
 		return $this->position;
 	}
@@ -50,6 +54,7 @@ class WC_Payever_Export_Inventory implements InventoryIteratorInterface {
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function valid() {
 		return isset( $this->products_iterator[ $this->key() ] );
 	}
@@ -57,6 +62,7 @@ class WC_Payever_Export_Inventory implements InventoryIteratorInterface {
 	/**
 	 * @inheritDoc
 	 */
+	#[\ReturnTypeWillChange]
 	public function rewind() {
 		$this->position = 0;
 	}

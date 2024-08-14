@@ -1,89 +1,76 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) ) {
-	return;
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ * @codeCoverageIgnore
  */
 class WC_Payever_Admin_Shipping {
+	use WC_Payever_WP_Wrapper_Trait;
+	use WC_Payever_Helper_Trait;
+
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
+		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ), 10, 2 );
 	}
 
 	/**
 	 * Add metaboxes.
 	 *
+	 * @param $screen_id
+	 * @param WC_Order|\WP_Post $order
 	 * @return void
 	 */
-	public function add_meta_boxes() {
-		global $post;
+	public function add_meta_boxes( $screen_id, $order ) {
+		$order = $this->get_wp_wrapper()->wc_get_order( $order );
+		$shop_order_screen_id = $this->get_helper()->is_hpos_enabled() ?
+			wc_get_page_screen_id( 'shop-order' ) : 'shop_order';
+		$shop_subscription_screen_id = $this->get_helper()->is_hpos_enabled() ?
+			wc_get_page_screen_id( 'shop_subscription' ) : 'shop_subscription';
 
-		$screen     = get_current_screen();
-		$post_types = array( 'shop_order', 'shop_subscription' );
-
-		if ( in_array( $screen->id, $post_types ) && in_array( $post->post_type, $post_types ) ) {
-			$order_id = $post->ID;
-			$order    = wc_get_order( $order_id );
-
-			if ( $order ) {
-				$payment_method   = WC_Payever_Helper::instance()->get_payment_method( $order );
-
-				if ( WC_Payever_Helper::instance()->is_payever_method( $payment_method ) ) {
-					$provider = get_post_meta( $order_id, '_payever_shipping_provider', true );
-
-					if ( ! empty( $provider ) ) {
-						add_meta_box(
-							'payever-shipping-tracking',
-							__( 'Payever Shipping Tracking', 'payever-woocommerce-gateway' ),
-							array(
-								$this,
-								'meta_box_shipping',
-							),
-							'shop_order',
-							'side',
-							'high'
-						);
-					}
-				}
+		if ( $order &&
+			$this->get_helper()->is_payever_method( $order->get_payment_method() ) &&
+			in_array( $screen_id, array( $shop_order_screen_id, $shop_subscription_screen_id ) )
+		) {
+			$provider = $order->get_meta( '_payever_shipping_provider' );
+			if ( ! empty( $provider ) ) {
+				add_meta_box(
+					'payever-shipping-tracking',
+					__( 'payever Shipping Tracking', 'payever-woocommerce-gateway' ),
+					array(
+						$this,
+						'meta_box_shipping',
+					),
+					null,
+					'side',
+					'high'
+				);
 			}
 		}
 	}
 
 	/**
-	 * Show metbox.
+	 * Show metabox.
 	 *
+	 * @param WC_Order|\WP_Post $order
 	 * @return void
 	 */
-	public function meta_box_shipping() {
-		global $post;
-
-		$order_id = $post->ID;
-		$order    = wc_get_order( $order_id );
-
+	public function meta_box_shipping( $order ) {
+		$order = $this->get_wp_wrapper()->wc_get_order( $order );
 		if ( $order ) {
-			$tracking_number   = get_post_meta( $order_id, '_payever_tracking_number', true );
-			$tracking_url      = get_post_meta( $order_id, '_payever_tracking_url', true );
-			$shipping_provider = get_post_meta( $order_id, '_payever_shipping_provider', true );
-			$shipping_date     = get_post_meta( $order_id, '_payever_shipping_date', true );
-
-			wc_get_template(
+			$this->get_wp_wrapper()->wc_get_template(
 				'admin/metabox-shipping.php',
 				array(
-					'tracking_number'   => $tracking_number,
-					'tracking_url'      => $tracking_url,
-					'shipping_provider' => $shipping_provider,
-					'shipping_date'     => $shipping_date,
+					'tracking_number'   => $order->get_meta( '_payever_tracking_number' ),
+					'tracking_url'      => $order->get_meta( '_payever_tracking_url' ),
+					'shipping_provider' => $order->get_meta( '_payever_shipping_provider' ),
+					'shipping_date'     => $order->get_meta( '_payever_shipping_date' ),
 				),
 				'',
-				dirname( __FILE__ ) . '/../../templates/'
+				__DIR__ . '/../../templates/'
 			);
 		}
 	}
 }
-
-

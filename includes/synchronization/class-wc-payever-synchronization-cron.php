@@ -1,6 +1,10 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Cron' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( class_exists( 'WC_Payever_Synchronization_Cron' ) ) {
 	return;
 }
 
@@ -28,7 +32,6 @@ class WC_Payever_Synchronization_Cron {
 	 * Cron job for processing sync queue
 	 *
 	 * @throws Exception
-	 * @SuppressWarnings(PHPMD.ElseExpression)
 	 */
 	public function process_synchronization_queue() {
 		if ( ! $this->get_synchronization_manager()->is_products_sync_enabled() ) {
@@ -57,26 +60,20 @@ class WC_Payever_Synchronization_Cron {
 						$queue_item->payload
 					);
 
-				$processed ++;
+				++$processed;
 				$this->get_sync_queue_manager()->delete_item( $queue_item->id );
 			} catch ( \Exception $exception ) {
 				$message = sprintf(
+					/* translators: %s: error message */
 					__( 'Processing queue item failed: %s', 'payever-woocommerce-gateway' ),
 					$exception->getMessage()
 				);
 				$this->get_logger()->warning( $message );
-
-				if ( $queue_item->attempts >= static::QUEUE_PROCESSING_MAX_TRIES ) {
-					$message = __( 'CAUTION: Queue item exceeded max processing tries count and going to be removed. This may lead to data loss and out of sync state.', 'payever-woocommerce-gateway' );
-					$this->get_logger()->critical( $message );
-					$this->get_sync_queue_manager()->delete_item( $queue_item->id );
-				} else {
-					$queue_item->attempts = $queue_item->attempts + 1;
-					$this->get_sync_queue_manager()->update_item( (array) $queue_item );
-				}
+				$this->update_attempts( $queue_item );
 			}
 		}
 
+		/* translators: %s: number records */
 		$message = sprintf( __( 'FINISH: Processed %d queue records', 'payever-woocommerce-gateway' ), $processed );
 		$this->get_wp_wrapper()->wp_send_json(
 			array(
@@ -86,5 +83,23 @@ class WC_Payever_Synchronization_Cron {
 			200
 		);
 		$this->get_logger()->debug( $message );
+	}
+
+	/**
+	 * @param $queue_item
+	 * @return $this
+	 */
+	private function update_attempts( $queue_item ) {
+		if ( $queue_item->attempts >= static::QUEUE_PROCESSING_MAX_TRIES ) {
+			$message = __( 'CAUTION: Queue item exceeded max processing tries count and going to be removed. This may lead to data loss and out of sync state.', 'payever-woocommerce-gateway' );
+			$this->get_logger()->critical( $message );
+			$this->get_sync_queue_manager()->delete_item( $queue_item->id );
+
+			return $this;
+		}
+		$queue_item->attempts = $queue_item->attempts + 1;
+		$this->get_sync_queue_manager()->update_item( (array) $queue_item );
+
+		return $this;
 	}
 }

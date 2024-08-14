@@ -1,6 +1,8 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Synchronization_Action_Handler_AddInventory' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Synchronization_Action_Handler_AddInventory' ) ) {
 	return;
 }
 
@@ -30,7 +32,7 @@ class WC_Payever_Synchronization_Action_Handler_AddInventory extends WC_Payever_
 		$this->change_stock(
 			$inventoryChangedEntity->getSku(),
 			$inventoryChangedEntity->getStock(),
-			abs( $inventoryChangedEntity->getQuantity() )
+			abs( (float) $inventoryChangedEntity->getQuantity() )
 		);
 
 		$action_result->incrementUpdated();

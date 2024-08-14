@@ -1,5 +1,8 @@
 <?php
-if ( ! defined( 'ABSPATH' ) || class_exists( 'WC_Payever_Api_TokenList' ) ) {
+
+defined( 'ABSPATH' ) || exit;
+
+if ( class_exists( 'WC_Payever_Api_TokenList' ) ) {
 	return;
 }
 
@@ -32,14 +35,14 @@ class WC_Payever_Api_TokenList extends OauthTokenList {
 	 * {@inheritdoc}
 	 */
 	public function save() {
-		$savedTokens = array();
+		$saved_tokens = array();
 
 		/** @var OauthToken $token */
 		foreach ( $this->getAll() as $name => $token ) {
-			$savedTokens[ $name ] = $token->getParams();
+			$saved_tokens[ $name ] = $token->getParams();
 		}
 
-		return $this->get_wp_wrapper()->update_option( WC_Payever_Helper::PAYEVER_OAUTH_TOKEN, json_encode( $savedTokens ) );
+		return $this->get_wp_wrapper()->update_option( WC_Payever_Helper::PAYEVER_OAUTH_TOKEN, wp_json_encode( $saved_tokens ) );
 	}
 
 	/**
