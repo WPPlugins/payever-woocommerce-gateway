@@ -20,21 +20,25 @@ use Payever\Sdk\Payments\Base\PaymentsApiClientInterface;
 use Payever\Sdk\Payments\Http\RequestEntity\AuthorizePaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CancelPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\ClaimPaymentRequest;
+use Payever\Sdk\Payments\Http\RequestEntity\ClaimUploadPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\InvoicePaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CreatePaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CreatePaymentV2Request;
 use Payever\Sdk\Payments\Http\RequestEntity\CreatePaymentV3Request;
 use Payever\Sdk\Payments\Http\RequestEntity\ListPaymentsRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\RefundPaymentRequest;
+use Payever\Sdk\Payments\Http\RequestEntity\SettlePaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\ShippingGoodsPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\RefundItemsPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CancelItemsPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\SubmitPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\SubmitPaymentRequestV3;
 use Payever\Sdk\Payments\Http\RequestEntity\CompanySearchRequest;
+use Payever\Sdk\Payments\Http\RequestEntity\CompanySearchCreditRequest;
 use Payever\Sdk\Payments\Http\ResponseEntity\AuthorizePaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\CancelPaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\ClaimPaymentResponse;
+use Payever\Sdk\Payments\Http\ResponseEntity\ClaimUploadPaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\InvoicePaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\CollectPaymentsResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\CreatePaymentResponse;
@@ -43,13 +47,16 @@ use Payever\Sdk\Payments\Http\ResponseEntity\LatePaymentsResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\ListPaymentOptionsResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\ListPaymentOptionsWithVariantsResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\ListPaymentsResponse;
+use Payever\Sdk\Payments\Http\ResponseEntity\PaymentSettingsResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\RefundPaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\RemindPaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\RetrieveApiCallResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\RetrievePaymentResponse;
+use Payever\Sdk\Payments\Http\ResponseEntity\SettlePaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\SubmitPaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\ShippingGoodsPaymentResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\CompanySearchResponse;
+use Payever\Sdk\Payments\Http\ResponseEntity\CompanySearchCreditResponse;
 
 /**
  * Class represents Payever Payments API Connector
@@ -74,13 +81,21 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
     const SUB_URL_SHIPPING_GOODS_PAYMENT = 'api/payment/shipping-goods/%s';
     const SUB_URL_CANCEL_PAYMENT = 'api/payment/cancel/%s';
     const SUB_URL_CLAIM_PAYMENT = 'api/payment/claim/%s';
+    const SUB_URL_CLAIM_UPLOAD_PAYMENT = 'api/payment/claim-upload/%s';
     const SUB_URL_INVOICE_PAYMENT = 'api/payment/invoice/%s';
+    const SUB_URL_SETTLE_PAYMENT = 'api/payment/settle/%s';
     const SUB_URL_RETRIEVE_API_CALL = 'api/%s';
     const SUB_URL_LIST_PAYMENT_OPTIONS = 'api/shop/oauth/%s/payment-options/%s';
     const SUB_URL_LIST_PAYMENT_OPTIONS_VARIANTS = 'api/shop/oauth/%s/payment-options/variants/%s';
+    const SUB_URL_SETTINGS = 'api/shop/%s/settings/%s';
     const SUB_URL_TRANSACTION = 'api/rest/v1/transactions/%s';
 
     const SUB_URL_COMPANY_SEARCH = 'api/b2b/search';
+    const SUB_URL_COMPANY_SEARCH_CREDIT = 'api/b2b/search/credit';
+
+    const ACCOUNT_B2B_TYPE = 'b2b';
+    const ACCOUNT_B2C_TYPE = 'b2c';
+    const ACCOUNT_MIXED_TYPE = 'mixed';
 
     /**
      * {@inheritdoc}
@@ -230,6 +245,27 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
+    public function companyCredit(CompanySearchCreditRequest $companySearchRequest)
+    {
+        $this->configuration->assertLoaded();
+
+        $request = RequestBuilder::post($this->getCompanySearchCreditURL())
+            ->addRawHeader(
+                $this->getToken(OauthToken::SCOPE_CREATE_PAYMENT)->getAuthorizationString()
+            )
+            ->contentTypeIsJson()
+            ->setRequestEntity($companySearchRequest)
+            ->setResponseEntity(new CompanySearchCreditResponse())
+            ->build();
+
+        return $this->executeRequest($request, OauthToken::SCOPE_CREATE_PAYMENT);
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @throws \Exception
+     */
     public function retrievePaymentRequest($paymentId)
     {
         $this->configuration->assertLoaded();
@@ -321,7 +357,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
-    public function authorizePaymentRequest($paymentId, AuthorizePaymentRequest $paymentRequest = null)
+    public function authorizePaymentRequest($paymentId, AuthorizePaymentRequest $paymentRequest)
     {
         $this->configuration->assertLoaded();
 
@@ -329,7 +365,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
             ->addRawHeader(
                 $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
             )
-            ->setRequestEntity($paymentRequest ?: new AuthorizePaymentRequest())
+            ->setRequestEntity($paymentRequest)
             ->setResponseEntity(new AuthorizePaymentResponse())
             ->build();
 
@@ -406,7 +442,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      */
     public function shippingGoodsPaymentRequest(
         $paymentId,
-        ShippingGoodsPaymentRequest $paymentRequest = null,
+        ShippingGoodsPaymentRequest $paymentRequest,
         $uniqueIdentifier = null
     ) {
         $this->configuration->assertLoaded();
@@ -416,7 +452,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
                 $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
             )
             ->contentTypeIsJson()
-            ->setRequestEntity($paymentRequest ?: new ShippingGoodsPaymentRequest())
+            ->setRequestEntity($paymentRequest)
             ->setResponseEntity(new ShippingGoodsPaymentResponse())
             ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
@@ -505,7 +541,7 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
      *
      * @throws \Exception
      */
-    public function claimPaymentRequest($paymentId, ClaimPaymentRequest $paymentRequest = null)
+    public function claimPaymentRequest($paymentId, ClaimPaymentRequest $paymentRequest)
     {
         $this->configuration->assertLoaded();
 
@@ -514,8 +550,50 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
                 $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
             )
             ->contentTypeIsJson()
-            ->setRequestEntity($paymentRequest ?: new ClaimPaymentRequest())
+            ->setRequestEntity($paymentRequest)
             ->setResponseEntity(new ClaimPaymentResponse())
+            ->build();
+
+        return $this->executeRequest($request);
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @throws \Exception
+     */
+    public function claimUploadPaymentRequest($paymentId, ClaimUploadPaymentRequest $paymentRequest)
+    {
+        $this->configuration->assertLoaded();
+
+        $request = RequestBuilder::post($this->getClaimUploadPaymentURL($paymentId))
+            ->addRawHeader(
+                $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
+            )
+            ->contentTypeIsJson()
+            ->setRequestEntity($paymentRequest)
+            ->setResponseEntity(new ClaimUploadPaymentResponse())
+            ->build();
+
+        return $this->executeRequest($request);
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @throws \Exception
+     */
+    public function settlePaymentRequest($paymentId, $paymentRequest = null)
+    {
+        $this->configuration->assertLoaded();
+
+        $request = RequestBuilder::post($this->getSettlePaymentURL($paymentId))
+            ->addRawHeader(
+                $this->getToken(OauthToken::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
+            )
+            ->contentTypeIsJson()
+            ->setRequestEntity($paymentRequest ?: new SettlePaymentRequest())
+            ->setResponseEntity(new SettlePaymentResponse())
             ->build();
 
         return $this->executeRequest($request);
@@ -578,6 +656,47 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
             ->build();
 
         return $this->executeRequest($request, OauthToken::SCOPE_PAYMENT_INFO);
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @throws \Exception
+     */
+    public function paymentSettingsRequest($businessUuid = '', $channel = '')
+    {
+        $businessUuid = $businessUuid ?: $this->getConfiguration()->getBusinessUuid();
+        $channel = $channel ?: $this->getConfiguration()->getChannelSet();
+
+        $request = RequestBuilder::get($this->getPaymentSettingsURL($businessUuid, $channel))
+                                 ->setResponseEntity(new PaymentSettingsResponse())
+                                 ->build();
+
+        return $this->executeRequest($request);
+    }
+
+    /**
+     * Returns if B2b Search is Active
+     *
+     * @param string $businessUuid
+     * @param string $channel
+     *
+     * @return bool
+     * @throws \Exception
+     */
+    public function isB2bSearchActive($businessUuid = '', $channel = '')
+    {
+        /** @var PaymentSettingsResponse $response */
+        $response = $this->paymentSettingsRequest($businessUuid, $channel)->getResponseEntity();
+
+        if (
+            ($response->getType() === self::ACCOUNT_B2B_TYPE || $response->getType() === self::ACCOUNT_MIXED_TYPE)
+            && $response->getB2bSearch()
+        ) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -657,6 +776,16 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
     protected function getCompanySearchURL()
     {
         return $this->getBaseUrl() . self::SUB_URL_COMPANY_SEARCH;
+    }
+
+    /**
+     * Returns URL for B2B Company Search Credit
+     *
+     * @return string
+     */
+    protected function getCompanySearchCreditURL()
+    {
+        return $this->getBaseUrl() . self::SUB_URL_COMPANY_SEARCH_CREDIT;
     }
 
     /**
@@ -778,6 +907,18 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
     }
 
     /**
+     * Returns URL for Claim Upload Payment path
+     *
+     * @param string $paymentId
+     *
+     * @return string
+     */
+    protected function getClaimUploadPaymentURL($paymentId)
+    {
+        return $this->getBaseUrl() . sprintf(self::SUB_URL_CLAIM_UPLOAD_PAYMENT, $paymentId);
+    }
+
+    /**
      * Returns URL for Invoice Payment path
      *
      * @param string $paymentId
@@ -787,6 +928,18 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
     protected function getInvoicePaymentURL($paymentId)
     {
         return $this->getBaseUrl() . sprintf(self::SUB_URL_INVOICE_PAYMENT, $paymentId);
+    }
+
+    /**
+     * Returns URL for Settle Payment path
+     *
+     * @param string $paymentId
+     *
+     * @return string
+     */
+    protected function getSettlePaymentURL($paymentId)
+    {
+        return $this->getBaseUrl() . sprintf(self::SUB_URL_SETTLE_PAYMENT, $paymentId);
     }
 
     /**
@@ -831,6 +984,19 @@ class PaymentsApiClient extends CommonApiClient implements PaymentsApiClientInte
         return $this->getBaseUrl()
             . sprintf(self::SUB_URL_LIST_PAYMENT_OPTIONS_VARIANTS, $businessUuid, $channel)
             . (empty($params) ? '' : '?' . http_build_query($params));
+    }
+
+    /**
+     * Returns payment settings
+     *
+     * @param string $businessUuid
+     * @param string $channel
+     *
+     * @return string
+     */
+    protected function getPaymentSettingsURL($businessUuid, $channel)
+    {
+        return $this->getBaseUrl() . sprintf(self::SUB_URL_SETTINGS, $businessUuid, $channel);
     }
 
     /**

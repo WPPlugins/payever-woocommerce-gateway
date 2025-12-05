@@ -2,8 +2,8 @@
 Contributors: payever
 Tags: installments, BNPL, payment, WooCommerce, eCommerce
 Requires at least: 5.7
-Tested up to: 6.6.0
-Stable tag: 3.1.0
+Tested up to: 6.9
+Stable tag: 4.3.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://getpayever.com/
@@ -214,7 +214,7 @@ Step 1:
 Please first [create](https://commerceos.payever.org/entry/registration/business) a payever account and configure the payment methods you want to integrate. Detailed instructions can be found [here](https://support.payever.org/hc/en-us/articles/360023893874-How-to-setup-a-checkout).
 
 Step 2:
-The next step is to upload the plugin files to the /wp-content/plugins/ directory or to install the plugin in the WordPress plguins screen directly and adjust some settings. Detailed instructions can be found [here](https://support.payever.org/hc/en-us/articles/360024065033).
+The next step is to upload the plugin files to the /wp-content/plugins/ directory or to install the plugin in the WordPress plugins screen directly and adjust some settings. Detailed instructions can be found [here](https://support.payever.org/hc/en-us/articles/360024065033).
 
 
 
@@ -253,9 +253,43 @@ This helps to quickly contact us from the plugin settings.
 
 == Changelog ==
 
+= 4.3.0 =
+* Added checking of WooCommerce is enabled
+* Checkout process Company selection
+* Overwrite payment labels
+* Display widget names on the form
+* Implemented cancelation on unfinished payments
+* Fixes for Allianz Trade Pay
+* Update payment_variant_id field
+* Add widget to cart page block
+* Stop support for V2 and remove unnecessary code
+* Company Popup mode fixes
+* Make multiselect to choose few widgets
+* Added currency for FE widget
+* Additional statuses for partial captured/refunded/cancelled
+* Add shipping address to fe order and handle shipping option
+* Applied verifone cart type for orders as subtitle of payment method
+* Implement popup for company search
+* Implemented company id saving from notifications
+
 = 3.1.0 =
 * Fixed wrong initial order status for Ivy payments
 * Code style changes based on recommendations from the WordPress team
 
-== Upgrade Notice ==
-= 3.1.0 =
+= 3.2.0 =
+* Implemented API v3
+
+= 3.2.3 =
+* Fixed Zinia Shipping validation issue
+
+= 3.2.4 =
+* Fixed inventory stock issue
+
+= 3.2.5 =
+* Fixed order status for paid payment
+
+= 3.3.0 =
+* Implemented b2b company search feature
+
+= 3.4.0 =
+* Confirmation page fixes

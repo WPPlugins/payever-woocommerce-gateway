@@ -4,7 +4,7 @@ window.PayeverBlocksCheckout = {
     },
 
     loadPaymentMethods: function() {
-        const settings = window.wc.wcSettings.getSetting('payever_gateway_data', {});
+        const settings = window.wc.wcSettings.getSetting('payever_gateway_data', []);
         settings.forEach(item => {
             if ( ! item.is_enabled ) {
                 return;
@@ -68,6 +68,19 @@ window.PayeverBlocksCheckout = {
             return false;
         }
 
+        // Disable B2b methods if the company search feature is disabled
+        if (item.is_b2b) {
+            if (!data?.billingAddress?.company) {
+                return false;
+            }
+            if (item.is_company_search_enabled && item.method_code.includes('allianz')) {
+                const companyElm = document.getElementById('payever_company_selected');
+                if (!companyElm?.value) {
+                    return false;
+                }
+            }
+        }
+
         // Validate payment rules
         if ( ! this.isPaymentAvailableByCartAmount( cartTotal, item.min_amount, item.max_amount ) ) {
             return false;
@@ -85,7 +98,7 @@ window.PayeverBlocksCheckout = {
             return false;
         }
 
-        if ( item.is_diff_address && this.isAddressDifferent( billingAddress, shippingAddress ) ) {
+        if ( item.is_diff_address && data.cartNeedsShipping && this.isAddressDifferent( billingAddress, shippingAddress ) ) {
             return false;
         }
 

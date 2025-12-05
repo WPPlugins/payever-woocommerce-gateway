@@ -11,14 +11,14 @@ $allowed_tags = array(
 	'bdi'  => array(),
 );
 ?>
-<div class="wc-order-data-row wc-order-data-row-toggle wc-payever-cancel" style="display: none;">
+<div class="wc-order-data-row wc-order-data-row-toggle wc-payever-cancel wc-payever-action" style="display: none;">
 	<div class="wc-order-totals payever-order-totals">
 		<div class="wc-order-row">
-			<span class="label"><?php esc_html_e( 'Amount already cancelled', 'payever-woocommerce-gateway' ); ?>:</span>
+			<span class="label"><?php esc_html_e( 'Amount already cancelled', 'payever-payments-gateway' ); ?>:</span>
 			<span class="total"><?php echo wp_kses( wc_price( $total_cancelled, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 		</div>
 		<div class="wc-order-row">
-			<span class="label"><label for="cancel_amount"><?php esc_html_e( 'Cancel amount', 'payever-woocommerce-gateway' ); ?>:</label></span>
+			<span class="label"><label for="cancel_amount"><?php esc_html_e( 'Cancel amount', 'payever-payments-gateway' ); ?>:</label></span>
 			<span class="total">
 				<input type="text" class="text wc_input_price" id="cancel_amount" name="cancel_amount" disabled="disabled" />
 			</span>
@@ -31,12 +31,12 @@ $allowed_tags = array(
 			<?php
 			printf(
 				/* translators: %s: cancel amount */
-				esc_html__( 'Cancel %s', 'payever-woocommerce-gateway' ),
+				esc_html__( 'Cancel %s', 'payever-payments-gateway' ),
 				wp_kses( $amount, $allowed_tags )
 			);
 			?>
 		</button>
-		<button type="button" class="button cancel-action"><?php esc_html_e( 'Cancel', 'payever-woocommerce-gateway' ); ?></button>
+		<button type="button" class="button cancel-action"><?php esc_html_e( 'Cancel', 'payever-payments-gateway' ); ?></button>
 		<div class="clear"></div>
 	</div>
 </div>

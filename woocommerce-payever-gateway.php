@@ -3,17 +3,17 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 3.1.0
+ * Version: 4.3.0
  * Author: payever
  * Author URI: https://getpayever.com/
  * License: GPLv3
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  *
- * Text Domain: payever-woocommerce-gateway
+ * Text Domain: payever-payments-gateway
  * Domain Path: /languages/
  *
  * WC requires at least: 5.9.0
- * WC tested up to: 9.0.2
+ * WC tested up to: 10.3.5
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,21 +21,19 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Required minimums and constants
  */
-define( 'WC_PAYEVER_PLUGIN_VERSION', '3.1.0' );
-define( 'WC_PAYEVER_PLUGIN_MIN_PHP_VER', '7.4.0' );
-define( 'WC_PAYEVER_PLUGIN_MIN_WC_VER', '5.9.0' );
-define( 'WC_PAYEVER_PLUGIN_FILE', __FILE__ );
-define( 'WC_PAYEVER_PLUGIN_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
-define( 'WC_PAYEVER_PLUGIN_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
+define( 'PAYEVER_PLUGIN_VERSION', '4.3.0' );
+define( 'PAYEVER_PLUGIN_MIN_PHP_VER', '7.4.0' );
+define( 'PAYEVER_PLUGIN_MIN_WC_VER', '5.9.0' );
+define( 'PAYEVER_PLUGIN_FILE', __FILE__ );
+define( 'PAYEVER_PLUGIN_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
+define( 'PAYEVER_PLUGIN_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
 
-if ( ! class_exists( 'WC_Payever_Payments' ) ) {
+if ( ! class_exists( 'Payever_Payments' ) ) {
 	/**
-	 * Class WC_Payever_Payments
-	 *
 	 * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
 	 * @SuppressWarnings(PHPMD.TooManyPublicMethods)
 	 */
-	class WC_Payever_Payments {
+	class Payever_Payments {
 		/**
 		 * The reference the *Singleton* instance of this class.
 		 *
@@ -87,19 +85,29 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 		 * *Singleton* via the `new` operator from outside of this class.
 		 */
 		protected function __construct() {
+			if ( ! function_exists( 'is_plugin_active' ) ) {
+				include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+			}
+
+			if ( ! is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
+				add_action( 'admin_notices', __CLASS__ . '::missing_woocommerce_notice' );
+
+				return;
+			}
+
 			$this->includes();
 			register_activation_hook(
-				WC_PAYEVER_PLUGIN_FILE,
+				PAYEVER_PLUGIN_FILE,
 				array(
-					WC_Payever_Synchronization::class,
+					Payever_Synchronization::class,
 					'migration',
 				)
 			);
 
 			register_uninstall_hook(
-				WC_PAYEVER_PLUGIN_FILE,
+				PAYEVER_PLUGIN_FILE,
 				array(
-					WC_Payever_Synchronization::class,
+					Payever_Synchronization::class,
 					'uninstall',
 				)
 			);
@@ -111,7 +119,7 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 			add_action(
 				'payever_daily_event',
 				array(
-					WC_Payever_Plugin_Command_Cron::class,
+					Payever_Plugin_Command_Cron::class,
 					'execute_plugin_commands',
 				)
 			);
@@ -122,7 +130,7 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 			add_action(
 				'payever_hourly_event',
 				array(
-					new WC_Payever_Synchronization_Cron(),
+					new Payever_Synchronization_Cron(),
 					'process_synchronization_queue',
 				)
 			);
@@ -138,12 +146,12 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 			add_filter(
 				'woocommerce_register_log_handlers',
 				function ( $handlers ) {
-					$wrapper = new WC_Payever_WP_Wrapper();
+					$wrapper = new Payever_WP_Wrapper();
 
 					$handlers[] = new WC_Log_Handler_DB();
-					$handlers[] = new WC_Log_Handler_Filelogger(
+					$handlers[] = new Payever_Log_Handler_Filelogger(
 						wp_upload_dir()['basedir'] . '/wc-logs/payever.log',
-						$wrapper->get_option( WC_Payever_Helper::PAYEVER_LOG_LEVEL ) ?: WC_Payever_Logger::DEFAULT_LOG_LEVEL
+						$wrapper->get_option( Payever_Helper::PAYEVER_LOG_LEVEL ) ?: Payever_Logger::DEFAULT_LOG_LEVEL
 					);
 
 					return $handlers;
@@ -187,6 +195,7 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 		public function init() {
 			// Init the gateway itself.
 			$this->init_gateways();
+			$this->init_statuses();
 
 			add_filter(
 				'plugin_action_links_' . plugin_basename( __FILE__ ),
@@ -203,8 +212,8 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 		 * @return void
 		 */
 		public function woocommerce_loaded() {
-			if ( class_exists( 'WC_Payever_Logger' ) ) {
-				new WC_Payever_Logger();
+			if ( class_exists( 'Payever_Logger' ) ) {
+				new Payever_Logger();
 			}
 		}
 
@@ -217,11 +226,11 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 			if ( ! class_exists( 'Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType' ) ) {
 				return;
 			}
-			require_once 'includes/blocks/class-wc-payever-payments-blocks.php';
+			require_once 'includes/blocks/class-payever-payments-blocks.php';
 			add_action(
 				'woocommerce_blocks_payment_method_type_registration',
 				function ( Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry $payment_method_registry ) {
-					$payment_method_registry->register( new WC_Payever_Payments_Blocks() );
+					$payment_method_registry->register( new Payever_Payments_Blocks() );
 				}
 			);
 		}
@@ -230,15 +239,20 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 			if ( is_checkout() ) {
 				wp_enqueue_script(
 					'payever_frontend',
-					WC_PAYEVER_PLUGIN_URL . '/assets/js/checkout.js',
-					array( 'jquery' )
+					PAYEVER_PLUGIN_URL . '/assets/js/checkout.js',
+					array( 'jquery' ),
+					PAYEVER_PLUGIN_VERSION,
+					true
 				);
 			}
 
 			if ( is_admin() ) {
+				global $post_id;
+				global $theorder;
+
 				wp_enqueue_script(
 					'payever_capture',
-					WC_PAYEVER_PLUGIN_URL . '/assets/js/admin/capture.js',
+					PAYEVER_PLUGIN_URL . '/assets/js/admin/capture.js',
 					array(
 						'jquery',
 						'wc-admin-order-meta-boxes',
@@ -246,12 +260,14 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 						'wc-backbone-modal',
 						'selectWoo',
 						'wc-clipboard',
-					)
+					),
+					PAYEVER_PLUGIN_VERSION,
+					true
 				);
 
 				wp_enqueue_script(
 					'payever_cancel',
-					WC_PAYEVER_PLUGIN_URL . '/assets/js/admin/cancel.js',
+					PAYEVER_PLUGIN_URL . '/assets/js/admin/cancel.js',
 					array(
 						'jquery',
 						'wc-admin-order-meta-boxes',
@@ -259,16 +275,89 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 						'wc-backbone-modal',
 						'selectWoo',
 						'wc-clipboard',
-					)
+					),
+					PAYEVER_PLUGIN_VERSION,
+					true
 				);
 
-				wp_register_style( 'payever_admin', WC_PAYEVER_PLUGIN_URL . '/assets/css/payever_admin.css', '' );
+				wp_enqueue_script(
+					'payever_claim',
+					PAYEVER_PLUGIN_URL . '/assets/js/admin/claim.js',
+					array(
+						'jquery',
+						'wc-admin-order-meta-boxes',
+						'wc-admin-meta-boxes',
+						'wc-backbone-modal',
+						'selectWoo',
+						'wc-clipboard',
+					),
+					PAYEVER_PLUGIN_VERSION,
+					true
+				);
+
+				// Add Payment action scripts
+				wp_register_script(
+					'payever_invoice',
+					PAYEVER_PLUGIN_URL . '/assets/js/admin/invoice.js',
+					array(
+						'jquery',
+						'wc-admin-order-meta-boxes',
+						'wc-admin-meta-boxes',
+						'wc-backbone-modal',
+						'selectWoo',
+						'wc-clipboard',
+					),
+					PAYEVER_PLUGIN_VERSION,
+					true
+				);
+				$translation_array = array(
+					'ajax_url'      => admin_url( 'admin-ajax.php' ),
+					'nonce_invoice' => wp_create_nonce( 'wp_ajax_payever_invoice' ),
+					'order_id'      => $theorder ? $theorder->get_id() : (int) $post_id,
+				);
+				wp_localize_script( 'payever_invoice', 'Payever_Admin', $translation_array );
+				wp_enqueue_script( 'payever_invoice' );
+
+				// Add Settle scripts
+				wp_register_script(
+					'payever_settle',
+					PAYEVER_PLUGIN_URL . '/assets/js/admin/settle.js',
+					array(
+						'jquery',
+						'wc-admin-order-meta-boxes',
+						'wc-admin-meta-boxes',
+						'wc-backbone-modal',
+						'selectWoo',
+						'wc-clipboard',
+					),
+					PAYEVER_PLUGIN_VERSION,
+					true
+				);
+				$translation_array = array(
+					'ajax_url'     => admin_url( 'admin-ajax.php' ),
+					'nonce_settle' => wp_create_nonce( 'wp_ajax_payever_settle' ),
+					'order_id'     => $theorder ? $theorder->get_id() : (int) $post_id,
+				);
+				wp_localize_script( 'payever_settle', 'Payever_Settle_Admin', $translation_array );
+				wp_enqueue_script( 'payever_settle' );
+
+				wp_register_style(
+					'payever_admin',
+					PAYEVER_PLUGIN_URL . '/assets/css/payever_admin.css',
+					'',
+					PAYEVER_PLUGIN_VERSION
+				);
 				wp_enqueue_style( 'payever_admin' );
 			}
 		}
 
 		public function enqueue_stylesheets() {
-			wp_register_style( 'payever_frontend', WC_PAYEVER_PLUGIN_URL . '/assets/css/payever_frontend.css', '' );
+			wp_register_style(
+				'payever_frontend',
+				PAYEVER_PLUGIN_URL . '/assets/css/payever_frontend.css',
+				'',
+				PAYEVER_PLUGIN_VERSION
+			);
 			wp_enqueue_style( 'payever_frontend' );
 		}
 
@@ -276,7 +365,7 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 			$plugin_links = array(
 				'<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=payever_settings' ) ) . '">' . __(
 					'Configuration',
-					'payever-woocommerce-gateway'
+					'payever-payments-gateway'
 				) . '</a>',
 			);
 
@@ -289,10 +378,10 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 		 */
 		public function admin_notices() {
 			echo '<div id="notice" class="error"><p>';
-			echo esc_html__( 'Upgrade finished.', 'payever-woocommerce-gateway' );
+			echo esc_html__( 'Upgrade finished.', 'payever-payments-gateway' );
 			printf(
 				/* translators: %s: url */
-				esc_html__( 'WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>. Kindly <a href="%1$s" target="_new">install & activate it</a>', 'payever-woocommerce-gateway' ),
+				esc_html__( 'WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>. Kindly <a href="%1$s" target="_new">install & activate it</a>', 'payever-payments-gateway' ),
 				esc_url( 'https://woocommerce.com/woocommerce' )
 			);
 			echo '</p></div>';
@@ -302,32 +391,37 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 		 * Include required core files used in admin and on the frontend.
 		 */
 		public function includes() {
-			if ( file_exists( WC_PAYEVER_PLUGIN_PATH . '/vendor/autoload.php' ) ) {
-				require_once WC_PAYEVER_PLUGIN_PATH . '/vendor/autoload.php';
+			if ( file_exists( PAYEVER_PLUGIN_PATH . '/vendor/autoload.php' ) ) {
+				require_once PAYEVER_PLUGIN_PATH . '/vendor/autoload.php';
 			}
-			new WC_Payever_Hooks();
-			new WC_Payever_Order_Changes();
-			new WC_Payever_Log_Manager();
-			new WC_Payever_Fees();
-			new WC_Payever_Plugin_Version();
-			new WC_Payever_Outward_Actions();
-			new WC_Payever_Finance_Express_Api();
-			new WC_Payever_Widget();
-			new WC_Payever_Pending_Status_Page();
-			new WC_Payever_Callback_Handler();
-			new WC_Payever_Notification_Cancel_Amount_Handler();
-			new WC_Payever_Notification_Refund_Amount_Handler();
-			new WC_Payever_Notification_Refund_Items_Handler();
-			new WC_Payever_Notification_Shipping_Amount_Handler();
-			new WC_Payever_Notification_Shipping_Items_Handler();
-			WC_Payever_Synchronization::init();
-			WC_Payever_Migration::init();
+			new Payever_Hooks();
+			new Payever_Order_Changes();
+			new Payever_Log_Manager(
+				new Payever_ZIP_Factory(),
+				Payever_Api::get_instance()
+			);
+			new Payever_Company_Search();
+			new Payever_Fees();
+			new Payever_Plugin_Version();
+			new Payever_Outward_Actions();
+			new Payever_Finance_Express_Api();
+			new Payever_Widget();
+			new Payever_Pending_Status_Page();
+			new Payever_Callback_Handler();
+			new Payever_Invoice_Api();
+			new Payever_Notification_Cancel_Amount_Handler();
+			new Payever_Notification_Refund_Amount_Handler();
+			new Payever_Notification_Refund_Items_Handler();
+			new Payever_Notification_Shipping_Amount_Handler();
+			new Payever_Notification_Shipping_Items_Handler();
+			Payever_Synchronization::init();
+			Payever_Migration::init();
 
 			if ( is_admin() ) {
-				new WC_Payever_Admin_Settings();
-				new WC_Payever_Admin_Order_Edit();
-				new WC_Payever_Admin_Shipping();
-				new WC_Payever_Ajax();
+				new Payever_Admin_Settings();
+				new Payever_Admin_Order_Edit();
+				new Payever_Admin_Shipping();
+				new Payever_Ajax();
 			}
 		}
 
@@ -337,8 +431,8 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 		 * @since 1.0.0
 		 */
 		public function init_gateways() {
-			/* loads the payever language translation strings */
-			load_plugin_textdomain( 'payever-woocommerce-gateway', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
+			// For WordPress 4.5 compatibility
+			load_plugin_textdomain( 'payever-payments-gateway', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 
 			if ( ! class_exists( 'WC_Payment_Gateway' ) ) {
 				add_action( 'admin_notices', array( $this, 'admin_notices' ), 15 );
@@ -350,19 +444,94 @@ if ( ! class_exists( 'WC_Payever_Payments' ) ) {
 		}
 
 		public function add_gateways( $methods ) {
-			if ( ! get_option( WC_Payever_Helper::PAYEVER_ACTIVE_PAYMENTS ) ) {
-				WC_Payever_Synchronization::migration();
+			if ( ! get_option( Payever_Helper::PAYEVER_ACTIVE_PAYMENTS ) ) {
+				Payever_Synchronization::migration();
 			}
-			$active_payment_options = get_option( WC_Payever_Helper::PAYEVER_ACTIVE_PAYMENTS ) ?: array();
+			$active_payment_options = get_option( Payever_Helper::PAYEVER_ACTIVE_PAYMENTS ) ?: array();
 
 			foreach ( array_keys( $active_payment_options ) as $code ) {
-				$current_method = new WC_Payever_Gateway( $code );
-				$methods[]      = apply_filters( 'wc_payever_enhance_gateway', $current_method );
+				$current_method = new Payever_Gateway( $code );
+				$methods[]      = apply_filters( 'payever_enhance_gateway', $current_method );
 			}
 
 			return $methods;
 		}
+
+		public function init_statuses() {
+			register_post_status(
+				Payever_Helper::PARTIAL_SHIPPED_STATUS,
+				array(
+					'label'                     => 'Shipped (partially)',
+					'public'                    => true,
+					'exclude_from_search'       => false,
+					'show_in_admin_all_list'    => true,
+					'show_in_admin_status_list' => true,
+					'label_count'               => _n_noop( 'Shipped (partially) (%s)', 'Shipped (partially) (%s)' ),
+					'post_type'                 => array( 'shop_order' ),
+					'internal'                  => false,
+				)
+			);
+
+			register_post_status(
+				Payever_Helper::PARTIAL_REFUNDED_STATUS,
+				array(
+					'label'                     => 'Refunded (partially)',
+					'public'                    => true,
+					'exclude_from_search'       => false,
+					'show_in_admin_all_list'    => true,
+					'show_in_admin_status_list' => true,
+					'label_count'               => _n_noop( 'Refunded (partially) (%s)', 'Refunded (partially) (%s)' ),
+					'post_type'                 => array( 'shop_order' ),
+					'internal'                  => false,
+				)
+			);
+
+			register_post_status(
+				Payever_Helper::PARTIAL_CANCELLED_STATUS,
+				array(
+					'label'                     => 'Cancelled (partially)',
+					'public'                    => true,
+					'exclude_from_search'       => false,
+					'show_in_admin_all_list'    => true,
+					'show_in_admin_status_list' => true,
+					'label_count'               => _n_noop( 'Cancelled (partially) (%s)', 'Cancelled (partially) (%s)' ),
+					'post_type'                 => array( 'shop_order' ),
+					'internal'                  => false,
+				)
+			);
+
+			add_filter(
+				'wc_order_statuses',
+				function ( $order_statuses ) {
+					$order_statuses[ Payever_Helper::PARTIAL_SHIPPED_STATUS ]   = 'Shipped (partially)';
+					$order_statuses[ Payever_Helper::PARTIAL_REFUNDED_STATUS ]  = 'Refunded (partially)';
+					$order_statuses[ Payever_Helper::PARTIAL_CANCELLED_STATUS ] = 'Cancelled (partially)';
+
+					return $order_statuses;
+				}
+			);
+		}
+
+		/**
+		 * Show the notification if WooCommerce is inactive.
+		 *
+		 * @return void
+		 */
+		public static function missing_woocommerce_notice() {
+			?>
+			<div id="message" class="error">
+				<p class="main">
+					<strong><?php echo esc_html__( 'WooCommerce is inactive or missing.', 'payever-payments-gateway' ); ?></strong>
+				</p>
+				<p>
+					<?php
+					echo esc_html__( 'WooCommerce plugin is inactive or missing. Please install and active it.', 'payever-payments-gateway' );
+					?>
+				</p>
+			</div>
+			<?php
+		}
 	}
 
-	WC_Payever_Payments::instance();
+	Payever_Payments::instance();
 }

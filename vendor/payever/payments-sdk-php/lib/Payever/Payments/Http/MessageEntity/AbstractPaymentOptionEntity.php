@@ -14,6 +14,7 @@
 namespace Payever\Sdk\Payments\Http\MessageEntity;
 
 use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
+use Payever\Sdk\Payments\Enum\BusinessType;
 
 /**
  * This class represents List Payment Options Result Entity
@@ -28,6 +29,7 @@ use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
  * @method float                            getMin()
  * @method float                            getMax()
  * @method string                           getPaymentMethod()
+ * @method string                           getPaymentIssuer()
  * @method string                           getType()
  * @method string                           getSlug()
  * @method string                           getThumbnail1()
@@ -36,6 +38,7 @@ use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
  * @method PaymentOptionOptionsEntity       getOptions()
  * @method PaymentOptionTranslationEntity[] getTranslations()
  * @method bool                             getIsSubmitMethod()
+ * @method string                           getBusinessType()
  * @method self                             setId(string $id)
  * @method self                             setName(string $name)
  * @method self                             setVariableFee(float $variableFee)
@@ -46,12 +49,15 @@ use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
  * @method self                             setMin(float $min)
  * @method self                             setMax(float $max)
  * @method self                             setPaymentMethod(string $paymentMethod)
+ * @method self                             setPaymentIssuer(string $paymentIssuer)
  * @method self                             setType(string $type)
  * @method self                             setSlug(string $slug)
  * @method self                             setThumbnail1(string $thumbnail1)
  * @method self                             setThumbnail2(string $thumbnail2)
  * @method self                             setThumbnail3(string $thumbnail3)
  * @method self                             setIsSubmitMethod(bool $value)
+ * @method self                             setIsB2bMethod(bool $value)
+ * @method self                             setBusinessType(string $businessType)
  *
  * @SuppressWarnings(PHPMD.ShortVariable)
  * @SuppressWarnings(PHPMD.TooManyFields)
@@ -91,6 +97,9 @@ abstract class AbstractPaymentOptionEntity extends ResultEntity
     /** @var string $paymentMethod */
     protected $paymentMethod;
 
+    /** @var string $paymentIssuer */
+    protected $paymentIssuer;
+
     /** @var string $type */
     protected $type;
 
@@ -112,10 +121,17 @@ abstract class AbstractPaymentOptionEntity extends ResultEntity
     /** @var PaymentOptionTranslationEntity[] $translations */
     protected $translations;
 
-    /**
-     * @var bool
-     */
+    /** @var bool $isSubmitMethod */
     protected $isSubmitMethod;
+
+    /** @var bool $isB2bMethod */
+    protected $isB2bMethod;
+
+    /** @var string $businessType */
+    protected $businessType;
+
+    /** @var array $variants */
+    protected $variants;
 
     /**
      * Is redirect method
@@ -131,26 +147,33 @@ abstract class AbstractPaymentOptionEntity extends ResultEntity
      * Sets Status
      *
      * @param string $status
+     * @return $this
      */
     public function setStatus($status)
     {
         $this->status = $status == 'active';
+
+        return $this;
     }
 
     /**
      * Sets Options
      *
      * @param array $options
+     * @return $this
      */
     public function setOptions($options)
     {
         $this->options = new PaymentOptionOptionsEntity($options);
+
+        return $this;
     }
 
     /**
      * Sets Translations
      *
      * @param array $translations
+     * @return $this
      */
     public function setTranslations($translations)
     {
@@ -159,6 +182,8 @@ abstract class AbstractPaymentOptionEntity extends ResultEntity
         foreach ($translations as $item) {
             $this->translations[] = new PaymentOptionTranslationEntity($item);
         }
+
+        return $this;
     }
 
     /**
@@ -169,5 +194,45 @@ abstract class AbstractPaymentOptionEntity extends ResultEntity
     public function isSubmitMethod()
     {
         return (bool) $this->isSubmitMethod;
+    }
+
+    /**
+     * Is B2B method
+     *
+     * @return bool
+     */
+    public function isB2BMethod()
+    {
+        return (bool) $this->isB2bMethod;
+    }
+
+    /**
+     * Is mixed business type
+     *
+     * @return bool
+     */
+    public function isMixedBusinessType()
+    {
+        return (bool) ($this->getBusinessType() === BusinessType::MIXED);
+    }
+
+    /**
+     * Is B2B business type
+     *
+     * @return bool
+     */
+    public function isB2BBusinessType()
+    {
+        return (bool) ($this->getBusinessType() === BusinessType::B2B);
+    }
+
+    /**
+     * Is B2C business type
+     *
+     * @return bool
+     */
+    public function isB2CBusinessType()
+    {
+        return (bool) ($this->getBusinessType() === BusinessType::B2C);
     }
 }

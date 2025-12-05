@@ -14,22 +14,22 @@ $allowed_tags = array(
 	'bdi'  => array(),
 );
 ?>
-<div class="wc-order-data-row wc-order-data-row-toggle wc-payever-capture" style="display:none;">
+<div class="wc-order-data-row wc-order-data-row-toggle wc-payever-capture wc-payever-action" style="display:none;">
 	<div class="wc-order-totals payever-order-totals">
 		<div class="wc-order-row">
-			<span class="label"><?php esc_html_e( 'Amount already captured', 'payever-woocommerce-gateway' ); ?>:</span>
+			<span class="label"><?php esc_html_e( 'Amount already captured', 'payever-payments-gateway' ); ?>:</span>
 			<span class="total"><?php echo wp_kses( wc_price( $total_captured, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 		</div>
 
 		<?php if ( $remaining_total > 0 ) : ?>
 			<div class="wc-order-row">
-				<span class="label"><?php esc_html_e( 'Remaining order total', 'payever-woocommerce-gateway' ); ?>:</span>
+				<span class="label"><?php esc_html_e( 'Remaining order total', 'payever-payments-gateway' ); ?>:</span>
 				<span class="total"><?php echo wp_kses( wc_price( $remaining_total, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 			</div>
 		<?php endif; ?>
 
 		<div class="wc-order-row">
-			<span class="label"><label for="capture_amount"><?php esc_html_e( 'Capture amount', 'payever-woocommerce-gateway' ); ?>:</label></span>
+			<span class="label"><label for="capture_amount"><?php esc_html_e( 'Capture amount', 'payever-payments-gateway' ); ?>:</label></span>
 			<span class="total">
 				<input type="text" class="text wc_input_price" id="capture_amount" name="capture_amount"
 				<?php if ( $disabled ) : ?>
@@ -38,7 +38,7 @@ $allowed_tags = array(
 			</span>
 		</div>
 		<div class="wc-order-row">
-			<span class="label"><label for="capture_comment"><?php esc_html_e( 'Comment (optional):', 'payever-woocommerce-gateway' ); ?></label></span>
+			<span class="label"><label for="capture_comment"><?php esc_html_e( 'Comment (optional):', 'payever-payments-gateway' ); ?></label></span>
 			<span class="total">
 				<input type="text" class="text" id="capture_comment" name="capture_comment" />
 			</span>
@@ -49,13 +49,13 @@ $allowed_tags = array(
 				<div class="wc-order-row">
 					<span class="label">
 						<label for="wc_shipping_provider">
-							<?php esc_html_e( 'Shipping Provider', 'payever-woocommerce-gateway' ); ?>
+							<?php esc_html_e( 'Shipping Provider', 'payever-payments-gateway' ); ?>
 						</label>
 					</span>
 					<span class="total">
 							<select id="wc_shipping_provider" name="wc_shipping_provider" class="chosen_select">
 								<option value="" selected>
-									<?php esc_html_e( 'Custom Provider', 'payever-woocommerce-gateway' ); ?>
+									<?php esc_html_e( 'Custom Provider', 'payever-payments-gateway' ); ?>
 								</option>
 								<?php foreach ( $providers_list as $provider_group => $providers ) : ?>
 								<optgroup label="<?php printf( '%1$s', esc_attr( $provider_group ) ); ?>">
@@ -74,7 +74,7 @@ $allowed_tags = array(
 			<div id="provider_custom_row" class="wc-order-row">
 				<span class="label">
 					<label for="wc_shipping_provider_custom">
-						<?php esc_html_e( 'Shipping Provider Name', 'payever-woocommerce-gateway' ); ?>:
+						<?php esc_html_e( 'Shipping Provider Name', 'payever-payments-gateway' ); ?>:
 					</label>
 				</span>
 				<span class="total">
@@ -85,7 +85,7 @@ $allowed_tags = array(
 			<div class="wc-order-row">
 				<span class="label">
 					<label for="wc_tracking_number">
-						<?php esc_html_e( 'Shipping Tracking Number', 'payever-woocommerce-gateway' ); ?>:
+						<?php esc_html_e( 'Shipping Tracking Number', 'payever-payments-gateway' ); ?>:
 					</label>
 				</span>
 				<span class="total">
@@ -96,7 +96,7 @@ $allowed_tags = array(
 			<div id="tracking_url_row" class="wc-order-row">
 				<span class="label">
 					<label for="wc_tracking_url">
-						<?php esc_html_e( 'Shipping Tracking Url', 'payever-woocommerce-gateway' ); ?>
+						<?php esc_html_e( 'Shipping Tracking Url', 'payever-payments-gateway' ); ?>
 					</label>
 				</span>
 				<span class="total">
@@ -106,7 +106,7 @@ $allowed_tags = array(
 			<div class="wc-order-row">
 				<span class="label">
 					<label for="wc_shipping_date">
-						<?php esc_html_e( 'Shipping Date', 'payever-woocommerce-gateway' ); ?>
+						<?php esc_html_e( 'Shipping Date', 'payever-payments-gateway' ); ?>
 					</label>
 				</span>
 				<span class="total">
@@ -128,13 +128,13 @@ $allowed_tags = array(
 			<?php
 			printf(
 				/* translators: %s: capture amount */
-				esc_html__( 'Capture %s', 'payever-woocommerce-gateway' ),
+				esc_html__( 'Capture %s', 'payever-payments-gateway' ),
 				wp_kses( $amount, $allowed_tags )
 			);
 			?>
 		</button>
 		<button type="button" class="button cancel-action">
-			<?php esc_html_e( 'Cancel', 'payever-woocommerce-gateway' ); ?>
+			<?php esc_html_e( 'Cancel', 'payever-payments-gateway' ); ?>
 		</button>
 
 		<div class="clear"></div>

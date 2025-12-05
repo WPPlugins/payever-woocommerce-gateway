@@ -4,7 +4,8 @@ var payever_export_products = function (page, aggregate) {
 	var data = {
 		action: 'export_products',
 		page: page,
-		aggregate: aggregate
+		aggregate: aggregate,
+		nonce: PAYEVER_CONTAINER.export_products_nonce
 	};
 
 	if (!aggregate) {
@@ -19,7 +20,7 @@ var payever_export_products = function (page, aggregate) {
 			switch (response.status) {
 				case 'in_process':
 					jQuery('#export_status_messages').html('<div class="notice notice-info"><p>' + response.message + '</p></div>');
-					return export_products(response.next_page, response.aggregate);
+					return payever_export_products(response.next_page, response.aggregate);
 				case 'success':
 					jQuery('#export_status_messages').html('<div class="notice notice-success"><p>' + response.message + '</p></div>');
 					break;

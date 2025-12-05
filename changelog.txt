@@ -1,5 +1,53 @@
 == Changelog ==
 
+= 4.3.0 =
+* Added checking of WooCommerce is enabled
+* Checkout process Company selection
+* Overwrite payment labels
+* Display widget names on the form
+* Implemented cancelation on unfinished payments
+* Fixes for Allianz Trade Pay
+* Update payment_variant_id field
+* Add widget to cart page block
+* Stop support for V2 and remove unnecessary code
+* Company Popup mode fixes
+* Make multiselect to choose few widgets
+* Added currency for FE widget
+* Additional statuses for partial captured/refunded/cancelled
+* Add shipping address to fe order and handle shipping option
+* Applied verifone cart type for orders as subtitle of payment method
+* Implement popup for company search
+* Implemented company id saving from notifications
+
+= 4.2.0 =
+* Show Allianz payment method when the company search is disabled
+
+= 4.0.1 =
+* Purchase unit amount fix
+
+= 4.0.0 =
+* Updated structure of files
+
+= 3.5.0 =
+* Add Settle payment action
+* Add support of `shippingAddressAllowed` field
+
+= 3.2.5 =
+* Fixed order status for paid payment
+
+= 3.5.0 =
+* Implement Invoice payment action
+
+= 3.2.4 =
+* Fixed inventory stock issue
+
+= 3.2.3 =
+* Fixed Zinia Shipping validation issue
+
+= 3.2.0 =
+* Implemented Api v3
+* Implemented Company search
+
 = 3.1.0 =
 * Removed user creation by the Finance Express Widget functionality
 * Updated plugin information in readme.txt file

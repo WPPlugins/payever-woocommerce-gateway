@@ -22,11 +22,13 @@ use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
  *
  * @method string               getId()
  * @method string               getStatus()
+ * @method string               getSpecificStatus()
  * @method string               getColorState()
  * @method string               getMerchantName()
  * @method string               getCustomerName()
  * @method string               getCustomerEmail()
  * @method string               getPaymentType()
+ * @method string               getPaymentIssuer()
  * @method string               getLastAction()
  * @method \DateTime|false      getCreatedAt()
  * @method \DateTime|false      getUpdatedAt()
@@ -36,6 +38,7 @@ use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
  * @method string               getCurrency()
  * @method float                getPaymentFee()
  * @method float                getTotal()
+ * @method float                getDeliveryFee()
  * @method AddressEntity        getAddress()
  * @method AddressEntity        getShippingAddress()
  * @method PaymentDetailsEntity getPaymentDetails()
@@ -46,11 +49,13 @@ use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
  * @method CartItemEntity[]     getItems()
  * @method self                 setId(string $id)
  * @method self                 setStatus(string $status)
+ * @method self                 setSpecificStatus(string $specificStatus)
  * @method self                 setColorState(string $colorState)
  * @method self                 setMerchantName(string $merchantName)
  * @method self                 setCustomerName(string $customerName)
  * @method self                 setCustomerEmail(string $customerEmail)
  * @method self                 setPaymentType(string $paymentType)
+ * @method self                 setPaymentIssuer(string $paymentIssuer)
  * @method self                 setLastAction(string $lastAction)
  * @method self                 setChannel(string $channel)
  * @method self                 setReference(string $reference)
@@ -60,6 +65,7 @@ use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
  * @method self                 setFee(float $fee)
  * @method self                 setPaymentFee(float $paymentFee)
  * @method self                 setTotal(float $total)
+ * @method self                 setDeliveryFee(float $fee)
  *
  * @SuppressWarnings(PHPMD.ShortVariable)
  * @SuppressWarnings(PHPMD.StaticAccess)
@@ -72,6 +78,9 @@ class RetrievePaymentResultEntity extends ResultEntity
 
     /** @var string $status */
     protected $status;
+
+    /** @var string $specificStatus */
+    protected $specificStatus;
 
     /** @var string $colorState */
     protected $colorState;
@@ -87,6 +96,9 @@ class RetrievePaymentResultEntity extends ResultEntity
 
     /** @var string $paymentType */
     protected $paymentType;
+
+    /** @var string $paymentIssuer */
+    protected $paymentIssuer;
 
     /** @var string $lastAction */
     protected $lastAction;
@@ -141,6 +153,11 @@ class RetrievePaymentResultEntity extends ResultEntity
 
     /** @var CartItemEntity[] */
     protected $items;
+
+    /**
+     * @var float|null
+     */
+    protected $deliveryFee;
 
     /**
      * Sets Created At

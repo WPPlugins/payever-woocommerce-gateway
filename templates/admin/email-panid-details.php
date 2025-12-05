@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** @var WC_Order $order */
 $text_align = is_rtl() ? 'right' : 'left';
-$pan_id = $order->get_meta( WC_Payever_Gateway::META_PAN_ID );
+$pan_id = $order->get_meta( Payever_Gateway::META_PAN_ID );
 if ( ! empty( $pan_id ) ) { ?>
 	<div style="margin-bottom: 40px;">
 		<div style="width: 100%; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;border:1px solid;padding:6px;">

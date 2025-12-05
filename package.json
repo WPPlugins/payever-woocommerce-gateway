@@ -1,0 +1,27 @@
+{
+  "name": "payever-woocommerce-gateway",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "pnpm run start:hot",
+    "start": "wp-scripts start",
+    "start:hot": "wp-scripts start --hot",
+    "build": "wp-scripts build"
+  },
+  "keywords": [],
+  "author": "Payever GMBH",
+  "license": "See license.txt",
+  "devDependencies": {
+    "@woocommerce/dependency-extraction-webpack-plugin": "^3.1.0",
+    "@wordpress/scripts": "^30.18.0",
+    "dotenv": "^16.5.0"
+  },
+  "dependencies": {
+    "@wordpress/element": "^6.25.0",
+    "@wordpress/html-entities": "^4.25.0",
+    "@wordpress/i18n": "^5.25.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}

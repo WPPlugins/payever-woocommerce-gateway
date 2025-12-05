@@ -21,38 +21,60 @@ use Payever\Sdk\Core\Base\EnumerableConstants;
  */
 class PaymentMethod extends EnumerableConstants
 {
-    const METHOD_SANTANDER_DE_FACTORING = 'santander_factoring_de';
-    const METHOD_SANTANDER_DE_INVOICE = 'santander_invoice_de';
-    const METHOD_SANTANDER_NO_INVOICE = 'santander_invoice_no';
-    const METHOD_SANTANDER_DE_INSTALLMENT = 'santander_installment';
-    const METHOD_SANTANDER_DE_CCP_INSTALLMENT = 'santander_ccp_installment';
-    const METHOD_SANTANDER_NO_INSTALLMENT = 'santander_installment_no';
-    const METHOD_SANTANDER_DK_INSTALLMENT = 'santander_installment_dk';
-    const METHOD_SANTANDER_SE_INSTALLMENT = 'santander_installment_se';
-    const METHOD_SANTANDER_FI_INSTALLMENT = 'santander_installment_fi';
-    const METHOD_SANTANDER_NL_INSTALLMENT = 'santander_installment_nl';
-    const METHOD_INSTANT_PAYMENT = 'instant_payment';
+    const METHOD_APPLE_PAY                     = 'apple_pay';
+    const METHOD_CASH                          = 'cash';
+    const METHOD_ECOCHEQUE                     = 'ecocheque';
+    const METHOD_GOOGLE_PAY                    = 'google_pay';
+    const METHOD_HSBC                          = 'hsbc';
+    const METHOD_IDEAL                         = 'ideal';
+    const METHOD_INSTANT_PAYMENT               = 'instant_payment';
+    const METHOD_IVY                           = 'ivy';
+    const METHOD_MOBILE_PAY                    = 'mobile_pay';
+    const METHOD_OPENBANK                      = 'zinia_bnpl';
+    const METHOD_PAYEX_CREDIT_CARD             = 'payex_creditcard';
+    const METHOD_PAYEX_FAKTURA                 = 'payex_faktura';
+    const METHOD_PAYMILL_CREDIT_CARD           = 'paymill_creditcard';
+    const METHOD_PAYMILL_DIRECT_DEBIT          = 'paymill_directdebit';
+    const METHOD_PAYPAL                        = 'paypal';
+    const METHOD_PAY_BY_BANK                   = 'pay_by_bank';
+    const METHOD_SANTANDER_DE_CCP_INSTALLMENT  = 'santander_ccp_installment';
+    const METHOD_SANTANDER_DE_FACTORING        = 'santander_factoring_de';
+    const METHOD_SANTANDER_DE_INSTALLMENT      = 'santander_installment';
+    const METHOD_SANTANDER_DE_INVOICE          = 'santander_invoice_de';
+    const METHOD_SANTANDER_DK_INSTALLMENT      = 'santander_installment_dk';
+    const METHOD_SANTANDER_FI_INSTALLMENT      = 'santander_installment_fi';
+    const METHOD_SANTANDER_INSTALLMENT_AT      = 'santander_installment_at';
+    const METHOD_SANTANDER_INSTALLMENT_BE      = 'santander_installment_be';
+    const METHOD_SANTANDER_INSTALLMENT_UK      = 'santander_installment_uk';
+    const METHOD_SANTANDER_INSTANT_AT          = 'santander_instant_at';
+    const METHOD_SANTANDER_NL_INSTALLMENT      = 'santander_installment_nl';
+    const METHOD_SANTANDER_NO_INSTALLMENT      = 'santander_installment_no';
+    const METHOD_SANTANDER_NO_INVOICE          = 'santander_invoice_no';
+    const METHOD_SANTANDER_SE_INSTALLMENT      = 'santander_installment_se';
+    const METHOD_SOFORT                        = 'sofort';
+    const METHOD_STRIPE_CREDIT_CARD            = 'stripe';
+    const METHOD_STRIPE_DIRECT_DEBIT           = 'stripe_directdebit';
+    const METHOD_SWEDBANK_CREDIT_CARD          = 'swedbank_creditcard';
+    const METHOD_SWEDBANK_INVOICE              = 'swedbank_invoice';
+    const METHOD_SWISH                         = 'swish';
+    const METHOD_TRUSTLY                       = 'trustly';
+    const METHOD_BNPL                          = 'bnpl';
+    const METHOD_VERIFONE_BNPL                 = 'verifone_bnpl';
+    const METHOD_VERIFONE_CREDIT_CARD          = 'credit_card';
+    const METHOD_ZINIA_BNPL                    = 'zinia_bnpl';
+    const METHOD_ZINIA_BNPL_DE                 = 'zinia_bnpl_de';
+    const METHOD_ZINIA_INSTALLMENT             = 'zinia_installment';
+    const METHOD_ZINIA_INSTALLMENT_DE          = 'zinia_installment_de';
+    const METHOD_ZINIA_LENDING_DE              = 'zinia_lending_de';
+    const METHOD_ZINIA_SLICE_THREE             = 'zinia_slice_three';
+    const METHOD_ZINIA_SLICE_THREE_DE          = 'zinia_slice_three_de';
 
-    const METHOD_SOFORT = 'sofort';
-    const METHOD_PAYMILL_CREDIT_CARD = 'paymill_creditcard';
-    const METHOD_PAYMILL_DIRECT_DEBIT = 'paymill_directdebit';
-    const METHOD_PAYPAL = 'paypal';
-    const METHOD_STRIPE_CREDIT_CARD = 'stripe';
-    const METHOD_STRIPE_DIRECT_DEBIT = 'stripe_directdebit';
-    const METHOD_PAYEX_FAKTURA = 'payex_faktura';
-    const METHOD_PAYEX_CREDIT_CARD = 'payex_creditcard';
-    const METHOD_OPENBANK = 'zinia_bnpl';
-    const METHOD_ZINIA_BNPL = 'zinia_bnpl';
-    const METHOD_ZINIA_BNPL_DE = 'zinia_bnpl_de';
-    const METHOD_ZINIA_SLICE_THREE = 'zinia_slice_three';
-    const METHOD_IVY = 'ivy';
-    const METHOD_APPLE_PAY = 'apple_pay';
-    const METHOD_GOOGLE_PAY = 'google_pay';
-    const METHOD_IDEAL = 'ideal';
     const METHOD_ALLIANZ_TRADE_B2B_BNPL = 'allianz_trade_b2b_bnpl';
+    const METHOD_BFS_B2B_BNPL           = 'bfs_b2b_bnpl';
+    const METHOD_PSA_B2B_BNPL           = 'psa_b2b_bnpl';
 
-    const MOBILE_REGEXP = '/Mobile|iP(hone|od|ad)|Android|BlackBerry|IEMobile|Kindle|NetFront|Silk-Accelerated|(hpw|web)OS|Fennec|Minimo|Opera M(obi|ini)|Blazer|Dolfin|Dolphin|Skyfire|Zune/i';
-    const IOS_REGEXP =  '/(((iPhone([\d\W]+)|iPhone|iPad)(;|\s\d+;|\s\w+;|\s\d+\w+;)?(\s+)?(U;)?)(\s+)?(CPU|iOS)([^\);]+)?)/i';
+    const MOBILE_REGEXP = '/Mobile|iP(hone|od|ad)|Android|BlackBerry|IEMobile|Kindle|NetFront|Silk-Accelerated|(hpw|web)OS|Fennec|Minimo|Opera M(obi|ini)|Blazer|Dolfin|Dolphin|Skyfire|Zune/i'; //phpcs:ignore
+    const IOS_REGEXP =  '/(((iPhone([\d\W]+)|iPhone|iPad)(;|\s\d+;|\s\w+;|\s\d+\w+;)?(\s+)?(U;)?)(\s+)?(CPU|iOS)([^\);]+)?)/i'; //phpcs:ignore
     const SAFARI_REGEXP = '/safari/i';
     const ANDROID_REGEXP = '/android/i';
     const CHROME_REGEXP = '/chrome/i';
@@ -85,9 +107,10 @@ class PaymentMethod extends EnumerableConstants
      * Checks if payment method should be hidden for current device
      *
      * @param string $method
-     * @param null/srting $userAgent
+     * @param null|string $userAgent
      *
      * @return bool
+     * @SuppressWarnings(PHPMD.Superglobals)
      */
     public static function shouldHideOnCurrentDevice($method, $userAgent = null)
     {
@@ -183,6 +206,22 @@ class PaymentMethod extends EnumerableConstants
         return [
             static::METHOD_SANTANDER_DE_FACTORING,
             static::METHOD_SANTANDER_DE_INVOICE,
+            static::METHOD_ALLIANZ_TRADE_B2B_BNPL,
+        ];
+    }
+
+    /**
+     * Returns payment methods that have a unique payment reference check
+     *
+     * @return array
+     */
+    public static function getUniqueReferenceMethods()
+    {
+        return [
+            static::METHOD_PAYPAL,
+            static::METHOD_HSBC,
+            static::METHOD_VERIFONE_BNPL,
+            static::METHOD_BNPL,
         ];
     }
 
@@ -200,6 +239,77 @@ class PaymentMethod extends EnumerableConstants
     }
 
     /**
+     * Whether payment method is for B2B business type
+     *
+     * @param string $method
+     *
+     * @return bool
+     */
+    public static function isB2BBusinessTypeMethod($method)
+    {
+        return in_array($method, static::getB2BBusinessTypeMethods());
+    }
+
+    /**
+     * Whether payment method is B2B payment method
+     *
+     * @param string $method
+     *
+     * @return bool
+     */
+    public static function isB2BMethod($method)
+    {
+        return in_array($method, static::getB2BMethods());
+    }
+
+    /**
+     * Returns B2B business type methods
+     *
+     * @return array
+     */
+    private static function getB2BBusinessTypeMethods()
+    {
+        return [
+            static::METHOD_ALLIANZ_TRADE_B2B_BNPL,
+            static::METHOD_PSA_B2B_BNPL,
+            static::METHOD_BFS_B2B_BNPL,
+        ];
+    }
+
+    /**
+     * Returns B2B payment methods
+     *
+     * @return array
+     */
+    private static function getB2BMethods()
+    {
+        return [
+            static::METHOD_ALLIANZ_TRADE_B2B_BNPL,
+            static::METHOD_PSA_B2B_BNPL,
+            static::METHOD_BFS_B2B_BNPL,
+            static::METHOD_BNPL,
+        ];
+    }
+
+    /**
+     * Returns (mixed) payment methods which can be used for B2B and B2C customers
+     *
+     * @return array
+     */
+    private static function getMixedMethods()
+    {
+        return [
+            static::METHOD_APPLE_PAY,
+            static::METHOD_GOOGLE_PAY,
+            static::METHOD_PAYPAL,
+            static::METHOD_STRIPE_CREDIT_CARD,
+            static::METHOD_STRIPE_DIRECT_DEBIT,
+            static::METHOD_VERIFONE_CREDIT_CARD,
+            static::METHOD_BNPL,
+        ];
+    }
+
+    /**
      * Checks if mobile device is used by user agent
      *
      * @param $userAgent
@@ -207,7 +317,7 @@ class PaymentMethod extends EnumerableConstants
      */
     private static function isMobile($userAgent)
     {
-        return preg_match(static::MOBILE_REGEXP , $userAgent);
+        return preg_match(static::MOBILE_REGEXP, $userAgent);
     }
 
     /**
@@ -218,7 +328,7 @@ class PaymentMethod extends EnumerableConstants
      */
     private static function isIOS($userAgent)
     {
-        return preg_match(static::IOS_REGEXP , $userAgent);
+        return preg_match(static::IOS_REGEXP, $userAgent);
     }
 
     /**
@@ -229,7 +339,7 @@ class PaymentMethod extends EnumerableConstants
      */
     private static function isAndroidOS($userAgent)
     {
-        return preg_match(static::ANDROID_REGEXP , $userAgent);
+        return preg_match(static::ANDROID_REGEXP, $userAgent);
     }
 
     /**
@@ -240,7 +350,7 @@ class PaymentMethod extends EnumerableConstants
      */
     private static function isSafariBrowser($userAgent)
     {
-        return preg_match(static::SAFARI_REGEXP , $userAgent);
+        return preg_match(static::SAFARI_REGEXP, $userAgent);
     }
 
     /**
@@ -251,6 +361,6 @@ class PaymentMethod extends EnumerableConstants
      */
     private static function isChromeBrowser($userAgent)
     {
-        return preg_match(static::CHROME_REGEXP , $userAgent);
+        return preg_match(static::CHROME_REGEXP, $userAgent);
     }
 }
