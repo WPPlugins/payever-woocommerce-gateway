@@ -70,8 +70,8 @@ jQuery( function( $ ) {
             this.form = form;
             this.form_submit = false;
 
-            const companyField = this.getFormElement(this.getCheckoutForm(), '[name=billing_company]'),
-                countryField = this.getFormElement(this.getCheckoutForm(), '[name=billing_country]');
+            const companyField = this.getFormElement(this.getCheckoutForm(), '[name=billing_company]');
+            const countryField = this.getFormElement(this.getCheckoutForm(), '[name=billing_country]');
 
             let self = this;
             if (!Payever_Company_Search.isBlocksEnabled) {
@@ -129,14 +129,13 @@ jQuery( function( $ ) {
                 clearInterval(submitBtnXhr);
 
                 // Duplicate the submit button
-                submitBtn.className += ' original-submit';
-
                 let fakeBtn = submitBtn.cloneNode(true);
                 fakeBtn.className += ' fake-submit';
                 submitBtn.after(fakeBtn);
 
                 // Hide the original submit button
                 submitBtn.style.display = 'none';
+                submitBtn.setAttribute('data-original-submit', true);
 
                 // Bind handler
                 fakeBtn.addEventListener('click', self.fakeSubmitHandler.bind(self));
@@ -147,11 +146,13 @@ jQuery( function( $ ) {
             return document.querySelector('[name="woocommerce_checkout_place_order"]:not(.fake-submit), .wc-block-components-checkout-place-order-button:not(.fake-submit)');
         },
 
-        fakeSubmitHandler: function (event) {
-            console.log('fakeSubmitHandler');
+        getFakeSubmitButton: function () {
+            return document.querySelector('button.fake-submit');
+        },
+
+        fakeSubmitHandler: function () {
             if (this.onSubmit()) {
-                console.log('click original Submit button');
-                document.querySelector('.original-submit').click();
+                this.getSubmitButton().click();
             }
         },
 
@@ -163,12 +164,28 @@ jQuery( function( $ ) {
 
             const self = this;
             this.xhr = setTimeout( function() {
+                self.form_submit = false;
+                self.setCompanySearchContentForPopup('');
+
+                const fakeBtn = self.getFakeSubmitButton();
+                if (fakeBtn) {
+                    fakeBtn.disabled = true;
+                    fakeBtn.innerHTML += '<span class="payever-loader"></span>'
+                }
+
                 const submitBtn = self.getSubmitButton();
                 submitBtn.disabled = true;
+
                 PayeverCompanySearchAPI.companyFind(term, country).then((response) => {
                     submitBtn.disabled = false;
+                    if (fakeBtn) {
+                        fakeBtn.disabled = false;
+                        fakeBtn.querySelector('.payever-loader').remove();
+                    }
+
                     const firstFiveCompanies = response.slice(0, 5);
                     if (!firstFiveCompanies.length) {
+                        self.form_submit = true;
                         return;
                     }
 
@@ -223,16 +240,16 @@ jQuery( function( $ ) {
             }
 
             // Show the modal if b2b is selected
-            if ( this.isPaymentMethodChosen() ) {
+            if ( this.isPaymentB2BMethodChosen() ) {
                 this.showModal();
-                return;
+                return false;
             }
 
             console.log('Another payment method is selected');
             return true;
         },
 
-        isPaymentMethodChosen: function() {
+        isPaymentB2BMethodChosen: function() {
             let result = false;
             Payever_Company_Search_Popup.methods.forEach( function( method ) {
                 if ( $( '#payment_method_' + method ).is( ':checked' )
@@ -285,7 +302,7 @@ jQuery( function( $ ) {
             radioLabels.forEach((radioLabel) => {
                 radioLabel.addEventListener('click', function (event) {
                     let element = event.target,
-                        inputs = element.closest('.download-buttons').querySelectorAll('input.radio-btn');
+                        inputs = element.querySelectorAll('input.radio-btn');
                     inputs.forEach((input) => {
                         input.click();
                     });
@@ -414,7 +431,23 @@ jQuery( function( $ ) {
             );
 
             // @todo Trigger fillCountry
-            //this.saveAddress();
+            this.saveAddress(company);
+        },
+
+        saveAddress(company) {
+            const formData = new FormData(this.getCheckoutForm());
+
+            const data = {
+                email: formData.get('billing_email') || jQuery('#billing-email')?.val() || jQuery('#email')?.val(),
+                company: company.name,
+                town: company.address.city,
+                zip: company.address.post_code,
+                companyData: company,
+            };
+
+            PayeverCompanySearchAPI.saveCompany(data).then((response) => {
+                document.body.dispatchEvent(new CustomEvent('update_checkout'));
+            });
         },
 
         /**
@@ -631,7 +664,7 @@ jQuery( function( $ ) {
             let self = this;
             this.addressFormFieldsSelector.forEach((selector) => {
                 let field = self.getFormElement(self.getCheckoutForm(), selector);
-                if (!field || !field.checkVisibility() || '' === field.value.trim()) {
+                if (!field || !$(field).is(":visible") || '' === field.value.trim()) {
                     return;
                 }
 

@@ -82,7 +82,7 @@ class Payever_Notification_Refund_Items_Handler extends Payever_Notification_Abs
 		if ( $order->get_total() - $payment->getTotalRefundedAmount() <= 0.01 ) {
 			$order_status = $this->get_order_helper()->get_order_status( Status::STATUS_REFUNDED );
 		}
-		$this->get_order_helper()->update_status( $order, $payment, $order_status );
+		$this->get_order_helper()->update_status( $order, $payment->getId(), $payment->getStatus(), $order_status );
 
 		// Add order note
 		$this->add_order_note(

@@ -27,7 +27,7 @@ class Payever_Order_Helper {
 			/** @var WC_Order_Item_Product $item */
 			$item_data  = $this->get_order_item_data( $order, $item );
 			$tax_rate = $item_data['price_ex'] > 0 ?
-				$this->get_wp_wrapper()->apply_filters( 'payever_round', ( $item_data['price_incl'] / $item_data['price_ex'] - 1 ) * 100, 1 ) : 0; //phpcs:ignore
+				$this->get_wp_wrapper()->apply_filters( 'payever_round', ( $item_data['price_incl'] / $item_data['price_ex'] - 1 ) * 100, 0 ) : 0; //phpcs:ignore
 
 			$post = $this->get_wp_wrapper()->get_post( $item_data['product_id'] );
 			$product = $this->get_wp_wrapper()->wc_get_product( $item_data['product_id'] );
@@ -106,17 +106,18 @@ class Payever_Order_Helper {
 	 * Update the status of an order based on a payment result.
 	 *
 	 * @param WC_Order $order The order to update.
-	 * @param RetrievePaymentResultEntity $payment The payment result.
+	 * @param string $payment_id The payment id.
+	 * @param string $payment_status The payment status.
 	 * @param string|null $order_status The status to set for the order. If null, it will be determined based on the payment status.
 	 *
 	 * @return void
 	 */
 	public function update_status(
 		WC_Order &$order,
-		RetrievePaymentResultEntity $payment,
+		$payment_id,
+		$payment_status,
 		$order_status = null
 	) {
-		$payment_status = $payment->getStatus();
 		if ( ! $order_status ) {
 			$order_status = $this->get_order_status(
 				$payment_status
@@ -130,7 +131,7 @@ class Payever_Order_Helper {
 					'Order #%s has been updated to %s. Payment ID: %s. Payment Status: %s',
 					$order->get_id(),
 					$order_status,
-					$payment->getId(),
+					$payment_id,
 					$payment_status
 				)
 			);

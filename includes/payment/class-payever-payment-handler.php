@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Payever\Sdk\Core\Lock\LockInterface;
 use Payever\Sdk\Payments\Http\MessageEntity\RetrievePaymentResultEntity;
-use Payever\Sdk\Payments\Enum\PaymentMethod;
+use Payever\Sdk\Payments\Enum\Status;
 use Psr\Log\LoggerInterface;
 
 class Payever_Payment_Handler {
@@ -103,10 +103,6 @@ class Payever_Payment_Handler {
 			$this->allocate_totals( $order );
 		}
 
-		if ( $this->get_helper()->is_b2b( $payment_method ) ) {
-			$this->invoice_manager->add_invoice( $order );
-		}
-
 		$this->locker->releaseLock( $payment_id );
 
 		return $order->get_checkout_order_received_url();
@@ -157,7 +153,7 @@ class Payever_Payment_Handler {
 		}
 
 		// Update order status
-		$this->get_order_helper()->update_status( $order, $payment_result, $order_status );
+		$this->get_order_helper()->update_status( $order, $payment_id, $payment_result->getStatus(), $order_status );
 
 		// Add order items meta if missing
 		if ( ! $order->meta_exists( Payever_Gateway::META_ORDER_ITEMS ) ) {

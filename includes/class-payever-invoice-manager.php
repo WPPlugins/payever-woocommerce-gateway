@@ -105,6 +105,30 @@ class Payever_Invoice_Manager {
 		return $results;
 	}
 
+	public function invoice_exists( string $payment_id ) {
+		/** @var wpdb $wpdb */
+		$wpdb = $this->wpdb;
+
+		// phpcs:disable
+		$query = $wpdb->prepare(
+			"SELECT * FROM " . esc_sql( $wpdb->prefix ) . "woocommerce_payever_invoices WHERE payment_id = %s;",
+			$payment_id
+		);
+
+		$result = $wpdb->get_row( $query, ARRAY_A );
+		if ( ! $result ) {
+			return false;
+		}
+		// phpcs:enable
+
+		$invoice = $this->get_invoices_dir() . $result['document_key'] . '.pdf';
+		if ( file_exists( $invoice ) ) {
+			return true;
+		}
+
+		return false;
+	}
+
 	public function get_invoice( string $document_key ) {
 		/** @var wpdb $wpdb */
 		$wpdb = $this->wpdb;
@@ -125,6 +149,23 @@ class Payever_Invoice_Manager {
 		}
 
 		return $result;
+	}
+
+	public function get_next_invoice_id() {
+		/** @var wpdb $wpdb */
+		$wpdb = $this->wpdb;
+
+		// phpcs:disable
+		$result = $wpdb->get_row(
+			"SELECT MAX(invoice_id) AS next_id FROM " . esc_sql( $wpdb->prefix ) . "woocommerce_payever_invoices;",
+			ARRAY_A
+		);
+		if ( ! $result ) {
+			return false;
+		}
+		// phpcs:enable
+
+		return $result['next_id'] + 1;
 	}
 
 	/**

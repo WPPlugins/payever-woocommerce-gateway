@@ -21,6 +21,7 @@ class Payever_Migration {
 		'2.4.0'  => 'update_2_4_0_payment_action',
 		'3.2.0'  => 'update_3_2_0_action',
 		'3.3.0'  => 'update_3_3_0_customer_company',
+		'4.6.0'  => 'update_4_6_0_set_submit_method',
 	);
 
 	/** @var wpdb */
@@ -195,6 +196,48 @@ class Payever_Migration {
 
 		$result = self::get_wpdb()->query( $sql );
 		self::assert_result_is_successful( $result );
+	}
+
+	/**
+	 * Updates the payment method settings to mark the method type as editable
+	 * during migration to version 4.6.0 if specific conditions are met.
+	 *
+	 * Checks all active payment methods stored in the WooCommerce settings. For each payment method:
+	 * - If settings are not an array, skips the update.
+	 * - If the "is_method_type_editable" flag is already set, skips the update.
+	 * - Otherwise, examines whether both "is_submit_method" and "is_redirect_method"
+	 *   are set to "yes". If so, updates the settings to include a "is_method_type_editable" flag.
+	 *
+	 * @return void
+	 */
+	public static function update_4_6_0_set_submit_method() {
+		$payments = get_option( 'woocommerce_payever_active_payments' );
+		if ( ! $payments ) {
+			return;
+		}
+
+		foreach ( array_keys( $payments ) as $code ) {
+			// Load the payment method settings
+			$settings = get_option( 'woocommerce_' . $code . '_settings' );
+			if ( ! is_array( $settings ) ) {
+				continue;
+			}
+
+			// Skip if it's already migrated
+			if ( isset( $settings['is_method_type_editable'] ) ) {
+				continue;
+			}
+
+			if (
+				isset( $settings['is_submit_method'] ) &&
+				isset( $settings['is_redirect_method'] ) &&
+				'yes' === $settings['is_submit_method'] &&
+				'yes' === $settings['is_redirect_method']
+			) {
+				$settings['is_method_type_editable'] = 'yes';
+				update_option( 'woocommerce_' . $code . '_settings', $settings );
+			}
+		}
 	}
 
 	/**

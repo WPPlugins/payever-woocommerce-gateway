@@ -35,6 +35,8 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	const META_SHIPPING_PROVIDER = '_payever_shipping_provider';
 	const META_SHIPPING_DATE = '_payever_shipping_date';
 
+	private $script_enqueued = false;
+
 	/**
 	 * @var float
 	 */
@@ -95,6 +97,11 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	public function __construct( $current_payment_id ) {
 		$this->id              = $current_payment_id;
 		$this->plugin_settings = $this->get_helper()->get_payever_plugin_settings();
+
+		if ( Payever_Terms_Helper::is_terms_widget_enabled_for_method( $current_payment_id ) ) {
+			$this->has_fields = true;
+		}
+
 		$this->init_settings();
 		$this->payever_admin_payment_settings();
 		$this->assign_payment_configuration_data();
@@ -260,6 +267,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	 */
 	private function payever_admin_payment_settings() {
 		$title = $this->settings['title'] ?? '';
+		$currencies = $this->settings['currencies'] ?? array();
 		$currency_min_max = $this->get_helper()->is_santander( $this->id )
 			? $this->settings['currencies'][0]
 			: $this->get_wp_wrapper()->get_woocommerce_currency();
@@ -310,6 +318,15 @@ class Payever_Gateway extends WC_Payment_Gateway {
 				),
 				'default'           => '',
 			),
+			'currencies_list' => array(
+				'title'             => __( 'Currencies', 'payever-payments-gateway' ),
+				'type'              => 'text',
+				'desc_tip'          => true,
+				'custom_attributes' => array(
+					'disabled' => 'disabled',
+				),
+				'default'           => implode( ', ', $currencies ),
+			),
 			'min_order_total' => array(
 				'title'       => __( 'Minimum Order Total', 'payever-payments-gateway' ) . ' (' . $currency_min_max . ') <sup>*</sup>',
 				'type'        => 'text',
@@ -330,17 +347,28 @@ class Payever_Gateway extends WC_Payment_Gateway {
 			$this->form_fields['is_redirect_method'] = array(
 				'title'   => __( 'Is redirect method', 'payever-payments-gateway' ),
 				'type'    => 'checkbox',
-				'label'   => sprintf( /* translators: %s: payment title */__( 'Apply submit payment for %s', 'payever-payments-gateway' ), esc_html( $title ) ),
+				'label'   => __( 'Enable this option to force redirect to payment gateway', 'payever-payments-gateway' ),
 				'default' => '',
 			);
 		}
 
-		if ( array_key_exists( 'is_submit_method', $this->settings ) ) {
+		if ( array_key_exists( 'is_method_type_editable', $this->settings ) && Payever_Helper::PAYEVER_ALLOW_IFRAME ) {
+			$this->form_fields['method_type'] = array(
+				'title'   => __( 'Method type', 'payever-payments-gateway' ),
+				'desc'    => __( 'Please choose an option to force submit or force redirect to payment gateway', 'payever-payments-gateway' ),
+				'type'    => 'select',
+				'options' => array(
+					'redirect' => __( 'Redirect', 'payever-payments-gateway' ),
+					'submit'   => __( 'Submit', 'payever-payments-gateway' ),
+				),
+				'default' => 'redirect',
+			);
+		} elseif ( array_key_exists( 'is_submit_method_editable', $this->settings ) && Payever_Helper::PAYEVER_ALLOW_IFRAME ) {
 			$this->form_fields['is_submit_method'] = array(
 				'title'   => __( 'Is submit method', 'payever-payments-gateway' ),
 				'type'    => 'checkbox',
 				'label'   => sprintf( /* translators: %s: payment title */__( 'Apply submit payment for %s', 'payever-payments-gateway' ), esc_html( $title ) ),
-				'default' => '',
+				'default' => 'no',
 			);
 		}
 
@@ -365,17 +393,14 @@ class Payever_Gateway extends WC_Payment_Gateway {
 			$this->description = sanitize_text_field( $this->settings['description'] );
 
 			$this->accept_fee   = $this->settings['accept_fee'];
-			$this->fee          = floatval( $this->settings['fee'] );
-			$this->variable_fee = floatval( $this->settings['variable_fee'] );
+			$this->fee          = (float) $this->settings['fee'];
+			$this->variable_fee = (float) $this->settings['variable_fee'];
 
-			$this->is_redirect_method = array_key_exists( 'is_redirect_method', $this->settings )
-				&& 'yes' === $this->settings['is_redirect_method'];
+			$this->is_redirect_method = $this->get_helper()->is_redirect_method( $this->id );
+			$this->is_submit_method   = $this->get_helper()->is_submit_method( $this->id );
 
-			$this->is_submit_method = array_key_exists( 'is_submit_method', $this->settings )
-				&& 'yes' === $this->settings['is_submit_method'];
-
-			$this->min_amount = intval( $this->settings['min_order_total'] );
-			$this->max_amount = intval( $this->settings['max_order_total'] );
+			$this->min_amount = (int) $this->settings['min_order_total'];
+			$this->max_amount = (int) $this->settings['max_order_total'];
 		}
 	}
 
@@ -384,22 +409,20 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	 */
 	public function is_available() {
 		// Check if a page is a checkout page or an ajax request to change the address.
-		if ( ! ( is_checkout() || isset( $_GET['rest_route'] ) && WC()->customer ) ) { // WPCS: input var ok, CSRF ok.
+		if ( ! ( is_checkout() || ( isset( $_GET['rest_route'] ) && WC()->customer ) ) ) { // WPCS: input var ok, CSRF ok.
 			return $this->get_checkout_helper()->is_payment_enabled( $this->id );
 		}
 
 		if ( $this->get_helper()->is_b2b( $this->id ) && ! defined( 'REST_REQUEST' ) ) {
-			// Disable B2b methods for non b2b users
 			parse_str( WC()->checkout()->get_value( 'post_data' ), $post_data );
 			if ( empty( $post_data['billing_company'] ) && ! WC()->checkout()->get_value( 'billing_company' ) ) {
 				return false;
 			}
+		}
 
-			if ( $this->get_helper()->is_company_search_enabled() && strpos( $this->id, 'allianz' ) !== false ) {
-				if ( empty( $post_data['payever_company_selected'] ) && ! WC()->checkout()->get_value( 'payever_company_selected' ) ) {
-					return false;
-				}
-			}
+		if ( ! $this->script_enqueued ) {
+			Payever_Terms_Helper::connect_script();
+			$this->script_enqueued = true;
 		}
 
 		return $this->get_checkout_helper()->is_available(
@@ -501,8 +524,6 @@ class Payever_Gateway extends WC_Payment_Gateway {
 		if ( ( 'yes' === $this->plugin_settings[ Payever_Helper::PAYEVER_DISPLAY_DESCRIPTION ] ) && ! empty( $description ) ) {
 			return apply_filters( 'woocommerce_gateway_description', $description, $this->id );
 		}
-
-		return '';
 	}
 
 	/**
@@ -511,6 +532,10 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	public function payment_fields() {
 		if ( ( 'yes' === $this->plugin_settings[ Payever_Helper::PAYEVER_DISPLAY_DESCRIPTION ] ) && ! empty( $this->description ) ) {
 			echo esc_html( $this->description );
+		}
+
+		if ( $this->chosen ) {
+			Payever_Terms_Helper::render_configs( $this->id, $this->settings );
 		}
 	}
 

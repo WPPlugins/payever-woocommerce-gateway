@@ -30,11 +30,6 @@ class Payever_Payment_Service {
 	/**
 	 * @var array
 	 */
-	private $plugin_settings;
-
-	/**
-	 * @var array
-	 */
 	private $settings = array();
 
 	/**
@@ -54,14 +49,13 @@ class Payever_Payment_Service {
 	 * @throws Exception
 	 */
 	public function get_payment_url( WC_Order $order ) {
-		$this->plugin_settings = $this->get_helper()->get_payever_plugin_settings();
-		$this->settings = $this->get_helper()
-			->get_payever_payment_settings( $order->get_payment_method() );
-		$this->is_submit_method = isset( $this->settings['is_submit_method'] ) &&
-			'yes' === $this->settings['is_submit_method'];
+		$payment_method = $order->get_payment_method();
+		$helper = $this->get_helper();
 
-		$this->is_redirect_method = isset( $this->settings['is_redirect_method'] ) &&
-			'yes' === $this->settings['is_redirect_method'];
+		// Load the method settings
+		$this->settings           = $helper->get_payever_payment_settings( $payment_method );
+		$this->is_submit_method   = $helper->is_submit_method( $payment_method );
+		$this->is_redirect_method = $helper->is_redirect_method( $payment_method );
 
 		return $this->is_submit_method
 			? $this->submit_payment( $order )
@@ -412,7 +406,7 @@ class Payever_Payment_Service {
 			->setCarrier( (string) $shipping_method_name )
 			->setPrice( (float) apply_filters( 'payever_round', $shipping_incl ) )
 			->setTaxAmount( (float) apply_filters( 'payever_round', $shipping_tax ) )
-			->setTaxRate( (float) apply_filters( 'payever_round', $shipping_tax_rate ) );
+			->setTaxRate( (float) apply_filters( 'payever_round', $shipping_tax_rate, 0 ) );
 
 		return $shipping_option_entity;
 	}

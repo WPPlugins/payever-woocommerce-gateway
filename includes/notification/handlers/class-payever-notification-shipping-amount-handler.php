@@ -45,6 +45,7 @@ class Payever_Notification_Shipping_Amount_Handler extends Payever_Notification_
 	 *
 	 * @param WC_Order $order
 	 * @param NotificationResultEntity|RetrievePaymentResultEntity $payment
+	 *
 	 * @throws Exception
 	 */
 	public function handle(
@@ -69,11 +70,18 @@ class Payever_Notification_Shipping_Amount_Handler extends Payever_Notification_
 		$this->get_order_total_model()->partial_capture( $amount, $order );
 
 		// Update order status
+		$status_update = true;
 		$order_status = $this->get_order_helper()->get_order_status( Payever_Helper::PARTIAL_SHIPPED_STATUS );
 		if ( $order->get_total() - $payment->getTotalCapturedAmount() <= 0.01 ) {
 			$order_status = $this->get_helper()->get_shipping_status();
+			if ( $payment->getStatus() !== STATUS::STATUS_PAID ) {
+				$status_update = false;
+			}
 		}
-		$this->get_order_helper()->update_status( $order, $payment, $order_status );
+
+		if ( $status_update ) {
+			$this->get_order_helper()->update_status( $order, $payment->getId(), $payment->getStatus(), $order_status );
+		}
 
 		// Add order note
 		$this->add_order_note( $order, $payment, $capture_amount );

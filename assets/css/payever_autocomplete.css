@@ -20,3 +20,11 @@ body .ui-menu {
 .payever-company-autocomplete-item-link-secondary-text {
     color: #1d4026 !important;
 }
+
+.payever-company-autocomplete-item,
+.payever-company-autocomplete-item a,
+.payever-company-autocomplete-item span {
+    overflow-wrap: break-word;
+    word-break: break-all;
+    white-space: normal;
+}

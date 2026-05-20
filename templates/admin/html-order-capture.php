@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 /** @var float $remaining_total */
 /** @var array $providers_list */
 /** @var bool $disabled */
+/** @var bool $partial_allowed */
 $currency = $order->get_currency();
 $allowed_tags = array(
 	'span' => array(),
@@ -16,27 +17,32 @@ $allowed_tags = array(
 ?>
 <div class="wc-order-data-row wc-order-data-row-toggle wc-payever-capture wc-payever-action" style="display:none;">
 	<div class="wc-order-totals payever-order-totals">
-		<div class="wc-order-row">
-			<span class="label"><?php esc_html_e( 'Amount already captured', 'payever-payments-gateway' ); ?>:</span>
-			<span class="total"><?php echo wp_kses( wc_price( $total_captured, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-		</div>
-
-		<?php if ( $remaining_total > 0 ) : ?>
+		<?php if ( $partial_allowed ) : ?>
 			<div class="wc-order-row">
-				<span class="label"><?php esc_html_e( 'Remaining order total', 'payever-payments-gateway' ); ?>:</span>
-				<span class="total"><?php echo wp_kses( wc_price( $remaining_total, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				<span class="label"><?php esc_html_e( 'Amount already captured', 'payever-payments-gateway' ); ?>:</span>
+				<span class="total"><?php echo wp_kses( wc_price( $total_captured, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 			</div>
+
+			<?php if ( $remaining_total > 0 ) : ?>
+				<div class="wc-order-row">
+					<span class="label"><?php esc_html_e( 'Remaining order total', 'payever-payments-gateway' ); ?>:</span>
+					<span class="total"><?php echo wp_kses( wc_price( $remaining_total, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				</div>
+			<?php endif; ?>
+
+			<div class="wc-order-row">
+				<span class="label"><label for="capture_amount"><?php esc_html_e( 'Capture amount', 'payever-payments-gateway' ); ?>:</label></span>
+				<span class="total">
+					<input type="text" class="text wc_input_price" id="capture_amount" name="capture_amount" value="0"
+					<?php if ( $disabled ) : ?>
+						disabled="disabled"
+					<?php endif; ?> />
+				</span>
+			</div>
+		<?php else : ?>
+			<input type="hidden" class="text wc_input_price" id="capture_amount" name="capture_amount" value="0" />
 		<?php endif; ?>
 
-		<div class="wc-order-row">
-			<span class="label"><label for="capture_amount"><?php esc_html_e( 'Capture amount', 'payever-payments-gateway' ); ?>:</label></span>
-			<span class="total">
-				<input type="text" class="text wc_input_price" id="capture_amount" name="capture_amount"
-				<?php if ( $disabled ) : ?>
-					disabled="disabled"
-				<?php endif; ?> />
-			</span>
-		</div>
 		<div class="wc-order-row">
 			<span class="label"><label for="capture_comment"><?php esc_html_e( 'Comment (optional):', 'payever-payments-gateway' ); ?></label></span>
 			<span class="total">
@@ -123,16 +129,31 @@ $allowed_tags = array(
 	</div>
 	<div class="clear"></div>
 	<div class="capture-actions">
-		<?php $amount = '<span class="capture-amount">' . wc_price( 0, array( 'currency' => $currency ) ) . '</span>'; ?>
-		<button type="button" class="button button-primary payever-capture-action" data-order-id="<?php echo esc_attr( $order_id ); ?>" disabled="disabled">
-			<?php
-			printf(
-				/* translators: %s: capture amount */
-				esc_html__( 'Capture %s', 'payever-payments-gateway' ),
-				wp_kses( $amount, $allowed_tags )
-			);
-			?>
-		</button>
+		<?php if ( ! $partial_allowed ) : ?>
+			<button type="button" class="button button-primary payever-capture-action" data-order-id="<?php echo esc_attr( $order_id ); ?>">
+				<span class="capture-amount">
+					<?php
+					printf(
+						/* translators: %s: capture amount */
+						esc_html__( 'Capture %s', 'payever-payments-gateway' ),
+						wp_kses( wc_price( $remaining_total, array( 'currency' => $currency ) ), $allowed_tags )
+					);
+					?>
+				</span>
+			</button>
+		<?php else : ?>
+			<button type="button" class="button button-primary payever-capture-action" data-order-id="<?php echo esc_attr( $order_id ); ?>" disabled="disabled">
+				<span class="capture-amount">
+					<?php
+					printf(
+						/* translators: %s: capture amount */
+						esc_html__( 'Capture %s', 'payever-payments-gateway' ),
+						wp_kses( wc_price( 0, array( 'currency' => $currency ) ), $allowed_tags )
+					);
+					?>
+				</span>
+			</button>
+		<?php endif; ?>
 		<button type="button" class="button cancel-action">
 			<?php esc_html_e( 'Cancel', 'payever-payments-gateway' ); ?>
 		</button>

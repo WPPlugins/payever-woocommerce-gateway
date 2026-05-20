@@ -86,7 +86,6 @@ const PayeverCompanySearch = {
         };
 
         PayeverCompanySearchAPI.saveCompany(data).then((response) => {
-            console.log(response);
             document.body.dispatchEvent(new CustomEvent('update_checkout'));
         });
     },
@@ -111,6 +110,18 @@ const PayeverCompanySearch = {
         if (searchValue.length < 3) {
             this.currentTimer && window.clearTimeout(this.currentTimer);
             PayeverCompanySearchAPI.abortLastApiRequest();
+        }
+
+        const currentCompany = this.getAutocomplete().getSelectedCompany();
+        if (currentCompany && currentCompany?.name === searchValue) {
+            this.currentTimer && window.clearTimeout(this.currentTimer);
+            PayeverCompanySearchAPI.abortLastApiRequest();
+
+            console.log('init autocomplete');
+
+            this.fillAddress(currentCompany);
+
+            return;
         }
 
         if (searchValue.length >= 3) {

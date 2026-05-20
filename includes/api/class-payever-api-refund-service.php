@@ -2,6 +2,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+use Payever\Sdk\Payments\Enum\Status;
 use Payever\Sdk\Payments\PaymentsApiClient;
 use Payever\Sdk\Payments\Action\ActionDecider;
 use Payever\Sdk\Core\Http\ResponseEntity;
@@ -18,7 +19,9 @@ class Payever_Api_Refund_Service {
 	use Payever_Action_Decider_Wrapper_Trait;
 	use Payever_Helper_Trait;
 	use Payever_Order_Totals_Trait;
+	use Payever_Order_Helper_Trait;
 	use Payever_Payment_Action_Wrapper_Trait;
+	use Payever_Api_Payment_Service_Trait;
 
 	/**
 	 * @var PaymentsApiClient
@@ -268,6 +271,7 @@ class Payever_Api_Refund_Service {
 
 		// Register requested amount per items
 		$this->get_order_total_model()->partial_cancel( $amount, $order );
+		$this->update_cancel_order_status( $payment_id, $order );
 
 		return $response_entity;
 	}
@@ -329,6 +333,8 @@ class Payever_Api_Refund_Service {
 			)
 		);
 
+		$this->update_cancel_order_status( $payment_id, $order );
+
 		return $response_entity;
 	}
 
@@ -385,6 +391,31 @@ class Payever_Api_Refund_Service {
 		$totals = $this->get_order_total_model()->get_totals( $order );
 		if ( $amount > $totals['available_cancel'] ) {
 			$amount = $totals['available_cancel'];
+		}
+	}
+
+	/**
+	 * @param string $payment_id
+	 * @param WC_Order $order
+	 *
+	 * @return void
+	 * @throws Exception
+	 */
+	private function update_cancel_order_status( $payment_id, WC_Order $order ) {
+		$payment = $this->get_api_payment_service()->retrieve( $payment_id );
+		if ( $payment->getStatus() !== Status::STATUS_CANCELLED ) {
+			return;
+		}
+
+		$totals = $this->get_order_total_model()->get_totals( $order );
+
+		if ( $totals['available_cancel'] <= 0 ) {
+			$this->get_order_helper()->update_status( $order, $payment_id, $payment->getStatus() );
+		}
+
+		if ( $totals['available_cancel'] > 0.01 ) {
+			$order_status = $this->get_order_helper()->get_order_status( Payever_Helper::PARTIAL_CANCELLED_STATUS );
+			$this->get_order_helper()->update_status( $order, $payment_id, $payment->getStatus(), $order_status );
 		}
 	}
 }

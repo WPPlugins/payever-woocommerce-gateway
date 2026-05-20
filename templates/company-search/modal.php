@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 						</button>
 						<button name="discard_company" class="apply-options1">
 							<div class="i-did-not-container">
-								<span><?php esc_html_e( 'Discard', 'payever-woocommerce-gateway' ); ?></span>
+								<span><?php esc_html_e( 'I did not find my company. Proceed with my entry.', 'payever-woocommerce-gateway' ); ?></span>
 							</div>
 						</button>
 					</div>

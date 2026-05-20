@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7f7e81b903a13eff1c3b0858f6754a75",
+    "content-hash": "d9d0da923b6cebb34178bcb7c5bfaff1",
     "packages": [
         {
             "name": "payever/core-sdk-php",
@@ -126,16 +126,16 @@
         },
         {
             "name": "payever/payments-sdk-php",
-            "version": "2.7.2",
+            "version": "2.8.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/payments-sdk-php.git",
-                "reference": "50e30206715280d2141387073979cbc9c33aaf38"
+                "reference": "f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/50e30206715280d2141387073979cbc9c33aaf38",
-                "reference": "50e30206715280d2141387073979cbc9c33aaf38",
+                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177",
+                "reference": "f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177",
                 "shasum": ""
             },
             "require": {
@@ -180,9 +180,9 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/payments-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/2.7.2"
+                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/2.8.3"
             },
-            "time": "2025-10-29T11:49:26+00:00"
+            "time": "2026-04-13T15:37:58+00:00"
         },
         {
             "name": "payever/plugins-sdk-php",

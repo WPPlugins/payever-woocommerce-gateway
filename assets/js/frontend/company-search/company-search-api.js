@@ -7,7 +7,7 @@ const PayeverCompanySearchAPI = {
                 action: 'payever_company_search',
                 nonce: Payever_Company_Search.nonce,
                 term: value,
-                country: country
+                country: country.toLowerCase()
             }
         );
         const endpointUrl = Payever_Company_Search.ajaxUrl + `?${queryParams}`;

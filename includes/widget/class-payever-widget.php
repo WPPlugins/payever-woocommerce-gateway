@@ -355,6 +355,11 @@ class Payever_Widget {
 	 * @return string
 	 */
 	private function get_widget_js_url() {
+		$widgetUrl = $this->get_wp_wrapper()->get_option( Payever_Helper::WIDGET_URL );
+		if ( ! empty( $widgetUrl ) ) {
+			return $widgetUrl;
+		}
+
 		return ( $this->widget_settings[ Payever_Helper::PAYEVER_ENVIRONMENT ] )
 			? self::STAGE_WIDGET_JS
 			: self::LIVE_WIDGET_JS;

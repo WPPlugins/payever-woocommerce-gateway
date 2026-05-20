@@ -117,12 +117,16 @@ final class Payever_Payments_Blocks extends AbstractPaymentMethodType {
 				),
 				'is_b2b'                    => $this->get_helper()->is_b2b( $gateway->id ),
 				'is_company_search_enabled' => $this->get_helper()->is_company_search_enabled(),
+				'b2b_widget_mode'           => $this->get_helper()->get_b2b_widget_mode(),
+				'company_search_position'   => $this->get_helper()->get_b2b_widget_position(),
+				'business_type'             => $gateway->settings['business_type'],
 				'currencies'                => $gateway->settings['currencies'],
 				'countries'                 => $gateway->settings['countries'],
 				'method_code'               => $gateway->settings['method_code'],
 				'variant_id'                => $gateway->settings['variant_id'],
 				'max_amount'                => $gateway->max_amount,
 				'min_amount'                => $gateway->min_amount,
+				'terms'                     => Payever_Terms_Helper::collect_terms_data( $gateway ),
 			);
 		}
 

@@ -1,11 +1,10 @@
 import { decodeEntities } from '@wordpress/html-entities'
-import { __ } from '@wordpress/i18n'
 import { isVisible } from './components/visibility'
 import { registerPaymentMethod } from '@woocommerce/blocks-registry'
 import { getPaymentMethodData } from '@woocommerce/settings'
 import { createElement } from '@wordpress/element';
 
-export const settings = getPaymentMethodData('payever_gateway');
+export const settings = getPaymentMethodData('payever_gateway', []);
 
 settings.forEach(item => {
     if ( ! item.is_enabled ) {
@@ -26,8 +25,49 @@ settings.forEach(item => {
     }
 
     const content = (item) => {
-        const desc = decodeEntities(item.description || '');
-        return createElement('span', { className: 'payever-payment-description' }, desc);
+        let desc = null;
+        let terms = null;
+
+        if (item.description) {
+            desc = createElement(
+                'div',
+                {className: 'payever-payment-description'},
+                decodeEntities(item.description)
+            );
+        }
+
+        if (item.terms) {
+            terms = createElement('div', {
+                className: 'payever-payment-widget',
+                ref: async (node) => {
+                    if (!node) return;
+
+                    if (node.dataset.initialized) return;
+                    node.dataset.initialized = '1';
+
+                    const billingAddress = wp?.data?.select('wc/store/cart')?.getCartData()?.billingAddress;
+                    const terms = await createTerms({
+                        locale: item.terms.locale,
+                        environment: item.terms.environment,
+                    }, {
+                        paymentMethod: item.terms.payment_method,
+                        connectionId: item.terms.variant_id,
+                        amount: item.terms.amount,
+                        country: billingAddress?.country || item.terms.country,
+                        accessToken: item.terms.access_token,
+                        styles: {
+                            backgroundColor: 'transparent',
+                            fontColor: '#751d1d',
+                            buttonColor: 'black',
+                            padding: '1px 10px',
+                        },
+                    });
+                    terms.mount(node);
+                }
+            });
+        }
+
+        return createElement('div', {className: 'payever-payment-wrapper'}, desc, terms);
     };
 
     const blockGateway = {
@@ -51,5 +91,3 @@ settings.forEach(item => {
 
     registerPaymentMethod(blockGateway);
 });
-
-

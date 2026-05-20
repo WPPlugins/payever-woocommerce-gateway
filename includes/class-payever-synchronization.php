@@ -407,7 +407,7 @@ class Payever_Synchronization {
 	}
 
 	/**
-	 * @param $payment_option
+	 * @param \Payever\Sdk\Payments\Http\MessageEntity\ConvertedPaymentOptionEntity $payment_option
 	 * @param $origin_payment_method
 	 * @param $current_option
 	 * @param $overwrite_payment_labels
@@ -438,12 +438,18 @@ class Payever_Synchronization {
 			'business_type'    => $payment_option->getBusinessType(),
 		);
 
+		if ( $payment_option->isSubmitMethod() ) {
+			// Make it off by default
+			$options['is_submit_method']          = 'no';
+			$options['is_submit_method_editable'] = 'yes';
+		}
+
 		if ( $payment_option->isRedirectMethod() || 'sofort' === $origin_payment_method ) {
 			$options['is_redirect_method'] = 'yes';
 		}
 
-		if ( $payment_option->isSubmitMethod() ) {
-			$options['is_submit_method'] = 'yes';
+		if ( $payment_option->isRedirectMethod() && $payment_option->isSubmitMethod() ) {
+			$options['is_method_type_editable'] = 'yes';
 		}
 
 		return $options;

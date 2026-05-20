@@ -88,10 +88,10 @@ jQuery(
 			},
 
 			updateCapturedAmount: function () {
-				const cost            = this.calculateCost();
+				const cost    = this.calculateCost();
 				const formattedAmount = this.formatting( cost );
 
-				$( '.capture-amount .amount' ).text( formattedAmount );
+				$( '.capture-amount > span' ).text( formattedAmount );
 				this.$captureAmount.val( formattedAmount );
 			},
 

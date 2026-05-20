@@ -14,15 +14,10 @@ export function isVisible(item, data) {
     }
 
     // Disable B2b methods if the company search feature is disabled
-    if (item.is_b2b) {
-        if (!data?.billingAddress?.company) {
+    if ( item.is_b2b|| item.method_code.includes('allianz') ) {
+        const company = item.company_search_position === 'shipping' ? shippingAddress.company : billingAddress.company;
+        if ( ! company ) {
             return false;
-        }
-        if (item.is_company_search_enabled && item.method_code.includes('allianz')) {
-            const companyElm = document.getElementById('payever_company_selected');
-            if (!companyElm?.value) {
-                return false;
-            }
         }
     }
 

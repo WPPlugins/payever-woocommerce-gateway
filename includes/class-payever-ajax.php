@@ -43,7 +43,7 @@ class Payever_Ajax {
 		}
 
 		$order_id          = isset( $_POST['order_id'] ) ? absint( sanitize_text_field( wp_unslash( $_POST['order_id'] ) ) ) : 0; // WPCS: input var ok, CSRF ok.
-		$amount            = ! empty( $_POST['amount'] ) ? sanitize_text_field( wp_unslash( $_POST['amount'] ) ) : false; // WPCS: input var ok, CSRF ok.
+		$amount            = ! empty( $_POST['amount'] ) ? sanitize_text_field( wp_unslash( $_POST['amount'] ) ) : 0; // WPCS: input var ok, CSRF ok.
 		$items             = isset( $_POST['items'] ) ? (array) wc_clean( wp_unslash( $_POST['items'] ) ) : array(); // WPCS: input var ok, CSRF ok.
 		$comment           = isset( $_POST['comment'] ) ? sanitize_text_field( wp_unslash( $_POST['comment'] ) ) : null; // WPCS: input var ok, CSRF ok.
 		$tracking_number   = isset( $_POST['tracking_number'] ) ? sanitize_text_field( wp_unslash( $_POST['tracking_number'] ) ) : ''; // WPCS: input var ok, CSRF ok.
@@ -52,11 +52,11 @@ class Payever_Ajax {
 		$shipping_date     = isset( $_POST['shipping_date'] ) ? sanitize_text_field( wp_unslash( $_POST['shipping_date'] ) ) : ''; // WPCS: input var ok, CSRF ok.
 
 		$order = $this->get_wp_wrapper()->wc_get_order( $order_id );
-		if ( empty( $items ) && ! empty( $amount ) ) {
-			// Capture by amount
-			$this->capture_by_amount(
+		if ( ! empty( $items ) ) {
+			// Capture by qty
+			$this->capture_by_items(
 				$order,
-				$amount,
+				$items,
 				$comment,
 				$tracking_number,
 				$tracking_url,
@@ -67,10 +67,10 @@ class Payever_Ajax {
 			return;
 		}
 
-		// Capture by qty
-		$this->capture_by_items(
+		// Capture by amount
+		$this->capture_by_amount(
 			$order,
-			$items,
+			$amount,
 			$comment,
 			$tracking_number,
 			$tracking_url,
@@ -175,7 +175,7 @@ class Payever_Ajax {
 		$shipping_date
 	) {
 		try {
-			if ( ! $this->get_order_total_model()->is_allow_order_capture_by_amount( $order ) ) {
+			if ( ! $this->get_order_total_model()->is_allow_order_capture_by_amount( $order ) && $amount > 0 ) {
 				throw new \UnexpectedValueException( 'This capture method not allowed.' );
 			}
 
@@ -188,15 +188,10 @@ class Payever_Ajax {
 				$shipping_provider,
 				$shipping_date
 			);
+
+			$this->get_wp_wrapper()->wp_send_json_success();
 		} catch ( \Exception $e ) {
-			// @codeCoverageIgnoreStart
-			wp_send_json_error(
-				array(
-					'error' => $e->getMessage(),
-				)
-			);
-			return;
-			// @codeCoverageIgnoreEnd
+			wp_send_json_error( array( 'error' => $e->getMessage() ) );
 		}
 	}
 
@@ -304,7 +299,7 @@ class Payever_Ajax {
 	private function validate_items_before_capture( WC_Order $order, array $items ) {
 		if ( 0 === count( $items ) ) {
 			throw new \InvalidArgumentException(
-				'Amount doesn\'t match, for cancel please use qty inputs inside each item.'
+				'Amount doesn\'t match, for capture please use qty inputs inside each item.'
 			);
 		}
 

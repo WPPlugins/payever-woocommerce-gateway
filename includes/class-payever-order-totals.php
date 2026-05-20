@@ -38,6 +38,9 @@ class Payever_Order_Total {
 			$invoiced  += $totals['invoiced'];
 		}
 
+		// Refund for Allianz payment available without capture
+		$isAllianz = strpos( $order->payment_method, 'allianz' ) !== false;
+
 		return array(
 			'cancelled'         => $cancelled,
 			'captured'          => $captured,
@@ -45,7 +48,7 @@ class Payever_Order_Total {
 			'invoiced'          => $invoiced,
 			'available_capture' => $paid - ( $captured + $cancelled ),
 			'available_cancel'  => $paid - ( $captured + $cancelled ),
-			'available_refund'  => $captured - $refunded,
+			'available_refund'  => ( $isAllianz ? $paid : $captured ) - $refunded,
 			'available_invoice' => $paid - $invoiced,
 		);
 	}

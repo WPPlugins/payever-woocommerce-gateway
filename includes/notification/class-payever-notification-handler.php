@@ -6,6 +6,7 @@ if ( class_exists( 'Payever_Notification_Handler' ) ) {
 	return;
 }
 
+use Payever\Sdk\Payments\Action\ActionDeciderInterface;
 use Payever\Sdk\Payments\Enum\Status;
 use Payever\Sdk\Payments\Http\MessageEntity\RetrievePaymentResultEntity;
 use Payever\Sdk\Payments\Http\RequestEntity\NotificationRequestEntity;
@@ -26,6 +27,9 @@ class Payever_Notification_Handler implements NotificationHandlerInterface {
 	use Payever_Payment_Action_Wrapper_Trait;
 	use Payever_Order_Helper_Trait;
 	use Payever_Helper_Trait;
+	use Payever_Invoice_Manager_Wrapper_Trait;
+
+	const SPECIFIC_STATUS_ACTIVATED = 'Activated';
 
 	/**
 	 * @param NotificationRequestEntity $notification
@@ -65,16 +69,17 @@ class Payever_Notification_Handler implements NotificationHandlerInterface {
 				throw new \BadMethodCallException( 'Notification is not valid' );
 			}
 
-			if ( $notification->getPayment()->getCompany() ) {
+			$company_entity = $payment->getCompany();
+			if ( $company_entity ) {
 				$customer_company_service = new Payever_Customer_Company();
-				$company = $notification->getPayment()->getCompany()->getName() ? : $order->get_billing_company();
+				$company = $company_entity->getName() ? : $order->get_billing_company();
 				$customer_company_service->add_item(
 					$company,
 					$order->get_billing_email(),
 					$order->get_billing_city(),
 					$order->get_billing_postcode(),
 					array(
-						'id'   => $notification->getPayment()->getCompany()->getExternalId(),
+						'id'   => $company_entity->getExternalId(),
 						'name' => $company,
 					)
 				);
@@ -98,13 +103,32 @@ class Payever_Notification_Handler implements NotificationHandlerInterface {
 			// Handle capture/refund/cancel notification
 			$this->process( $order, $payment );
 
+			// Add notification action
 			if ( $notification->getAction() ) {
+				$notification_type = $notification->getAction()->getType();
 				$this->get_payment_action_wrapper()->add_action(
 					$order_id,
 					$notification->getAction()->getUniqueIdentifier(),
-					$notification->getAction()->getType(),
+					$notification_type,
 					$notification->getAction()->getAmount()
 				);
+
+				$payment_method = $payment->getPaymentType();
+				if ( $notification->getAction()->getType() === ActionDeciderInterface::ACTION_SHIPPING_GOODS
+					&& $this->get_helper()->is_b2b( $payment_method )
+					&& ! $this->get_invoice_manager_wrapper()->invoice_exists( $payment_id )
+				) {
+					$this->get_invoice_manager_wrapper()->add_invoice( $order );
+				}
+
+				if (
+					$this->get_helper()->is_b2b( $payment_method ) &&
+					! $this->get_invoice_manager_wrapper()->invoice_exists( $payment_id ) &&
+					Status::STATUS_ACCEPTED === $payment_status &&
+					self::SPECIFIC_STATUS_ACTIVATED === $payment->getSpecificStatus()
+				) {
+					$this->get_invoice_manager_wrapper()->add_invoice( $order );
+				}
 			}
 
 			if ( $this->get_helper()->is_verifone_credit_card( $payment->getPaymentType() )

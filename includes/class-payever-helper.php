@@ -42,6 +42,7 @@ class Payever_Helper {
 	const LIVE_URL_CONFIG_KEY                  = 'payeverLiveUrl';
 	const SANDBOX_THIRD_PARTY_PLODUCTS_URL_KEY = 'payeverSandboxThirdPartyProductsUrl';
 	const LIVE_THIRD_PARTY_PLODUCTS_URL_KEY    = 'payeverLiveThirdPartyProductsUrl';
+	const WIDGET_URL                           = 'payeverWidgetUrl';
 	const KEY_PLUGIN_COMMAND_TIMESTAMP         = 'payeverCommandTimestamp';
 	const KEY_PLUGIN_VERSION                   = 'payeverPluginVersion';
 	const KEY_API_VERSION                      = 'payeverApiVersion';
@@ -232,6 +233,54 @@ class Payever_Helper {
 	}
 
 	/**
+	 * Determines if a payment gateway uses the "submit" method.
+	 *
+	 * @param string $gateway_id The ID of the payment gateway being checked.
+	 *
+	 * @return bool True if the gateway uses the "submit" method, false otherwise.
+	 */
+	public function is_submit_method( $gateway_id ) {
+		$settings = get_option( "woocommerce_{$gateway_id}_settings" );
+		if ( ! $settings ) {
+			return false;
+		}
+
+		if ( isset( $settings['method_type'] ) ) {
+			return 'submit' === $settings['method_type'];
+		}
+
+		if ( isset( $settings['is_submit_method'] ) ) {
+			return 'yes' === $settings['is_submit_method'];
+		}
+
+		return false;
+	}
+
+	/**
+	 * Determines if a payment gateway uses the "redirect" method.
+	 *
+	 * @param string $gateway_id The ID of the payment gateway being checked.
+	 *
+	 * @return bool True if the gateway uses the "redirect" method, false otherwise.
+	 */
+	public function is_redirect_method( $gateway_id ) {
+		$settings = get_option( "woocommerce_{$gateway_id}_settings" );
+		if ( ! $settings ) {
+			return false;
+		}
+
+		if ( isset( $settings['method_type'] ) ) {
+			return 'redirect' === $settings['method_type'];
+		}
+
+		if ( isset( $settings['is_redirect_method'] ) ) {
+			return 'yes' === $settings['is_redirect_method'];
+		}
+
+		return false;
+	}
+
+	/**
 	 * Returns active payever widget options
 	 *
 	 * @return array
@@ -333,8 +382,13 @@ class Payever_Helper {
 	 */
 	public function is_b2b( $payment_method ) {
 		$settings = $this->get_payever_payment_settings( $payment_method );
-		return in_array( $payment_method, self::B2B_METHODS, true )
-			|| isset( $settings['is_b2b_method'] ) && 'yes' === $settings['is_b2b_method'];
+
+		if ( ! $settings ) {
+			return false;
+		}
+
+		return in_array( $settings['method_code'], self::B2B_METHODS, true )
+			|| ( isset( $settings['is_b2b_method'] ) && 'yes' === $settings['is_b2b_method'] );
 	}
 
 	/**
@@ -694,15 +748,12 @@ class Payever_Helper {
 	/**
 	 * @return false|mixed|string
 	 * @codeCoverageIgnore
-	 * !!!plugin_settings property not exists
 	 */
 	public function get_checkout_language() {
 		$http_lng = isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] )
 			? substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ), 0, 2 ) // WPCS: input var ok, CSRF ok.
 			: '';
-		$language = empty( $this->plugin_settings[ Payever_Helper::PAYEVER_LANGUAGES ] )
-			? $http_lng
-			: $this->plugin_settings[ Payever_Helper::PAYEVER_LANGUAGES ];
+		$language = $this->get_wp_wrapper()->get_option( self::PAYEVER_LANGUAGES ) ?: $http_lng;
 
 		if ( Payever_Helper::LOCALE_STORE_VALUE === $language ) {
 			if ( function_exists( 'get_locale' ) ) {

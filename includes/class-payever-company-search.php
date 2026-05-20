@@ -34,12 +34,7 @@ class Payever_Company_Search {
 			$this->set_wp_wrapper( $wp_wrapper );
 		}
 
-		if (
-			! $this->get_wp_wrapper()->apply_filters(
-				'payever_feature_enabled',
-				false,
-				'company_search'
-			) ) {
+		if ( ! $this->get_wp_wrapper()->apply_filters( 'payever_feature_enabled', false, 'company_search' ) ) {
 			return;
 		}
 
@@ -232,7 +227,7 @@ class Payever_Company_Search {
 			);
 
 			$customer = WC()->session->get( 'customer' );
-			$company = isset( $customer['company'] ) ? wc_clean( $customer['company'] ) : '';
+			$company = ! empty( $customer['company'] ) ? wc_clean( $customer['company'] ) : wc_clean( $customer['shipping_company'] );
 			$email = isset( $customer['email'] ) ? wc_clean( $customer['email'] ) : '';
 			$town = isset( $customer['city'] ) ? wc_clean( $customer['city'] ) : '';
 			$zip = isset( $customer['postcode'] ) ? wc_clean( $customer['postcode'] ) : '';
@@ -441,8 +436,7 @@ class Payever_Company_Search {
 		$companySearchRequestEntity->setCompany( $companyEntity );
 		$companySearchRequestEntity->setAddress( $addressEntity );
 
-		$response = $this->get_api_wrapper()->get_payments_api_client()
-			->searchCompany( $companySearchRequestEntity );
+		$response = $this->get_api_wrapper()->get_payments_api_client()->searchCompany( $companySearchRequestEntity );
 
 		/** @var CompanySearchResponse $responseEntity */
 		$responseEntity = $response->getResponseEntity();
@@ -525,12 +519,18 @@ class Payever_Company_Search {
 	}
 
 	private function get_b2b_payment_methods() {
-		$payment_methods = WC()->payment_gateways()->get_available_payment_gateways();
-
+		$payever_payments = get_option( Payever_Helper::PAYEVER_ACTIVE_PAYMENTS );
 		$result = array();
-		foreach ( $payment_methods as $method => $gateway ) {
-			if ( $this->get_helper()->is_b2b( $method ) ) {
-				$result[] = $method;
+
+		foreach ( array_keys( $payever_payments ) as $code ) {
+			$current_method = new Payever_Gateway( $code );
+			if ( ! isset( $current_method->settings ) ) {
+				continue;
+			}
+
+			if ( in_array( $current_method->settings['method_code'], Payever_Helper::B2B_METHODS, true )
+				|| ( isset( $current_method->settings['is_b2b_method'] ) && 'yes' === $current_method->settings['is_b2b_method'] ) ) {
+				$result[] = $code;
 			}
 		}
 

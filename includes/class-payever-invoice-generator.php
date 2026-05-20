@@ -125,17 +125,26 @@ class Payever_Invoice_Generator {
 		// @todo Add fees
 		$currency = $order->get_currency();
 		$delivery_fee = $order->get_shipping_total();
+
+		$total_raw = wp_strip_all_tags( wc_price( $order->get_total(), array( 'currency' => $currency ) ) );
+		$total_clean = html_entity_decode( $total_raw, ENT_QUOTES, 'UTF-8' );
+		$total_for_pdf = iconv( 'UTF-8', 'CP1252//IGNORE', $total_clean );
+
+		$shipping_price_raw = wp_strip_all_tags( wc_price( $delivery_fee, array( 'currency' => $currency ) ) );
+		$shipping_price_clean = html_entity_decode( $shipping_price_raw, ENT_QUOTES, 'UTF-8' );
+		$shipping_price_for_pdf = iconv( 'UTF-8', 'CP1252//IGNORE', $shipping_price_clean );
+
 		if ( $delivery_fee > 0 ) {
 			$pdf->Cell( 130 );
 			$pdf->Cell( 30, 10, 'Shipping:', 0, 0, 'R' );
-			$pdf->Cell( 30, 10, htmlspecialchars_decode( wp_strip_all_tags( wc_price( $order->get_shipping_total(), array( 'currency' => $currency ) ) ) ), 0, 0, 'R' );
+			$pdf->Cell( 30, 10, $shipping_price_for_pdf, 0, 0, 'R' );
 			$pdf->Ln( 8 );
 		}
 
 		$pdf->Cell( 130 );
 		$pdf->SetFont( 'helvetica', 'B', 10 );
 		$pdf->Cell( 30, 10, 'Total:', 0, 0, 'R' );
-		$pdf->Cell( 30, 10, htmlspecialchars_decode( wp_strip_all_tags( wc_price( $order->get_total(), array( 'currency' => $currency ) ) ) ), 0, 0, 'R' );
+		$pdf->Cell( 30, 10, $total_for_pdf, 0, 0, 'R' );
 		$pdf->Ln( 12 );
 
 		$pdf->SetFont( 'helvetica', 'B', 10 );

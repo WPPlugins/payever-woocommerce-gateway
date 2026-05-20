@@ -2,6 +2,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+use Payever\Sdk\Payments\Enum\Status;
 use Payever\Sdk\Payments\PaymentsApiClient;
 use Payever\Sdk\Payments\Action\ActionDecider;
 use Payever\Sdk\Payments\Http\RequestEntity\ShippingGoodsPaymentRequest;
@@ -16,8 +17,11 @@ class Payever_Api_Shipping_Goods_Service {
 	use Payever_Api_Wrapper_Trait;
 	use Payever_Action_Decider_Wrapper_Trait;
 	use Payever_Helper_Trait;
+	use Payever_Order_Helper_Trait;
 	use Payever_Order_Totals_Trait;
 	use Payever_Payment_Action_Wrapper_Trait;
+	use Payever_Api_Payment_Service_Trait;
+	use Payever_Invoice_Manager_Wrapper_Trait;
 
 	/**
 	 * @var PaymentsApiClient
@@ -34,10 +38,16 @@ class Payever_Api_Shipping_Goods_Service {
 	 */
 	private $payment_action;
 
+	/**
+	 * @var Payever_Invoice_Manager
+	 */
+	private $invoice_manager;
+
 	public function __construct() {
 		$this->api            = $this->get_api_wrapper()->get_payments_api_client();
 		$this->action_decider = $this->get_action_decider_wrapper()->get_action_decider( $this->api );
 		$this->payment_action = $this->get_payment_action_wrapper();
+		$this->invoice_manager = new Payever_Invoice_Manager();
 	}
 
 	/**
@@ -114,6 +124,16 @@ class Payever_Api_Shipping_Goods_Service {
 			$shipping_date
 		);
 
+		// Set invoice number for allianz payment
+		if ( $this->get_helper()->is_b2b( $order->get_payment_method() ) ) {
+			$invoice_id = $this->get_invoice_manager_wrapper()->add_invoice( $order );
+			if ( is_wp_error( $invoice_id ) ) {
+				throw new Exception( $invoice_id->get_error_message() );
+			}
+
+			$shipping_goods_entity->setReference( $invoice_id );
+		}
+
 		try {
 			$response_entity = $this->api->shippingGoodsPaymentRequest(
 				$payment_id,
@@ -153,6 +173,7 @@ class Payever_Api_Shipping_Goods_Service {
 
 		// Register requested amount per items
 		$this->get_order_total_model()->partial_capture( $amount, $order );
+		$this->update_shipping_order_status( $payment_id, $order );
 
 		return $response_entity;
 	}
@@ -203,6 +224,16 @@ class Payever_Api_Shipping_Goods_Service {
 			$shipping_date
 		);
 
+		// Set invoice number for allianz payment
+		if ( $this->get_helper()->is_b2b( $order->get_payment_method() ) ) {
+			$invoice_id = $this->get_invoice_manager_wrapper()->add_invoice( $order );
+			if ( is_wp_error( $invoice_id ) ) {
+				throw new Exception( $invoice_id->get_error_message() );
+			}
+
+			$shipping_goods_entity->setReference( $invoice_id );
+		}
+
 		try {
 			$response_entity = $this->api->shippingGoodsPaymentRequest(
 				$payment_id,
@@ -240,6 +271,7 @@ class Payever_Api_Shipping_Goods_Service {
 
 		// Update item qty
 		$this->get_order_total_model()->update_captured_qty( $order, $items );
+		$this->update_shipping_order_status( $payment_id, $order );
 
 		return $response_entity;
 	}
@@ -357,6 +389,31 @@ class Payever_Api_Shipping_Goods_Service {
 		$totals = $this->get_order_total_model()->get_totals( $order );
 		if ( $amount > $totals['available_capture'] ) {
 			$amount = $totals['available_capture'];
+		}
+	}
+
+	/**
+	 * @param string $payment_id
+	 * @param WC_Order $order
+	 *
+	 * @return void
+	 * @throws Exception
+	 */
+	private function update_shipping_order_status( $payment_id, WC_Order $order ) {
+		$totals = $this->get_order_total_model()->get_totals( $order );
+		$payment = $this->get_api_payment_service()->retrieve( $payment_id );
+
+		// Update order status
+		if ( $payment->getStatus() === Status::STATUS_PAID ) {
+			$order_status = $this->get_helper()->get_shipping_status();
+			$this->get_order_helper()->update_status( $order, $payment_id, $payment->getStatus(), $order_status );
+
+			return;
+		}
+
+		if ( $totals['available_capture'] > 0.01 ) {
+			$order_status = $this->get_order_helper()->get_order_status( Payever_Helper::PARTIAL_SHIPPED_STATUS );
+			$this->get_order_helper()->update_status( $order, $payment_id, $payment->getStatus(), $order_status );
 		}
 	}
 }

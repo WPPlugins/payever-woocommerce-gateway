@@ -126,17 +126,17 @@
         },
         {
             "name": "payever/payments-sdk-php",
-            "version": "2.7.2",
-            "version_normalized": "2.7.2.0",
+            "version": "2.8.3",
+            "version_normalized": "2.8.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/payments-sdk-php.git",
-                "reference": "50e30206715280d2141387073979cbc9c33aaf38"
+                "reference": "f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/50e30206715280d2141387073979cbc9c33aaf38",
-                "reference": "50e30206715280d2141387073979cbc9c33aaf38",
+                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177",
+                "reference": "f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177",
                 "shasum": ""
             },
             "require": {
@@ -154,7 +154,7 @@
                 "phpunit/phpunit": "^7.5",
                 "squizlabs/php_codesniffer": "^3.5"
             },
-            "time": "2025-10-29T11:49:26+00:00",
+            "time": "2026-04-13T15:37:58+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -183,7 +183,7 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/payments-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/2.7.2"
+                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/2.8.3"
             },
             "install-path": "../payever/payments-sdk-php"
         },

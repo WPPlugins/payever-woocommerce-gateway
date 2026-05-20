@@ -22,7 +22,21 @@ const PayeverCompanyAutocomplete = {
     },
 
     getSelectedCompany() {
-        return this.selectedCompany;
+        if (this.selectedCompany) {
+            return this.selectedCompany;
+        }
+
+        const companyHiddenInput = this.getAutocompleteItemsContainer().parentNode.querySelector(
+            this.options.payeverCompanyInputSelector
+        );
+
+        if (companyHiddenInput && companyHiddenInput?.value) {
+            this.selectedCompany = JSON.parse(companyHiddenInput.value);
+
+            return this.selectedCompany;
+        }
+
+        return null;
     },
 
     /**

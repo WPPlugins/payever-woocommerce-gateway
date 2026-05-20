@@ -3,7 +3,7 @@
  * Plugin Name: payever - WooCommerce Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 4.3.0
+ * Version: 4.6.0
  * Author: payever
  * Author URI: https://getpayever.com/
  * License: GPLv3
@@ -13,7 +13,7 @@
  * Domain Path: /languages/
  *
  * WC requires at least: 5.9.0
- * WC tested up to: 10.3.5
+ * WC tested up to: 10.7.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Required minimums and constants
  */
-define( 'PAYEVER_PLUGIN_VERSION', '4.3.0' );
+define( 'PAYEVER_PLUGIN_VERSION', '4.6.0' );
 define( 'PAYEVER_PLUGIN_MIN_PHP_VER', '7.4.0' );
 define( 'PAYEVER_PLUGIN_MIN_WC_VER', '5.9.0' );
 define( 'PAYEVER_PLUGIN_FILE', __FILE__ );
@@ -86,7 +86,7 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 		 */
 		protected function __construct() {
 			if ( ! function_exists( 'is_plugin_active' ) ) {
-				include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+				include_once ABSPATH . 'wp-admin/includes/plugin.php';
 			}
 
 			if ( ! is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
@@ -186,6 +186,13 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 						);
 					}
 				}
+			);
+
+			add_filter(
+				'woocommerce_gateway_method_title',
+				array( $this, 'extend_method_title' ),
+				10,
+				2
 			);
 		}
 
@@ -530,6 +537,22 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 				</p>
 			</div>
 			<?php
+		}
+
+		/**
+		 * Extends the method title by adding the payment issuer field.
+		 *
+		 * @param string $method_title
+		 * @param WC_Payment_Gateway $gateway
+		 *
+		 * @return string
+		 */
+		public function extend_method_title( $method_title, $gateway ) {
+			if ( $gateway instanceof Payever_Gateway && ! empty( $gateway->settings['payment_issuer'] ) ) {
+				$method_title .= sprintf( ' (%s)', $gateway->settings['payment_issuer'] );
+			}
+
+			return $method_title;
 		}
 	}
 

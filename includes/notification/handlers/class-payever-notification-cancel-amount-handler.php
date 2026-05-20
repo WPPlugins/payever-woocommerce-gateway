@@ -72,7 +72,7 @@ class Payever_Notification_Cancel_Amount_Handler extends Payever_Notification_Ab
 		if ( $order->get_total() - $total_cancelled <= 0.01 ) {
 			$order_status = $this->get_order_helper()->get_order_status( Status::STATUS_CANCELLED );
 		}
-		$this->get_order_helper()->update_status( $order, $payment, $order_status );
+		$this->get_order_helper()->update_status( $order, $payment->getId(), $payment->getStatus(), $order_status );
 
 		// Add success note
 		$this->add_order_note( $order, $payment, $cancel_amount );

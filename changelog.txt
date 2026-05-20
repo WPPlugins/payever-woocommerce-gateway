@@ -1,5 +1,18 @@
 == Changelog ==
 
+= 4.6.0 =
+* Payment method type switcher (redirect/submit)
+
+= 4.5.1 =
+* Fixed checkout page edit issue
+
+= 4.5.0 =
+* Update plugin readme
+* Implemented terms widget for Resurs bank payments
+
+= 4.4.0 =
+* Fixes for the Alliance payment method
+
 = 4.3.0 =
 * Added checking of WooCommerce is enabled
 * Checkout process Company selection

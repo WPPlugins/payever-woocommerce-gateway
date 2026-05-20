@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
+class ComposerStaticInit42ba5ff9092458020853772461f9d0e7
 {
     public static $prefixLengthsPsr4 = array (
         'P' => 
@@ -133,6 +133,7 @@ class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\CustomerAddressV3Entity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/CustomerAddressV3Entity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\CustomerEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/CustomerEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\DimensionsEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/DimensionsEntity.php',
+        'Payever\\Sdk\\Payments\\Http\\MessageEntity\\EditPaymentResultEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/EditPaymentResultEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\GetTransactionResultEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/GetTransactionResultEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\InvoicePaymentResultEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/InvoicePaymentResultEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\ListPaymentOptionsCallEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/ListPaymentOptionsCallEntity.php',
@@ -144,6 +145,7 @@ class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\PaymentCallEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/PaymentCallEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\PaymentDataEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/PaymentDataEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\PaymentDetailsEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/PaymentDetailsEntity.php',
+        'Payever\\Sdk\\Payments\\Http\\MessageEntity\\PaymentOptionAmountLimitsEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/PaymentOptionAmountLimitsEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\PaymentOptionOptionsEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/PaymentOptionOptionsEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\PaymentOptionTranslationEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/PaymentOptionTranslationEntity.php',
         'Payever\\Sdk\\Payments\\Http\\MessageEntity\\PaymentOptionVariantEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/MessageEntity/PaymentOptionVariantEntity.php',
@@ -178,6 +180,7 @@ class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
         'Payever\\Sdk\\Payments\\Http\\RequestEntity\\CreatePaymentRequest' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/RequestEntity/CreatePaymentRequest.php',
         'Payever\\Sdk\\Payments\\Http\\RequestEntity\\CreatePaymentV2Request' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/RequestEntity/CreatePaymentV2Request.php',
         'Payever\\Sdk\\Payments\\Http\\RequestEntity\\CreatePaymentV3Request' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/RequestEntity/CreatePaymentV3Request.php',
+        'Payever\\Sdk\\Payments\\Http\\RequestEntity\\EditPaymentRequest' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/RequestEntity/EditPaymentRequest.php',
         'Payever\\Sdk\\Payments\\Http\\RequestEntity\\InvoicePaymentRequest' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/RequestEntity/InvoicePaymentRequest.php',
         'Payever\\Sdk\\Payments\\Http\\RequestEntity\\ListPaymentsRequest' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/RequestEntity/ListPaymentsRequest.php',
         'Payever\\Sdk\\Payments\\Http\\RequestEntity\\NotificationRequestEntity' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/RequestEntity/NotificationRequestEntity.php',
@@ -199,6 +202,7 @@ class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
         'Payever\\Sdk\\Payments\\Http\\ResponseEntity\\CompanySearchResponse' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/ResponseEntity/CompanySearchResponse.php',
         'Payever\\Sdk\\Payments\\Http\\ResponseEntity\\CreatePaymentResponse' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/ResponseEntity/CreatePaymentResponse.php',
         'Payever\\Sdk\\Payments\\Http\\ResponseEntity\\CreatePaymentV2Response' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/ResponseEntity/CreatePaymentV2Response.php',
+        'Payever\\Sdk\\Payments\\Http\\ResponseEntity\\EditPaymentResponse' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/ResponseEntity/EditPaymentResponse.php',
         'Payever\\Sdk\\Payments\\Http\\ResponseEntity\\GetTransactionResponse' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/ResponseEntity/GetTransactionResponse.php',
         'Payever\\Sdk\\Payments\\Http\\ResponseEntity\\InvoicePaymentResponse' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/ResponseEntity/InvoicePaymentResponse.php',
         'Payever\\Sdk\\Payments\\Http\\ResponseEntity\\LatePaymentsResponse' => __DIR__ . '/..' . '/payever/payments-sdk-php/lib/Payever/Payments/Http/ResponseEntity/LatePaymentsResponse.php',
@@ -309,6 +313,7 @@ class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
         'Payever_Invoice_Api' => __DIR__ . '/../..' . '/includes/class-payever-invoice-api.php',
         'Payever_Invoice_Generator' => __DIR__ . '/../..' . '/includes/class-payever-invoice-generator.php',
         'Payever_Invoice_Manager' => __DIR__ . '/../..' . '/includes/class-payever-invoice-manager.php',
+        'Payever_Invoice_Manager_Wrapper_Trait' => __DIR__ . '/../..' . '/includes/wrappers/trait-payever-invoice-manager-wrapper.php',
         'Payever_Languages_Helper' => __DIR__ . '/../..' . '/includes/helpers/class-payever-languages-helper.php',
         'Payever_Log_Handler_Filelogger' => __DIR__ . '/../..' . '/includes/log-handlers/class-payever-log-handler-filelogger.php',
         'Payever_Log_Manager' => __DIR__ . '/../..' . '/includes/class-payever-log-manager.php',
@@ -362,6 +367,7 @@ class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
         'Payever_Synchronization_Manager_Trait' => __DIR__ . '/../..' . '/includes/synchronization/management/trait-payever-synchronization-manager.php',
         'Payever_Synchronization_Queue' => __DIR__ . '/../..' . '/includes/synchronization/class-payever-synchronization-queue.php',
         'Payever_Synchronization_Queue_Trait' => __DIR__ . '/../..' . '/includes/synchronization/trait-payever-sync-queue.php',
+        'Payever_Terms_Helper' => __DIR__ . '/../..' . '/includes/helpers/class-payever-terms-helper.php',
         'Payever_ThirdParty_Api_Client_Trait' => __DIR__ . '/../..' . '/includes/api/trait-payever-thirdparty-api-client.php',
         'Payever_Url_Helper' => __DIR__ . '/../..' . '/includes/helpers/class-payever-url-helper.php',
         'Payever_Url_Helper_Trait' => __DIR__ . '/../..' . '/includes/helpers/trait-payever-url-helper.php',
@@ -392,9 +398,9 @@ class ComposerStaticInit7d2cee87716498e84f6db238e98eb81e
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit7d2cee87716498e84f6db238e98eb81e::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit7d2cee87716498e84f6db238e98eb81e::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit7d2cee87716498e84f6db238e98eb81e::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit42ba5ff9092458020853772461f9d0e7::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit42ba5ff9092458020853772461f9d0e7::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit42ba5ff9092458020853772461f9d0e7::$classMap;
 
         }, null, ClassLoader::class);
     }
