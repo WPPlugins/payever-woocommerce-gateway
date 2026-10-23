@@ -92,7 +92,7 @@ class Payever_Company_Search {
 	}
 
 	public function add_section( $sections ) {
-		$sections[ self::SECTION_B2B ] = __( 'B2B Settings', 'payever-payments-gateway' );
+		$sections[ self::SECTION_B2B ] = __( 'B2B Settings', 'payever-woocommerce-gateway' );
 
 		return $sections;
 	}
@@ -108,7 +108,7 @@ class Payever_Company_Search {
 	public function add_settings( $settings, $section ) {
 		if ( self::SECTION_B2B === $section ) {
 			$settings[] = array(
-				'title' => __( 'B2B Settings', 'payever-payments-gateway' ),
+				'title' => __( 'B2B Settings', 'payever-woocommerce-gateway' ),
 				'id'    => 'payever_b2b_settings',
 				'type'  => 'title',
 			);
@@ -120,7 +120,7 @@ class Payever_Company_Search {
 			);
 
 			$settings[] = array(
-				'title'   => __( 'Company Search Enabled', 'payever-payments-gateway' ),
+				'title'   => __( 'Company Search Enabled', 'payever-woocommerce-gateway' ),
 				'id'      => Payever_Admin_Settings::PAYEVER_OPTION_PREFIX . '_enable_company_search',
 				'type'    => 'select',
 				'options' => array(
@@ -131,19 +131,19 @@ class Payever_Company_Search {
 			);
 
 			$settings[] = array(
-				'title'   => __( 'Company Search Mode', 'payever-payments-gateway' ),
+				'title'   => __( 'Company Search Mode', 'payever-woocommerce-gateway' ),
 				'id'      => Payever_Admin_Settings::PAYEVER_OPTION_PREFIX . '_company_search_mode',
 				'type'    => 'select',
 				'options' => array(
-					'dropdown' => __( 'Dropdown', 'payever-payments-gateway' ),
-					'popup'    => __( 'Popup', 'payever-payments-gateway' ),
-					'mixed'    => __( 'Mixed', 'payever-payments-gateway' ),
+					'dropdown' => __( 'Dropdown', 'payever-woocommerce-gateway' ),
+					'popup'    => __( 'Popup', 'payever-woocommerce-gateway' ),
+					'mixed'    => __( 'Mixed', 'payever-woocommerce-gateway' ),
 				),
 				'default' => 'dropdown',
 			);
 
 			$settings[] = array(
-				'title'   => __( 'Company Search Countries', 'payever-payments-gateway' ),
+				'title'   => __( 'Company Search Countries', 'payever-woocommerce-gateway' ),
 				'id'      => Payever_Admin_Settings::PAYEVER_OPTION_PREFIX . '_company_search_countries',
 				'type'    => 'multiselect',
 				'options' => WC()->countries->get_countries(),
@@ -151,12 +151,12 @@ class Payever_Company_Search {
 			);
 
 			$settings[] = array(
-				'title'   => __( 'Position', 'payever-payments-gateway' ),
+				'title'   => __( 'Position', 'payever-woocommerce-gateway' ),
 				'id'      => Payever_Admin_Settings::PAYEVER_OPTION_PREFIX . '_company_search_position',
 				'type'    => 'select',
 				'options' => array(
-					'billing'  => __( 'Billing address', 'woocommerce' ),
-					'shipping' => __( 'Shipping address', 'woocommerce' ),
+					'billing'  => __( 'Billing address', 'payever-woocommerce-gateway' ),
+					'shipping' => __( 'Shipping address', 'payever-woocommerce-gateway' ),
 				),
 				'default' => 'shipping',
 			);
@@ -376,14 +376,15 @@ class Payever_Company_Search {
 	 * @throws Exception
 	 */
 	public function company_retrieve() {
-		if ( ! wp_verify_nonce( wc_clean( $_REQUEST['nonce'] ), 'company_search' ) ) {
+		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : '';
+		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'company_search' ) ) {
 			$this->get_wp_wrapper()->wp_send_json( 'No naughty business' );
 			return;
 		}
 
-		$value         = isset( $_REQUEST['value'] ) ? wc_clean( $_REQUEST['value'] ) : '';
-		$type          = isset( $_REQUEST['type'] ) ? wc_clean( $_REQUEST['type'] ) : '';
-		$country       = isset( $_REQUEST['country'] ) ? wc_clean( $_REQUEST['country'] ) : '';
+		$value         = isset( $_REQUEST['value'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['value'] ) ) : '';
+		$type          = isset( $_REQUEST['type'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['type'] ) ) : '';
+		$country       = isset( $_REQUEST['country'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['country'] ) ) : '';
 		$retrieve_result = $this->retrieve_company( $value, $type, $country );
 
 		$this->get_wp_wrapper()->wp_send_json( array_filter( $retrieve_result->toArray() ) );

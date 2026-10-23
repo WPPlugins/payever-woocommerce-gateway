@@ -71,6 +71,13 @@ class Payever_Order_Helper {
 				}
 			}
 
+			if ( method_exists( $product, 'get_global_unique_id' ) && ! empty( $product->get_global_unique_id() ) ) {
+				$attributes = $cart_item->getAttributes() ?: new AttributesEntity();
+				$attributes->setGtin( $product->get_global_unique_id() );
+
+				$cart_item->setAttributes( $attributes );
+			}
+
 			// Add category
 			if ( ! empty( $categories ) ) {
 				$categories = explode( ', ', $categories );
@@ -84,7 +91,7 @@ class Payever_Order_Helper {
 		$discount_incl = $order->get_total_discount( false );
 		if ( $discount_incl > 0 ) {
 			$cart_item = new CartItemV3Entity();
-			$cart_item->setName( __( 'Discount', 'payever-payments-gateway' ) )
+			$cart_item->setName( __( 'Discount', 'payever-woocommerce-gateway' ) )
 				->setIdentifier( 'discount' )
 				->setSku( 'discount' )
 				->setUnitPrice( $this->get_wp_wrapper()->apply_filters( 'payever_round', - 1 * $discount_incl ) )
@@ -142,6 +149,7 @@ class Payever_Order_Helper {
 	 * @return string
 	 */
 	public function get_payment_method_subtitle() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin order page.
 		if (
 			is_admin() &&
 			isset( $_GET['page'] ) &&
@@ -150,7 +158,8 @@ class Payever_Order_Helper {
 			'edit' === $_GET['action'] &&
 			isset( $_GET['id'] )
 		) {
-			$order  = $this->get_wp_wrapper()->wc_get_order( $_GET['id'] );
+			$order = $this->get_wp_wrapper()->wc_get_order( absint( wp_unslash( $_GET['id'] ) ) );
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			if ( $order->get_meta( Payever_Gateway::META_CARD_BRAND ) ) {
 				return sprintf( ' (%s)', $order->get_meta( Payever_Gateway::META_CARD_BRAND ) );
 			}
@@ -205,7 +214,7 @@ class Payever_Order_Helper {
 			array(
 				'return'     => 'ids',
 				'limit'      => 1,
-				'meta_query' => array(
+				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- lookup of the order by payever payment id.
 					array(
 						'key'   => Payever_Gateway::PAYEVER_PAYMENT_ID,
 						'value' => $payment_id,
@@ -272,7 +281,7 @@ class Payever_Order_Helper {
 	 */
 	private function add_fees_line_v3( WC_Order $order, &$products ) {
 		$fees     = 0.0;
-		$fee_name = __( 'payever Fee', 'payever-payments-gateway' );
+		$fee_name = __( 'payever Fee', 'payever-woocommerce-gateway' );
 		foreach ( $order->get_fees() as $fee ) {
 			// Skip payever fees
 			if ( $fee_name === $fee->get_name() ) {
@@ -318,7 +327,7 @@ class Payever_Order_Helper {
 		);
 		if ( abs( $diff ) >= 0.01 ) {
 			$cartItem = new CartItemV3Entity();
-			$cartItem->setName( __( 'Fee', 'payever-payments-gateway' ) )
+			$cartItem->setName( __( 'Fee', 'payever-woocommerce-gateway' ) )
 				->setIdentifier( 'fee' )
 				->setSku( 'fee' )
 				->setUnitPrice( $diff )

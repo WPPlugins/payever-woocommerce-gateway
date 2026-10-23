@@ -107,16 +107,13 @@ class Payever_WP_Wrapper {
 	}
 
 	/**
-	 * Get a log file path.
+	 * Get WooCommerce's log directory (WC_LOG_DIR), without calling the deprecated wc_get_log_file_path().
 	 *
-	 * @deprecated 8.6.0
-	 * @since 2.2
-	 *
-	 * @param string $handle name.
-	 * @return string the log file path.
+	 * @param string $handle name, kept for backward compatibility.
+	 * @return string the log directory path, without trailing slash.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	public function wc_get_log_file_path( $handle ) {
-		return function_exists( 'wc_get_log_file_path' ) ?
-			dirname( wc_get_log_file_path( $handle ) ) : WP_CONTENT_DIR . '/uploads/wc-logs';
+		return defined( 'WC_LOG_DIR' ) ? untrailingslashit( WC_LOG_DIR ) : WP_CONTENT_DIR . '/uploads/wc-logs';
 	}
 }

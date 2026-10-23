@@ -37,14 +37,14 @@ class Payever_Ajax {
 	 */
 	public function capture_item() {
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : null;
-		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_capture_item' ) ) {
-			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_capture_item nonce.', 'payever-payments-gateway' ) );
+		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_capture_item' ) || ! current_user_can( 'edit_shop_orders' ) ) {
+			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_capture_item nonce.', 'payever-woocommerce-gateway' ) );
 			exit;
 		}
 
 		$order_id          = isset( $_POST['order_id'] ) ? absint( sanitize_text_field( wp_unslash( $_POST['order_id'] ) ) ) : 0; // WPCS: input var ok, CSRF ok.
 		$amount            = ! empty( $_POST['amount'] ) ? sanitize_text_field( wp_unslash( $_POST['amount'] ) ) : 0; // WPCS: input var ok, CSRF ok.
-		$items             = isset( $_POST['items'] ) ? (array) wc_clean( wp_unslash( $_POST['items'] ) ) : array(); // WPCS: input var ok, CSRF ok.
+		$items             = isset( $_POST['items'] ) ? (array) wc_clean( wp_unslash( $_POST['items'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized recursively by wc_clean().
 		$comment           = isset( $_POST['comment'] ) ? sanitize_text_field( wp_unslash( $_POST['comment'] ) ) : null; // WPCS: input var ok, CSRF ok.
 		$tracking_number   = isset( $_POST['tracking_number'] ) ? sanitize_text_field( wp_unslash( $_POST['tracking_number'] ) ) : ''; // WPCS: input var ok, CSRF ok.
 		$tracking_url      = isset( $_POST['tracking_url'] ) ? sanitize_text_field( wp_unslash( $_POST['tracking_url'] ) ) : ''; // WPCS: input var ok, CSRF ok.
@@ -86,8 +86,8 @@ class Payever_Ajax {
 	 */
 	public function claim() {
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : null;
-		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_claim' ) ) {
-			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_claim nonce.', 'payever-payments-gateway' ) );
+		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_claim' ) || ! current_user_can( 'edit_shop_orders' ) ) {
+			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_claim nonce.', 'payever-woocommerce-gateway' ) );
 			exit;
 		}
 
@@ -111,13 +111,13 @@ class Payever_Ajax {
 	 */
 	public function claim_upload() {
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : null;
-		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_claim_upload' ) ) {
-			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_claim_upload nonce.', 'payever-payments-gateway' ) );
+		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_claim_upload' ) || ! current_user_can( 'edit_shop_orders' ) ) {
+			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_claim_upload nonce.', 'payever-woocommerce-gateway' ) );
 			exit;
 		}
 
 		$order_id = isset( $_POST['order_id'] ) ? sanitize_text_field( wp_unslash( $_POST['order_id'] ) ) : 0;
-		$files    = isset( $_FILES['claim_upload_files'] ) ? (array) wc_clean( $_FILES['claim_upload_files'] ) : array();
+		$files    = isset( $_FILES['claim_upload_files'] ) ? (array) wc_clean( $_FILES['claim_upload_files'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- uploaded file array, sanitized recursively by wc_clean().
 		$order    = $this->get_wp_wrapper()->wc_get_order( $order_id );
 
 		if ( 0 === count( $files ) ) {
@@ -141,8 +141,12 @@ class Payever_Ajax {
 	 * @return void
 	 */
 	public function settle() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce and capability are verified via the WP wrapper right below.
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : null;
-		if ( empty( $nonce ) || ! $this->get_wp_wrapper()->wp_verify_nonce( $nonce, 'wp_ajax_payever_settle' ) ) {
+		if (
+			empty( $nonce ) || ! $this->get_wp_wrapper()->wp_verify_nonce( $nonce, 'wp_ajax_payever_settle' )
+			|| ! $this->get_wp_wrapper()->current_user_can( 'edit_shop_orders' )
+		) {
 			$this->get_api_wrapper()->get_logger()->error( 'Invalid nonce for settle action.' );
 			$this->get_wp_wrapper()->die();
 			return;
@@ -158,6 +162,7 @@ class Payever_Ajax {
 		} catch ( Exception $exception ) {
 			$this->get_wp_wrapper()->wp_send_json_error( array( 'error' => $exception->getMessage() ) );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
@@ -240,13 +245,13 @@ class Payever_Ajax {
 	 */
 	public function cancel_item() {
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : null;
-		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_cancel_item' ) ) {
-			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_cancel_item nonce.', 'payever-payments-gateway' ) );
+		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_payever_cancel_item' ) || ! current_user_can( 'edit_shop_orders' ) ) {
+			$this->get_api_wrapper()->get_logger()->error( __( 'Invalid wp_ajax_payever_cancel_item nonce.', 'payever-woocommerce-gateway' ) );
 			exit;
 		}
 
 		$order_id = isset( $_POST['order_id'] ) ? absint( sanitize_text_field( wp_unslash( $_POST['order_id'] ) ) ) : 0; // WPCS: input var ok, CSRF ok.
-		$items    = isset( $_POST['items'] ) ? (array) wc_clean( wp_unslash( $_POST['items'] ) ) : array(); // WPCS: input var ok, CSRF ok.
+		$items    = isset( $_POST['items'] ) ? (array) wc_clean( wp_unslash( $_POST['items'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized recursively by wc_clean().
 		$order    = $this->get_wp_wrapper()->wc_get_order( $order_id );
 
 		try {
@@ -268,8 +273,12 @@ class Payever_Ajax {
 	 * @return void
 	 */
 	public function invoice() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce and capability are verified via the WP wrapper right below.
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : null;
-		if ( empty( $nonce ) || ! $this->get_wp_wrapper()->wp_verify_nonce( $nonce, 'wp_ajax_payever_invoice' ) ) {
+		if (
+			empty( $nonce ) || ! $this->get_wp_wrapper()->wp_verify_nonce( $nonce, 'wp_ajax_payever_invoice' )
+			|| ! $this->get_wp_wrapper()->current_user_can( 'edit_shop_orders' )
+		) {
 			$this->get_api_wrapper()->get_logger()->error( 'Invalid nonce for invoice action.' );
 			$this->get_wp_wrapper()->die();
 			return;
@@ -286,6 +295,7 @@ class Payever_Ajax {
 		} catch ( Exception $exception ) {
 			$this->get_wp_wrapper()->wp_send_json_error( array( 'error' => $exception->getMessage() ) );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**

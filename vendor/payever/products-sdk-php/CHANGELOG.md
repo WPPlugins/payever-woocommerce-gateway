@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.0.1]
+### Changed
+* Updated core version
+
 ## [2.0.0]
 ### Changed
 - Removed `psr/log` dependency

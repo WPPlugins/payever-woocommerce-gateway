@@ -143,7 +143,7 @@ class Payever_Payment_Service {
 
 		// Calculate fees
 		$fees = 0.0;
-		$fee_name = __( 'payever Fee', 'payever-payments-gateway' );
+		$fee_name = __( 'payever Fee', 'payever-woocommerce-gateway' );
 		foreach ( $order->get_fees() as $order_item_fee ) {
 			/** @var $order_item_fee WC_Order_Item_Fee */
 			if ( $fee_name === $order_item_fee->get_name() ) {
@@ -360,7 +360,7 @@ class Payever_Payment_Service {
 
 		// Calculate fees
 		$fees = 0.0;
-		$fee_name = __( 'payever Fee', 'payever-payments-gateway' );
+		$fee_name = __( 'payever Fee', 'payever-woocommerce-gateway' );
 		foreach ( $order->get_fees() as $order_item_fee ) {
 			/** @var $order_item_fee WC_Order_Item_Fee */
 			if ( $fee_name === $order_item_fee->get_name() ) {

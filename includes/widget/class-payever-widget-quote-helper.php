@@ -83,6 +83,6 @@ class Payever_Widget_Quote_Helper {
 			),
 		);
 
-		return apply_filters( 'woocommerce_cart_shipping_packages', $packages );
+		return apply_filters( 'woocommerce_cart_shipping_packages', $packages ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
 	}
 }

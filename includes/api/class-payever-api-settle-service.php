@@ -59,7 +59,7 @@ class Payever_Api_Settle_Service {
 			sprintf(
 			/* translators: %s: Order note */
 				'<p style="color: green;">%s</p>',
-				__( 'The settle was successfully processed.', 'payever-payments-gateway' )
+				__( 'The settle was successfully processed.', 'payever-woocommerce-gateway' )
 			)
 		);
 	}

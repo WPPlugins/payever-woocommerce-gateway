@@ -33,7 +33,7 @@ class Payever_Invoice_Api {
 	public function api_show_invoices() {
 		$this->request_must_be_authorized();
 
-		$external_id = empty( $_GET['buyerId'] ) ? '' : sanitize_text_field( wp_unslash( $_GET['buyerId'] ) ); // WPCS: input var ok, CSRF ok.
+		$external_id = empty( $_GET['buyerId'] ) ? '' : sanitize_text_field( wp_unslash( $_GET['buyerId'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- request is authenticated with HTTP Basic auth in request_must_be_authorized().
 
 		$result   = array();
 		$invoices = $this->invoice_manager->get_invoices_by_external_id( $external_id );
@@ -57,7 +57,7 @@ class Payever_Invoice_Api {
 	public function api_download_invoice() {
 		$this->request_must_be_authorized();
 
-		$document_key = empty( $_GET['key'] ) ? '' : sanitize_text_field( wp_unslash( $_GET['key'] ) ); // WPCS: input var ok, CSRF ok.
+		$document_key = empty( $_GET['key'] ) ? '' : sanitize_text_field( wp_unslash( $_GET['key'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- request is authenticated with HTTP Basic auth in request_must_be_authorized().
 		$invoice = $this->invoice_manager->get_invoice( $document_key );
 		if ( ! $invoice ) {
 			echo 'Invoice could not be found.';

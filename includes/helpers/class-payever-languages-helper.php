@@ -57,7 +57,7 @@ class Payever_Languages_Helper {
 	 */
 	private static function translate_title( $payment_title ) {
 		if ( self::HSBC_TITLE === $payment_title ) {
-			$payment_title = __( 'hsbc.name', 'payever-payments-gateway' );
+			$payment_title = __( 'hsbc.name', 'payever-woocommerce-gateway' );
 		}
 
 		return $payment_title;
@@ -72,7 +72,7 @@ class Payever_Languages_Helper {
 	 */
 	private static function translate_description( $payment_description ) {
 		if ( self::HSBC_DESCRIPTION === $payment_description ) {
-			$payment_description = __( 'hsbc.description_offer', 'payever-payments-gateway' );
+			$payment_description = __( 'hsbc.description_offer', 'payever-woocommerce-gateway' );
 		}
 
 		return $payment_description;

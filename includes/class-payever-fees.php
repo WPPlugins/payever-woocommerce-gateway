@@ -70,7 +70,7 @@ class Payever_Fees {
 		$this->current_gateway = $current_gateway; // Note: this is an object
 
 		// Add charges to cart totals
-		$extra_charge_name   = __( 'payever Fee', 'payever-payments-gateway' );
+		$extra_charge_name   = __( 'payever Fee', 'payever-woocommerce-gateway' );
 		$payment_data        = $this->get_wp_wrapper()->get_option( 'woocommerce_' . $current_gateway . '_settings' );
 		$extra_charge_amount = 0;
 		if ( $this->get_helper()->is_payever_method( $current_gateway ) && 'no' === $payment_data['accept_fee'] ) {

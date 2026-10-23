@@ -33,7 +33,7 @@ class Payever_Order_Changes {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	public function order_status_changed_transaction( $order_id, $old_status, $new_status ) {
-		$type = isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$type = isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check whether the current request is a payever notice.
 		if ( 'notice' === $type ) {
 			return;
 		}
@@ -46,7 +46,7 @@ class Payever_Order_Changes {
 					/* translators: %s: error message */
 					esc_html__(
 						'Unable to initiate the payment action. Error: %1$s.',
-						'payever-payments-gateway'
+						'payever-woocommerce-gateway'
 					),
 					esc_html( $exception->getMessage() )
 				)
@@ -126,7 +126,7 @@ class Payever_Order_Changes {
 			$this->get_api_shipping_goods_service()->capture_items(
 				$order,
 				$items,
-				__( 'Captured items by order status changing', 'payever-payments-gateway' ),
+				__( 'Captured items by order status changing', 'payever-woocommerce-gateway' ),
 				$ship_info ? $ship_info['tracking_number'] : null,
 				$ship_info ? $ship_info['tracking_url'] : null,
 				$ship_info ? $ship_info['shipping_provider'] : $order->get_shipping_method(),
@@ -142,7 +142,7 @@ class Payever_Order_Changes {
 			$totals['available_capture'],
 			sprintf(
 				/* translators: %s: captured amount */
-				__( 'Captured %s by order status changing', 'payever-payments-gateway' ),
+				__( 'Captured %s by order status changing', 'payever-woocommerce-gateway' ),
 				$this->get_wp_wrapper()->wc_price( $totals['available_capture'] )
 			),
 			$ship_info ? $ship_info['tracking_number'] : null,

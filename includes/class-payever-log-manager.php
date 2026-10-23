@@ -40,18 +40,19 @@ class Payever_Log_Manager {
 			}
 
 			// Lookup Token parameter as failback
-			if ( empty( $access_token ) && ! empty( $_GET['token'] ) ) { // WPCS: input var ok, CSRF ok.
-				$access_token = sanitize_text_field( wp_unslash( $_GET['token'] ) ); // WPCS: input var ok, CSRF ok.
+			if ( empty( $access_token ) && ! empty( $_GET['token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- REST permission callback; the token is validated against the payever API.
+				$access_token = sanitize_text_field( wp_unslash( $_GET['token'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- REST permission callback; the token is validated against the payever API.
 			}
 
-			if ( empty( $access_token ) ) {
+			$business_uuid = get_option( Payever_Helper::PAYEVER_BUSINESS_ID );
+			if ( empty( $access_token ) || $this->get_helper()->is_shared_sandbox_business( $business_uuid ) ) {
 				return false;
 			}
 
 			return $this->api
 				->get_third_party_plugins_api_client()
 				->validateToken(
-					get_option( Payever_Helper::PAYEVER_BUSINESS_ID ),
+					$business_uuid,
 					$access_token
 				);
 		};
@@ -84,16 +85,18 @@ class Payever_Log_Manager {
 	}
 
 	/**
-	 * Retrieves the content of the "payever.log" file located in the WooCommerce logs directory.
+	 * Retrieves the content of the daily payever log files located in the WooCommerce logs directory.
 	 *
-	 * @return array An array containing the logs from the "payever.log" file.
+	 * @return array An array containing the logs from the payever log files, oldest first.
 	 */
 	public function api_get_logs() {
 		$logs = array();
 
-		$log_file = $this->get_wp_wrapper()->wc_get_log_file_path( 'payever' ) . '/payever.log';
-		if ( $this->get_fs_wrapper()->exists( $log_file ) ) {
-			$logs = explode( "\n", $this->get_fs_wrapper()->get_contents( $log_file ) );
+		$logs_dir  = $this->get_wp_wrapper()->wc_get_log_file_path( 'payever' );
+		$log_files = glob( $logs_dir . DIRECTORY_SEPARATOR . $this->get_helper()->get_log_file_pattern() ) ?: array();
+		sort( $log_files );
+		foreach ( $log_files as $log_file ) {
+			$logs = array_merge( $logs, explode( "\n", $this->get_fs_wrapper()->get_contents( $log_file ) ) );
 		}
 
 		return $logs;
@@ -106,13 +109,19 @@ class Payever_Log_Manager {
 	 * @return void
 	 */
 	public function api_download_logs() {
-		if ( ! $this->get_wp_wrapper()->current_user_can( 'manage_woocommerce' ) ) {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		$nonce  = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		if (
+			'POST' !== $method
+			|| ! $this->get_wp_wrapper()->current_user_can( 'manage_woocommerce' )
+			|| ! wp_verify_nonce( $nonce, 'payever_download_logs' )
+		) {
 			exit( 'Access denied.' );
 		}
 
 		if ( ! extension_loaded( 'zip' ) ) {
 			throw new \Exception(
-				esc_html__( 'zip extension is required to perform this operation.', 'payever-payments-gateway' )
+				esc_html__( 'zip extension is required to perform this operation.', 'payever-woocommerce-gateway' )
 			);
 		}
 

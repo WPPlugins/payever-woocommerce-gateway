@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d9d0da923b6cebb34178bcb7c5bfaff1",
+    "content-hash": "7817810f5f30334ab2da7f0a3e435629",
     "packages": [
         {
             "name": "payever/core-sdk-php",
-            "version": "2.2.0",
+            "version": "3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/core-sdk-php.git",
-                "reference": "88d95f44bfe6fd36b5e885930cc2fc194a42a932"
+                "reference": "c9e72020a611659094c9d9141dcbbc98301afe4b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/core-sdk-php/zipball/88d95f44bfe6fd36b5e885930cc2fc194a42a932",
-                "reference": "88d95f44bfe6fd36b5e885930cc2fc194a42a932",
+                "url": "https://api.github.com/repos/payeverworldwide/core-sdk-php/zipball/c9e72020a611659094c9d9141dcbbc98301afe4b",
+                "reference": "c9e72020a611659094c9d9141dcbbc98301afe4b",
                 "shasum": ""
             },
             "require": {
@@ -63,28 +63,27 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/core-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/core-sdk-php/tree/2.2.0"
+                "source": "https://github.com/payeverworldwide/core-sdk-php/tree/3.0.0"
             },
-            "time": "2025-07-24T15:51:24+00:00"
+            "time": "2026-08-20T10:21:38+00:00"
         },
         {
             "name": "payever/logger-sdk-php",
-            "version": "1.0.0",
+            "version": "2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/logger-sdk-php.git",
-                "reference": "04ddf1576f9f5348447927ef39da1cb04e6466f5"
+                "reference": "e444045e4faa32eaf0a598f8d8a78be6b7b7148f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/logger-sdk-php/zipball/04ddf1576f9f5348447927ef39da1cb04e6466f5",
-                "reference": "04ddf1576f9f5348447927ef39da1cb04e6466f5",
+                "url": "https://api.github.com/repos/payeverworldwide/logger-sdk-php/zipball/e444045e4faa32eaf0a598f8d8a78be6b7b7148f",
+                "reference": "e444045e4faa32eaf0a598f8d8a78be6b7b7148f",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "payever/core-sdk-php": "^2.0",
-                "php": ">=5.4.0",
+                "php": ">=5.6.0",
                 "psr/log": "^1.1"
             },
             "require-dev": {
@@ -120,31 +119,32 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/logger-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/logger-sdk-php/tree/1.0.0"
+                "source": "https://github.com/payeverworldwide/logger-sdk-php/tree/2.0.0"
             },
-            "time": "2024-03-20T14:21:38+00:00"
+            "time": "2025-04-17T08:19:06+00:00"
         },
         {
             "name": "payever/payments-sdk-php",
-            "version": "2.8.3",
+            "version": "2.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/payments-sdk-php.git",
-                "reference": "f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177"
+                "reference": "82f9f0f20d4fd0aa687a064bbaa535710d62bcc0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177",
-                "reference": "f1b0f14a5b3aca24b02abd1001ee4e6a95b0a177",
+                "url": "https://api.github.com/repos/payeverworldwide/payments-sdk-php/zipball/82f9f0f20d4fd0aa687a064bbaa535710d62bcc0",
+                "reference": "82f9f0f20d4fd0aa687a064bbaa535710d62bcc0",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
-                "payever/core-sdk-php": "^2.2.0",
-                "php": ">=5.4.0"
+                "payever/core-sdk-php": "^3.0",
+                "php": ">=5.6.0"
             },
             "require-dev": {
+                "beberlei/assert": "3.2",
                 "behat/behat": "^3.4",
                 "friendsofphp/php-cs-fixer": "^2.18",
                 "laminas/laminas-diactoros": "^2.5",
@@ -180,34 +180,32 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/payments-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/2.8.3"
+                "source": "https://github.com/payeverworldwide/payments-sdk-php/tree/2.9.0"
             },
-            "time": "2026-04-13T15:37:58+00:00"
+            "time": "2026-08-20T13:20:22+00:00"
         },
         {
             "name": "payever/plugins-sdk-php",
-            "version": "2.0.0",
+            "version": "2.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/plugins-sdk-php.git",
-                "reference": "36be67775e662383fc20c3af6c22bc042310214d"
+                "reference": "8e11113a79cd4537fa78bc9237fe2287fac6716f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/plugins-sdk-php/zipball/36be67775e662383fc20c3af6c22bc042310214d",
-                "reference": "36be67775e662383fc20c3af6c22bc042310214d",
+                "url": "https://api.github.com/repos/payeverworldwide/plugins-sdk-php/zipball/8e11113a79cd4537fa78bc9237fe2287fac6716f",
+                "reference": "8e11113a79cd4537fa78bc9237fe2287fac6716f",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
-                "payever/core-sdk-php": "^2.0",
-                "php": ">=5.4.0"
+                "payever/core-sdk-php": ">=2.0",
+                "php": ">=7.0.0"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^2.18",
-                "laminas/laminas-diactoros": "^2.5",
-                "laminas/laminas-httphandlerrunner": "^1.4",
                 "phpmd/phpmd": "^2.9",
                 "phpunit/phpunit": "^7.5",
                 "squizlabs/php_codesniffer": "^3.5"
@@ -238,34 +236,32 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/plugins-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/plugins-sdk-php/tree/2.0.0"
+                "source": "https://github.com/payeverworldwide/plugins-sdk-php/tree/2.0.4"
             },
-            "time": "2024-03-20T13:37:32+00:00"
+            "time": "2026-08-21T10:33:10+00:00"
         },
         {
             "name": "payever/products-sdk-php",
-            "version": "2.0.0",
+            "version": "2.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/payeverworldwide/products-sdk-php.git",
-                "reference": "47a7a0d7990d0b74214a002b0d900fade01700ea"
+                "reference": "26f4bd033cd3bd14177bcd25dcebd99d8150429b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/payeverworldwide/products-sdk-php/zipball/47a7a0d7990d0b74214a002b0d900fade01700ea",
-                "reference": "47a7a0d7990d0b74214a002b0d900fade01700ea",
+                "url": "https://api.github.com/repos/payeverworldwide/products-sdk-php/zipball/26f4bd033cd3bd14177bcd25dcebd99d8150429b",
+                "reference": "26f4bd033cd3bd14177bcd25dcebd99d8150429b",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
-                "payever/core-sdk-php": "^2.0",
+                "payever/core-sdk-php": ">=2.0",
                 "php": ">=5.4.0"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^2.18",
-                "laminas/laminas-diactoros": "^2.5",
-                "laminas/laminas-httphandlerrunner": "^1.4",
                 "phpmd/phpmd": "^2.9",
                 "phpunit/phpunit": "^7.5",
                 "squizlabs/php_codesniffer": "^3.5"
@@ -297,9 +293,9 @@
             ],
             "support": {
                 "issues": "https://github.com/payeverworldwide/products-sdk-php/issues",
-                "source": "https://github.com/payeverworldwide/products-sdk-php/tree/2.0.0"
+                "source": "https://github.com/payeverworldwide/products-sdk-php/tree/2.0.1"
             },
-            "time": "2024-03-20T13:35:45+00:00"
+            "time": "2026-08-24T14:43:59+00:00"
         },
         {
             "name": "psr/log",
@@ -353,16 +349,16 @@
         },
         {
             "name": "setasign/fpdf",
-            "version": "1.8.6",
+            "version": "1.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Setasign/FPDF.git",
-                "reference": "0838e0ee4925716fcbbc50ad9e1799b5edfae0a0"
+                "reference": "051b70e4c57dedc88df41b1eff1c62894e5f9ed0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Setasign/FPDF/zipball/0838e0ee4925716fcbbc50ad9e1799b5edfae0a0",
-                "reference": "0838e0ee4925716fcbbc50ad9e1799b5edfae0a0",
+                "url": "https://api.github.com/repos/Setasign/FPDF/zipball/051b70e4c57dedc88df41b1eff1c62894e5f9ed0",
+                "reference": "051b70e4c57dedc88df41b1eff1c62894e5f9ed0",
                 "shasum": ""
             },
             "require": {
@@ -393,9 +389,9 @@
                 "pdf"
             ],
             "support": {
-                "source": "https://github.com/Setasign/FPDF/tree/1.8.6"
+                "source": "https://github.com/Setasign/FPDF/tree/1.9.0"
             },
-            "time": "2023-06-26T14:44:25+00:00"
+            "time": "2026-05-31T14:25:29+00:00"
         }
     ],
     "packages-dev": [],

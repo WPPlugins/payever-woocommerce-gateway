@@ -1,12 +1,12 @@
 {
     "name": "payever/payever-woocommerce-gateway",
     "require": {
-        "setasign/fpdf": "^1.8",
-        "payever/core-sdk-php": "2.2.0",
-        "payever/plugins-sdk-php": "2.0.0",
-        "payever/payments-sdk-php": "2.8.3",
-        "payever/products-sdk-php": "2.0.0",
-        "payever/logger-sdk-php": "1.0.0"
+        "setasign/fpdf": "^1.9",
+        "payever/core-sdk-php": "3.0.0",
+        "payever/plugins-sdk-php": "2.0.4",
+        "payever/payments-sdk-php": "2.9.0",
+        "payever/products-sdk-php": "2.0.1",
+        "payever/logger-sdk-php": "2.0.0"
     },
     "autoload": {
         "classmap": ["includes/"]

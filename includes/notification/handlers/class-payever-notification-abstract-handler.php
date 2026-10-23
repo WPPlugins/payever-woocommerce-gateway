@@ -33,21 +33,21 @@ abstract class Payever_Notification_Abstract_Handler {
 			case Status::STATUS_PAID:
 				$comment = sprintf(
 					/* translators: %s: amount */
-					__( 'Transaction has been shipped successfully. Amount: %s.', 'payever-payments-gateway' ),
+					__( 'Transaction has been shipped successfully. Amount: %s.', 'payever-woocommerce-gateway' ),
 					$this->get_wp_wrapper()->wc_price( $amount )
 				);
 				break;
 			case Status::STATUS_REFUNDED:
 				$comment = sprintf(
 					/* translators: %s: amount */
-					__( 'Transaction has been refunded successfully. Amount: %s.', 'payever-payments-gateway' ),
+					__( 'Transaction has been refunded successfully. Amount: %s.', 'payever-woocommerce-gateway' ),
 					$this->get_wp_wrapper()->wc_price( $amount )
 				);
 				break;
 			case Status::STATUS_CANCELLED:
 				$comment = sprintf(
 					/* translators: %s: amount */
-					__( 'Transaction has been cancelled successfully. Amount: %s.', 'payever-payments-gateway' ),
+					__( 'Transaction has been cancelled successfully. Amount: %s.', 'payever-woocommerce-gateway' ),
 					$this->get_wp_wrapper()->wc_price( $amount )
 				);
 				break;
@@ -66,7 +66,7 @@ abstract class Payever_Notification_Abstract_Handler {
 
 			$comment .= $br_tag . sprintf(
 				/* translators: %s: items number */
-				__( 'Items: %s', 'payever-payments-gateway' ),
+				__( 'Items: %s', 'payever-woocommerce-gateway' ),
 				$processed
 			);
 		}
@@ -74,7 +74,7 @@ abstract class Payever_Notification_Abstract_Handler {
 		// Append transaction info
 		$comment .= $br_tag . sprintf(
 			/* translators: %s: payment status */
-			__( 'Status: %1$s.', 'payever-payments-gateway' ),
+			__( 'Status: %1$s.', 'payever-woocommerce-gateway' ),
 			ucfirst( str_replace( 'STATUS_', '', $payment_status ) )
 		);
 
@@ -82,7 +82,7 @@ abstract class Payever_Notification_Abstract_Handler {
 		if ( ! empty( $specific_status ) ) {
 			$comment .= ' ' . sprintf(
 				/* translators: %s: specific status */
-				__( 'Specific status: %1$s.', 'payever-payments-gateway' ),
+				__( 'Specific status: %1$s.', 'payever-woocommerce-gateway' ),
 				$specific_status
 			);
 		}

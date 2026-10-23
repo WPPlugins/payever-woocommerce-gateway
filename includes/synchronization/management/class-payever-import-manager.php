@@ -14,7 +14,7 @@ class Payever_Import_Manager {
 
 	/**
 	 * @param string $action
-	 * @param string $external_id
+	 * @param string $ex ternal_id
 	 * @param string $payload
 	 * @return bool
 	 */
@@ -50,9 +50,10 @@ class Payever_Import_Manager {
 	 * @return bool
 	 */
 	private function is_valid_external_id( $external_id ) {
-		$result = $this->get_external_id() === $external_id;
+		$expected_id = (string) $this->get_external_id();
+		$result = '' !== $expected_id && hash_equals( $expected_id, (string) $external_id );
 		if ( ! $result ) {
-			$this->errors[] = __( 'Provided security token is invalid.', 'payever-payments-gateway' );
+			$this->errors[] = __( 'Provided security token is invalid.', 'payever-woocommerce-gateway' );
 		}
 
 		return $result;

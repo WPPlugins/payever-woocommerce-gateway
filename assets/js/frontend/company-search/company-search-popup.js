@@ -100,9 +100,22 @@ jQuery( function( $ ) {
                 });
             }
 
-            // Bind events
-            companyField.addEventListener('keyup', this.keyup.bind(this));
-            countryField.addEventListener('change', this.countryChange.bind(this));
+            // Bind events via delegation on the (stable) form element: Blocks checkout re-renders the
+            // address fields (e.g. when the "Expand the fieldset" click above swaps the address card for
+            // an editable form), which replaces the company/country input nodes and would silently detach
+            // listeners bound directly to the references captured above.
+            const companyFieldId = companyField.id;
+            const countryFieldId = countryField.id;
+            this.getCheckoutForm().addEventListener('keyup', function (event) {
+                if (companyFieldId && event.target.id === companyFieldId) {
+                    self.keyup(event);
+                }
+            });
+            this.getCheckoutForm().addEventListener('change', function (event) {
+                if (countryFieldId && event.target.id === countryFieldId) {
+                    self.countryChange(event);
+                }
+            });
 
             // Workaround for change event
             $(document).on('click', '.components-form-token-field__suggestions-list li', function (event) {

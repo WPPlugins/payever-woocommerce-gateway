@@ -2,6 +2,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables are local to the including method's scope.
+
 /** @var WC_Order $order */
 $text_align = is_rtl() ? 'right' : 'left';
 $pan_id = $order->get_meta( Payever_Gateway::META_PAN_ID );

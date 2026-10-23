@@ -148,7 +148,7 @@ class Payever_Order_Total {
 		throw new \BadMethodCallException(
 			sprintf(
 				/* translators: %s: item id */
-				esc_html__( 'Unable to find item %s', 'payever-payments-gateway' ),
+				esc_html__( 'Unable to find item %s', 'payever-woocommerce-gateway' ),
 				esc_html( $item_id )
 			)
 		);

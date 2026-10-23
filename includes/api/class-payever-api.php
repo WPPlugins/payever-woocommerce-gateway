@@ -12,6 +12,7 @@ use Payever\Sdk\Core\Lock\FileLock;
 use Payever\Sdk\Core\Lock\LockInterface;
 use Payever\Sdk\Inventory\InventoryApiClient;
 use Payever\Sdk\Payments\PaymentsApiClient;
+use Payever\Sdk\Payments\SettlementReportApiClient;
 use Payever\Sdk\Payments\ThirdPartyPluginsApiClient;
 use Payever\Sdk\Payments\WidgetsApiClient;
 use Payever\Sdk\Plugins\Command\PluginCommandExecutorInterface;
@@ -70,6 +71,9 @@ class Payever_Api {
 
 	/** @var ThirdPartyPluginsApiClient */
 	private $payments_api_client;
+
+	/** @var SettlementReportApiClient */
+	private $settlement_api_client;
 
 	/** @var ThirdPartyPluginsApiClient */
 	private $third_party_plugins_api_client;
@@ -163,6 +167,21 @@ class Payever_Api {
 		}
 
 		return $this->payment_widgets_api_client;
+	}
+
+	/**
+	 * @return PaymentsApiClient
+	 * @throws Exception
+	 */
+	public function get_settlement_api_client() {
+		if ( null === $this->settlement_api_client ) {
+			$this->settlement_api_client = new SettlementReportApiClient(
+				$this->client_configuration,
+				$this->token_list
+			);
+		}
+
+		return $this->settlement_api_client;
 	}
 
 	/**

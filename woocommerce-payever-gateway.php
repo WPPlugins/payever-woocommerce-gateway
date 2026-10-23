@@ -1,15 +1,15 @@
 <?php
 /**
- * Plugin Name: payever - WooCommerce Gateway
+ * Plugin Name: payever Checkout - Composable Payment Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 4.6.0
+ * Version: 4.9.0
  * Author: payever
  * Author URI: https://getpayever.com/
  * License: GPLv3
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  *
- * Text Domain: payever-payments-gateway
+ * Text Domain: payever-woocommerce-gateway
  * Domain Path: /languages/
  *
  * WC requires at least: 5.9.0
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Required minimums and constants
  */
-define( 'PAYEVER_PLUGIN_VERSION', '4.6.0' );
+define( 'PAYEVER_PLUGIN_VERSION', '4.9.0' );
 define( 'PAYEVER_PLUGIN_MIN_PHP_VER', '7.4.0' );
 define( 'PAYEVER_PLUGIN_MIN_WC_VER', '5.9.0' );
 define( 'PAYEVER_PLUGIN_FILE', __FILE__ );
@@ -149,10 +149,25 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 					$wrapper = new Payever_WP_Wrapper();
 
 					$handlers[] = new WC_Log_Handler_DB();
-					$handlers[] = new Payever_Log_Handler_Filelogger(
-						wp_upload_dir()['basedir'] . '/wc-logs/payever.log',
-						$wrapper->get_option( Payever_Helper::PAYEVER_LOG_LEVEL ) ?: Payever_Logger::DEFAULT_LOG_LEVEL
-					);
+
+					// Write into WooCommerce's log dir (WC_LOG_DIR), the same dir Payever_Log_Manager reads from.
+					// A missing or unwritable dir/file must not break the site: the DB handler above still logs.
+					$log_dir  = $wrapper->wc_get_log_file_path( 'payever' );
+					$log_file = $log_dir . '/' . Payever_Helper::instance()->get_log_file_name();
+					if (
+						wp_mkdir_p( $log_dir ) && wp_is_writable( $log_dir )
+						&& ( ! file_exists( $log_file ) || wp_is_writable( $log_file ) )
+					) {
+						try {
+							$handlers[] = new Payever_Log_Handler_Filelogger(
+								$log_file,
+								$wrapper->get_option( Payever_Helper::PAYEVER_LOG_LEVEL ) ?: Payever_Logger::DEFAULT_LOG_LEVEL
+							);
+						} catch ( \Exception $exception ) {
+							// File logging is unavailable, keep logging to the DB only
+							unset( $exception );
+						}
+					}
 
 					return $handlers;
 				}
@@ -372,7 +387,7 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 			$plugin_links = array(
 				'<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=payever_settings' ) ) . '">' . __(
 					'Configuration',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				) . '</a>',
 			);
 
@@ -385,10 +400,10 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 		 */
 		public function admin_notices() {
 			echo '<div id="notice" class="error"><p>';
-			echo esc_html__( 'Upgrade finished.', 'payever-payments-gateway' );
+			echo esc_html__( 'Upgrade finished.', 'payever-woocommerce-gateway' );
 			printf(
 				/* translators: %s: url */
-				esc_html__( 'WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>. Kindly <a href="%1$s" target="_new">install & activate it</a>', 'payever-payments-gateway' ),
+				esc_html__( 'WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>. Kindly <a href="%1$s" target="_new">install & activate it</a>', 'payever-woocommerce-gateway' ),
 				esc_url( 'https://woocommerce.com/woocommerce' )
 			);
 			echo '</p></div>';
@@ -429,6 +444,7 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 				new Payever_Admin_Order_Edit();
 				new Payever_Admin_Shipping();
 				new Payever_Ajax();
+				new Payever_Settlement_Report();
 			}
 		}
 
@@ -439,7 +455,7 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 		 */
 		public function init_gateways() {
 			// For WordPress 4.5 compatibility
-			load_plugin_textdomain( 'payever-payments-gateway', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
+			load_plugin_textdomain( 'payever-woocommerce-gateway', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 
 			if ( ! class_exists( 'WC_Payment_Gateway' ) ) {
 				add_action( 'admin_notices', array( $this, 'admin_notices' ), 15 );
@@ -473,7 +489,8 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 					'exclude_from_search'       => false,
 					'show_in_admin_all_list'    => true,
 					'show_in_admin_status_list' => true,
-					'label_count'               => _n_noop( 'Shipped (partially) (%s)', 'Shipped (partially) (%s)' ),
+					/* translators: %s: number of orders */
+					'label_count'               => _n_noop( 'Shipped (partially) (%s)', 'Shipped (partially) (%s)', 'payever-woocommerce-gateway' ),
 					'post_type'                 => array( 'shop_order' ),
 					'internal'                  => false,
 				)
@@ -487,7 +504,8 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 					'exclude_from_search'       => false,
 					'show_in_admin_all_list'    => true,
 					'show_in_admin_status_list' => true,
-					'label_count'               => _n_noop( 'Refunded (partially) (%s)', 'Refunded (partially) (%s)' ),
+					/* translators: %s: number of orders */
+					'label_count'               => _n_noop( 'Refunded (partially) (%s)', 'Refunded (partially) (%s)', 'payever-woocommerce-gateway' ),
 					'post_type'                 => array( 'shop_order' ),
 					'internal'                  => false,
 				)
@@ -501,7 +519,8 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 					'exclude_from_search'       => false,
 					'show_in_admin_all_list'    => true,
 					'show_in_admin_status_list' => true,
-					'label_count'               => _n_noop( 'Cancelled (partially) (%s)', 'Cancelled (partially) (%s)' ),
+					/* translators: %s: number of orders */
+					'label_count'               => _n_noop( 'Cancelled (partially) (%s)', 'Cancelled (partially) (%s)', 'payever-woocommerce-gateway' ),
 					'post_type'                 => array( 'shop_order' ),
 					'internal'                  => false,
 				)
@@ -528,11 +547,11 @@ if ( ! class_exists( 'Payever_Payments' ) ) {
 			?>
 			<div id="message" class="error">
 				<p class="main">
-					<strong><?php echo esc_html__( 'WooCommerce is inactive or missing.', 'payever-payments-gateway' ); ?></strong>
+					<strong><?php echo esc_html__( 'WooCommerce is inactive or missing.', 'payever-woocommerce-gateway' ); ?></strong>
 				</p>
 				<p>
 					<?php
-					echo esc_html__( 'WooCommerce plugin is inactive or missing. Please install and active it.', 'payever-payments-gateway' );
+					echo esc_html__( 'WooCommerce plugin is inactive or missing. Please install and active it.', 'payever-woocommerce-gateway' );
 					?>
 				</p>
 			</div>

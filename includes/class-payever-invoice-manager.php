@@ -71,14 +71,14 @@ class Payever_Invoice_Manager {
 			'contents'     => '',
 			'created'      => gmdate( 'Y-m-d H:i:s' ),
 		);
-		$result = $wpdb->insert( $wpdb->prefix . 'woocommerce_payever_invoices', $fields ); //db call ok; no-cache ok
+		$result = $wpdb->insert( $wpdb->prefix . 'woocommerce_payever_invoices', $fields ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- insert into the plugin's own invoices table.
 		if ( $result > 0 ) {
 			return $wpdb->insert_id;
 		}
 
 		return new WP_Error(
 			'insert_failed',
-			__( 'Failed to insert the invoice to the table.', 'payever-payments-gateway' )
+			__( 'Failed to insert the invoice to the table.', 'payever-woocommerce-gateway' )
 		);
 	}
 
@@ -193,7 +193,7 @@ CREATE TABLE IF NOT EXISTS `" . esc_sql( $wpdb->prefix ) . "woocommerce_payever_
 		// phpcs:enable
 		if ( false === $result ) {
 			throw new Exception(
-				esc_html__( 'Failed to install the invoice table.', 'payever-payments-gateway' )
+				esc_html__( 'Failed to install the invoice table.', 'payever-woocommerce-gateway' )
 			);
 		}
 	}

@@ -73,7 +73,7 @@ final class Payever_Payments_Blocks extends AbstractPaymentMethodType {
 		if ( function_exists( 'wp_set_script_translations' ) ) {
 			wp_set_script_translations(
 				'payever-payment-blocks',
-				'payever-payments-gateway',
+				'payever-woocommerce-gateway',
 				PAYEVER_PLUGIN_PATH . '/languages/'
 			);
 		}

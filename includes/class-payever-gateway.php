@@ -172,10 +172,11 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	 */
 	public function execute_commands() {
 		try {
-			$token          = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+			$token          = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- server-to-server request authenticated by the payever token below.
 			$business_uuid  = $this->plugin_settings[ Payever_Helper::PAYEVER_BUSINESS_ID ];
-			$is_valid_token = $this->get_api_wrapper()->get_third_party_plugins_api_client()
-				->validateToken( $business_uuid, $token );
+			$is_valid_token = ! $this->get_helper()->is_shared_sandbox_business( $business_uuid )
+				&& $this->get_api_wrapper()->get_third_party_plugins_api_client()
+					->validateToken( $business_uuid, $token );
 
 			if ( $is_valid_token ) {
 				Payever_Plugin_Command_Cron::execute_plugin_commands();
@@ -224,7 +225,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 			$this->get_helper()->validate_order_payment_method( $order ) &&
 			$order->has_status( 'on-hold' )
 		) {
-			return __( 'Thank you, your order has been received. You will receive an update once your request has been processed.', 'payever-payments-gateway' ); //phpcs:ignore
+			return __( 'Thank you, your order has been received. You will receive an update once your request has been processed.', 'payever-woocommerce-gateway' ); //phpcs:ignore
 		}
 
 		return $text;
@@ -250,7 +251,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 			$this->get_wp_wrapper()->wp_redirect(
 				add_query_arg(
 					array(
-						'payever_error' => __( 'An error occured while page processing. Please try later.', 'payever-payments-gateway' ),
+						'payever_error' => __( 'An error occured while page processing. Please try later.', 'payever-woocommerce-gateway' ),
 					),
 					$this->get_wp_wrapper()->wc_get_cart_url()
 				)
@@ -274,34 +275,34 @@ class Payever_Gateway extends WC_Payment_Gateway {
 
 		$this->form_fields = array(
 			'enabled'         => array(
-				'title'   => __( 'Enable / Disable', 'payever-payments-gateway' ),
+				'title'   => __( 'Enable / Disable', 'payever-woocommerce-gateway' ),
 				'type'    => 'checkbox',
-				'label'   => sprintf( /* translators: %s: plugin status*/__( 'Enable %s', 'payever-payments-gateway' ), esc_html( $title ) ),
+				'label'   => sprintf( /* translators: %s: plugin status*/__( 'Enable %s', 'payever-woocommerce-gateway' ), esc_html( $title ) ),
 				'default' => '',
 			),
 			'title'           => array(
-				'title'       => __( 'Payment Title <sup>*</sup>', 'payever-payments-gateway' ),
+				'title'       => __( 'Payment Title <sup>*</sup>', 'payever-woocommerce-gateway' ),
 				'type'        => 'text',
 				'description' => '',
 				'default'     => '',
 			),
 			'description'     => array(
-				'title'       => __( 'Description <sup>*</sup>', 'payever-payments-gateway' ),
+				'title'       => __( 'Description <sup>*</sup>', 'payever-woocommerce-gateway' ),
 				'type'        => 'textarea',
 				'description' => '',
 				'default'     => '',
 			),
 			'accept_fee'      => array(
-				'title'             => __( 'Enable / Disable Fee', 'payever-payments-gateway' ),
+				'title'             => __( 'Enable / Disable Fee', 'payever-woocommerce-gateway' ),
 				'type'              => 'checkbox',
-				'label'             => __( 'Merchant covers fees', 'payever-payments-gateway' ),
+				'label'             => __( 'Merchant covers fees', 'payever-woocommerce-gateway' ),
 				'custom_attributes' => array(
 					'onclick' => 'return false;',
 				),
 				'default'           => 'no',
 			),
 			'fee'             => array(
-				'title'             => __( 'Fixed Fee', 'payever-payments-gateway' ),
+				'title'             => __( 'Fixed Fee', 'payever-woocommerce-gateway' ),
 				'type'              => 'text',
 				'desc_tip'          => true,
 				'custom_attributes' => array(
@@ -310,7 +311,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 				'default'           => '',
 			),
 			'variable_fee'    => array(
-				'title'             => __( 'Variable Fee', 'payever-payments-gateway' ),
+				'title'             => __( 'Variable Fee', 'payever-woocommerce-gateway' ),
 				'type'              => 'text',
 				'desc_tip'          => true,
 				'custom_attributes' => array(
@@ -319,7 +320,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 				'default'           => '',
 			),
 			'currencies_list' => array(
-				'title'             => __( 'Currencies', 'payever-payments-gateway' ),
+				'title'             => __( 'Currencies', 'payever-woocommerce-gateway' ),
 				'type'              => 'text',
 				'desc_tip'          => true,
 				'custom_attributes' => array(
@@ -328,14 +329,14 @@ class Payever_Gateway extends WC_Payment_Gateway {
 				'default'           => implode( ', ', $currencies ),
 			),
 			'min_order_total' => array(
-				'title'       => __( 'Minimum Order Total', 'payever-payments-gateway' ) . ' (' . $currency_min_max . ') <sup>*</sup>',
+				'title'       => __( 'Minimum Order Total', 'payever-woocommerce-gateway' ) . ' (' . $currency_min_max . ') <sup>*</sup>',
 				'type'        => 'text',
 				'desc_tip'    => true,
 				'description' => $currency_min_max,
 				'default'     => '',
 			),
 			'max_order_total' => array(
-				'title'       => __( 'Maximum Order Total', 'payever-payments-gateway' ) . ' (' . $currency_min_max . ') <sup>*</sup>',
+				'title'       => __( 'Maximum Order Total', 'payever-woocommerce-gateway' ) . ' (' . $currency_min_max . ') <sup>*</sup>',
 				'type'        => 'text',
 				'desc_tip'    => true,
 				'description' => $currency_min_max,
@@ -345,29 +346,29 @@ class Payever_Gateway extends WC_Payment_Gateway {
 
 		if ( array_key_exists( 'is_redirect_method', $this->settings ) && Payever_Helper::PAYEVER_ALLOW_IFRAME ) {
 			$this->form_fields['is_redirect_method'] = array(
-				'title'   => __( 'Is redirect method', 'payever-payments-gateway' ),
+				'title'   => __( 'Is redirect method', 'payever-woocommerce-gateway' ),
 				'type'    => 'checkbox',
-				'label'   => __( 'Enable this option to force redirect to payment gateway', 'payever-payments-gateway' ),
+				'label'   => __( 'Enable this option to force redirect to payment gateway', 'payever-woocommerce-gateway' ),
 				'default' => '',
 			);
 		}
 
 		if ( array_key_exists( 'is_method_type_editable', $this->settings ) && Payever_Helper::PAYEVER_ALLOW_IFRAME ) {
 			$this->form_fields['method_type'] = array(
-				'title'   => __( 'Method type', 'payever-payments-gateway' ),
-				'desc'    => __( 'Please choose an option to force submit or force redirect to payment gateway', 'payever-payments-gateway' ),
+				'title'   => __( 'Method type', 'payever-woocommerce-gateway' ),
+				'desc'    => __( 'Please choose an option to force submit or force redirect to payment gateway', 'payever-woocommerce-gateway' ),
 				'type'    => 'select',
 				'options' => array(
-					'redirect' => __( 'Redirect', 'payever-payments-gateway' ),
-					'submit'   => __( 'Submit', 'payever-payments-gateway' ),
+					'redirect' => __( 'Redirect', 'payever-woocommerce-gateway' ),
+					'submit'   => __( 'Submit', 'payever-woocommerce-gateway' ),
 				),
 				'default' => 'redirect',
 			);
 		} elseif ( array_key_exists( 'is_submit_method_editable', $this->settings ) && Payever_Helper::PAYEVER_ALLOW_IFRAME ) {
 			$this->form_fields['is_submit_method'] = array(
-				'title'   => __( 'Is submit method', 'payever-payments-gateway' ),
+				'title'   => __( 'Is submit method', 'payever-woocommerce-gateway' ),
 				'type'    => 'checkbox',
-				'label'   => sprintf( /* translators: %s: payment title */__( 'Apply submit payment for %s', 'payever-payments-gateway' ), esc_html( $title ) ),
+				'label'   => sprintf( /* translators: %s: payment title */__( 'Apply submit payment for %s', 'payever-woocommerce-gateway' ), esc_html( $title ) ),
 				'default' => 'no',
 			);
 		}
@@ -409,7 +410,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	 */
 	public function is_available() {
 		// Check if a page is a checkout page or an ajax request to change the address.
-		if ( ! ( is_checkout() || ( isset( $_GET['rest_route'] ) && WC()->customer ) ) ) { // WPCS: input var ok, CSRF ok.
+		if ( ! ( is_checkout() || ( isset( $_GET['rest_route'] ) && WC()->customer ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current request type.
 			return $this->get_checkout_helper()->is_payment_enabled( $this->id );
 		}
 
@@ -463,7 +464,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 				? $this->settings['icon']
 				: '<img src="' . esc_attr( $this->settings['icon'] ) . '" alt="' . esc_attr( $this->title ) . '" class="payever_icon" title="' . esc_attr( $this->title ) . '" />';
 
-			return apply_filters( 'woocommerce_gateway_icon', $icon_html, $this->id );
+			return apply_filters( 'woocommerce_gateway_icon', $icon_html, $this->id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
 		}
 
 		return '';
@@ -484,10 +485,10 @@ class Payever_Gateway extends WC_Payment_Gateway {
 
 		if ( 0 !== (int) $this->plugin_settings[ Payever_Helper::PAYEVER_ENVIRONMENT ] ) {
 			$modes  = $this->get_helper()->get_payever_modes();
-			$title .= ' ' . strtoupper( $modes[ $this->plugin_settings[ Payever_Helper::PAYEVER_ENVIRONMENT ] ] ) . ' ' . __( 'Mode', 'payever-payments-gateway' );
+			$title .= ' ' . strtoupper( $modes[ $this->plugin_settings[ Payever_Helper::PAYEVER_ENVIRONMENT ] ] ) . ' ' . __( 'Mode', 'payever-woocommerce-gateway' );
 		}
 
-		return apply_filters( 'woocommerce_gateway_title', $title, $this->id );
+		return apply_filters( 'woocommerce_gateway_title', $title, $this->id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
 	}
 
 	/**
@@ -522,7 +523,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 	public function get_description() {
 		$description = $this->description;
 		if ( ( 'yes' === $this->plugin_settings[ Payever_Helper::PAYEVER_DISPLAY_DESCRIPTION ] ) && ! empty( $description ) ) {
-			return apply_filters( 'woocommerce_gateway_description', $description, $this->id );
+			return apply_filters( 'woocommerce_gateway_description', $description, $this->id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
 		}
 	}
 
@@ -534,7 +535,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 			echo esc_html( $this->description );
 		}
 
-		if ( $this->chosen ) {
+		if ( $this->chosen && Payever_Terms_Helper::is_terms_widget_enabled_for_method( $this->id ) ) {
 			Payever_Terms_Helper::render_configs( $this->id, $this->settings );
 		}
 	}
@@ -587,7 +588,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 				throw new \BadMethodCallException(
 					__(
 						'Unable to determine refund entity or refund has already been processed.',
-						'payever-payments-gateway'
+						'payever-woocommerce-gateway'
 					)
 				);
 			}
@@ -610,7 +611,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 
 			return new WP_Error(
 				'refund_failed',
-				__( 'Sorry, but refund is not available now', 'payever-payments-gateway' )
+				__( 'Sorry, but refund is not available now', 'payever-woocommerce-gateway' )
 			);
 		} catch ( Exception $exception ) {
 			return new WP_Error( 'refund_failed', $exception->getMessage() );
@@ -679,23 +680,28 @@ class Payever_Gateway extends WC_Payment_Gateway {
 		global $wpdb;
 
 		$orders_table    = $wpdb->prefix . 'wc_orders';
-		$order_types_sql = "('" . implode( "','", wc_get_order_types() ) . "')";
-		$order_statuses = "('" . OrderInternalStatus::PENDING . "','" . OrderInternalStatus::ON_HOLD . "')";
+		$order_types    = wc_get_order_types();
+		$order_statuses = array( OrderInternalStatus::PENDING, OrderInternalStatus::ON_HOLD );
 
 		$datetime = current_datetime();
 		$datetime = $datetime->modify( '-180 minutes' );
 
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- HPOS orders table has no API for this lookup; all values are bound via placeholders.
 		return $wpdb->get_col(
 			$wpdb->prepare(
 				'SELECT id FROM ' . esc_sql( $orders_table ) . ' WHERE ' .
-				esc_sql( $orders_table ) . '.type IN ' . $order_types_sql . ' AND ' .  //phpcs:ignore
-				esc_sql( $orders_table ) . '.status IN' . $order_statuses . ' AND ' .  //phpcs:ignore
+				esc_sql( $orders_table ) . '.type IN (' . implode( ',', array_fill( 0, count( $order_types ), '%s' ) ) . ') AND ' .
+				esc_sql( $orders_table ) . '.status IN (' . implode( ',', array_fill( 0, count( $order_statuses ), '%s' ) ) . ') AND ' .
 				esc_sql( $orders_table ) . '.payment_method LIKE %s AND ' .
 				esc_sql( $orders_table ) . '.date_updated_gmt < %s',
-				Payever_Helper::PAYEVER_PREFIX . '%',
-				$datetime->format( 'Y-m-d H:i:s' )
+				array_merge(
+					$order_types,
+					$order_statuses,
+					array( Payever_Helper::PAYEVER_PREFIX . '%', $datetime->format( 'Y-m-d H:i:s' ) )
+				)
 			)
 		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 	}
 
 	/**
@@ -712,7 +718,7 @@ class Payever_Gateway extends WC_Payment_Gateway {
 			$order = wc_get_order( $unpaid_order );
 			$payment_id = $this->get_helper()->get_payment_id( $order );
 			if ( ! $payment_id ) {
-				$order->update_status( OrderStatus::CANCELLED, __( 'Unpaid order cancelled - time limit reached.', 'woocommerce' ) );
+				$order->update_status( OrderStatus::CANCELLED, __( 'Unpaid order cancelled - time limit reached.', 'payever-woocommerce-gateway' ) );
 			}
 		}
 	}

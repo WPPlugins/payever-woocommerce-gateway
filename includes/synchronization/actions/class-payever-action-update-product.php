@@ -28,6 +28,7 @@ class Payever_Synchronization_Action_Handler_UpdateProduct implements ActionHand
 	use Payever_Product_Uuid_Trait;
 	use Payever_Wpdb_Trait;
 	use Payever_WP_Wrapper_Trait;
+	use Payever_Filesystem_Trait;
 
 	/** @var LoggerInterface */
 	protected $logger;
@@ -192,7 +193,7 @@ class Payever_Synchronization_Action_Handler_UpdateProduct implements ActionHand
 						'attribute_public'  => 0,
 					);
 
-					$wpdb->insert( "{$wpdb->prefix}woocommerce_attribute_taxonomies", $args ); //db call ok; no-cache ok
+					$wpdb->insert( "{$wpdb->prefix}woocommerce_attribute_taxonomies", $args ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the attribute transient is updated right below.
 					$attribute_id                                  = $this->get_attribute_id_by_name( $attr_name );
 					$args['attribute_id']                          = $attribute_id;
 					$attribute_taxonomies[ 'id:' . $attribute_id ] = (object) $args;
@@ -549,9 +550,15 @@ class Payever_Synchronization_Action_Handler_UpdateProduct implements ActionHand
 			return 0;
 		}
 		$upload_dir      = wp_upload_dir();
-		$file_name       = basename( $image_url );
+		$file_name       = sanitize_file_name( basename( (string) wp_parse_url( $image_url, PHP_URL_PATH ) ) );
 		$upload_file     = $upload_dir['path'] . '/' . $file_name;
 		$upload_file_url = $upload_dir['url'] . '/' . $file_name;
+
+		// Only image extensions may ever be written into the public uploads dir
+		$wp_filetype = wp_check_filetype( $file_name, $this->get_allowed_image_mimes() );
+		if ( empty( $wp_filetype['type'] ) ) {
+			return 0;
+		}
 
 		$attachID = attachment_url_to_postid( $upload_file_url );
 
@@ -560,7 +567,6 @@ class Payever_Synchronization_Action_Handler_UpdateProduct implements ActionHand
 		}
 
 		if ( $this->download_image( $upload_file, $image_url ) ) {
-			$wp_filetype = wp_check_filetype( $file_name, null );
 			$attachment  = array(
 				'post_mime_type' => $wp_filetype['type'],
 				'post_title'     => $file_name,
@@ -601,16 +607,39 @@ class Payever_Synchronization_Action_Handler_UpdateProduct implements ActionHand
 			return false;
 		}
 
-		$status = true;
-		try {
-			$this->get_payments_api_client()->getHttpClient()->download( $url, $local_path );
-		} catch ( \Exception $exception ) {
-			$status = false;
-		} catch ( \Error $error ) {
-			$status = false;
+		if ( ! function_exists( 'download_url' ) ) {
+			include_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		// download_url() only fetches http(s) URLs that don't resolve to local/private hosts (wp_safe_remote_get),
+		// and writes to a temp file outside the uploads dir, so unverified bytes are never web-reachable
+		$tmp_path = download_url( $url );
+		if ( is_wp_error( $tmp_path ) ) {
+			return false;
+		}
+
+		$checked = wp_check_filetype_and_ext( $tmp_path, basename( $local_path ), $this->get_allowed_image_mimes() );
+		$status  = ! empty( $checked['type'] ) && false !== wp_getimagesize( $tmp_path )
+			&& $this->get_fs_wrapper()->move( $tmp_path, $local_path, true );
+
+		if ( file_exists( $tmp_path ) ) {
+			wp_delete_file( $tmp_path );
 		}
 
 		return $status;
+	}
+
+	/**
+	 * @return array
+	 * @codeCoverageIgnore
+	 */
+	private function get_allowed_image_mimes() {
+		return array(
+			'jpg|jpeg|jpe' => 'image/jpeg',
+			'gif'          => 'image/gif',
+			'png'          => 'image/png',
+			'webp'         => 'image/webp',
+		);
 	}
 
 	/**
@@ -622,7 +651,7 @@ class Payever_Synchronization_Action_Handler_UpdateProduct implements ActionHand
 	 */
 	private function get_attribute_id_by_name( $name ) {
 		$wpdb         = $this->get_wpdb();
-		$attribute_id = $wpdb->get_col( //db call ok; no-cache ok
+		$attribute_id = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- reads the id of the attribute just inserted, must not be cached.
 			$wpdb->prepare(
 				"SELECT attribute_id FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name LIKE %s",
 				$name

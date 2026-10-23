@@ -30,6 +30,13 @@ class Payever_Helper {
 
 	const LOCALE_STORE_VALUE = 'store';
 
+	const LOG_FILE_SOURCE = 'payever-plugin';
+
+	// Shared public payever demo sandbox account, used by the "Set up sandbox API Keys" button
+	const SANDBOX_CLIENT_ID     = '2746_6abnuat5q10kswsk4ckk4ssokw4kgk8wow08sg0c8csggk4o00';
+	const SANDBOX_CLIENT_SECRET = '2fjpkglmyeckg008oowckco4gscc4og4s0kogskk48k8o8wgsc';
+	const SANDBOX_BUSINESS_ID   = '815c5953-6881-11e7-9835-52540073a0b6';
+
 	const PAYEVER_PREFIX             = 'payever_';
 	const SANTANDER_PREFIX           = 'santander_';
 
@@ -286,7 +293,7 @@ class Payever_Helper {
 	 * @return array
 	 */
 	public function get_active_payever_widget_options() {
-		$payever_widget_options   = array( '' => __( '--- Choose the widget ---', 'payever-payments-gateway' ) );
+		$payever_widget_options   = array( '' => __( '--- Choose the widget ---', 'payever-woocommerce-gateway' ) );
 		$woo_payment_widgets_json = $this->get_wp_wrapper()->get_option( self::PAYEVER_ACTIVE_WIDGETS );
 
 		if ( $woo_payment_widgets_json ) {
@@ -308,7 +315,7 @@ class Payever_Helper {
 
 					$combo_name = sprintf(
 						/* translators: %s: widget type */
-						esc_html__( '%1$s %2$s%3$s', 'payever-payments-gateway' ),
+						esc_html__( '%1$s %2$s%3$s', 'payever-woocommerce-gateway' ),
 						esc_html( $woo_payment_widget['type'] ),
 						esc_html( $combination['name'] ),
 						esc_html( ( ! empty( $woo_payment_widget['name'] ) ? ' - ' . $woo_payment_widget['name'] : '' ) )
@@ -331,8 +338,8 @@ class Payever_Helper {
 	 */
 	public function get_widget_themes() {
 		return array(
-			self::WIDGET_THEME_LIGHT => __( 'Light', 'payever-payments-gateway' ),
-			self::WIDGET_THEME_DARK  => __( 'Dark', 'payever-payments-gateway' ),
+			self::WIDGET_THEME_LIGHT => __( 'Light', 'payever-woocommerce-gateway' ),
+			self::WIDGET_THEME_DARK  => __( 'Dark', 'payever-woocommerce-gateway' ),
 		);
 	}
 
@@ -505,9 +512,41 @@ class Payever_Helper {
 	 */
 	public function get_payever_modes() {
 		return array(
-			'0' => __( 'Live', 'payever-payments-gateway' ),
-			'1' => __( 'Sandbox', 'payever-payments-gateway' ),
+			'0' => __( 'Live', 'payever-woocommerce-gateway' ),
+			'1' => __( 'Sandbox', 'payever-woocommerce-gateway' ),
 		);
+	}
+
+	/**
+	 * Daily log file name in WooCommerce's format (source-Y-m-d-hash.log), the site-specific hash
+	 * keeps the log from being fetched by a guessed URL where .htaccess isn't honoured (e.g. nginx).
+	 * Uses its own source, WooCommerce already writes the "payever" source to payever-Y-m-d-hash.log
+	 *
+	 * @return string
+	 */
+	public function get_log_file_name() {
+		return sanitize_file_name(
+			self::LOG_FILE_SOURCE . '-' . gmdate( 'Y-m-d' ) . '-' . wp_hash( self::LOG_FILE_SOURCE ) . '.log'
+		);
+	}
+
+	/**
+	 * Glob pattern matching all daily payever log files
+	 *
+	 * @return string
+	 */
+	public function get_log_file_pattern() {
+		return self::LOG_FILE_SOURCE . '-*-' . wp_hash( self::LOG_FILE_SOURCE ) . '.log';
+	}
+
+	/**
+	 * Tokens for the shared sandbox business can be minted by anyone, so they must never grant access
+	 *
+	 * @param string $business_uuid
+	 * @return bool
+	 */
+	public function is_shared_sandbox_business( $business_uuid ) {
+		return self::SANDBOX_BUSINESS_ID === $business_uuid;
 	}
 
 	/**

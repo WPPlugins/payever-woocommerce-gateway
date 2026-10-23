@@ -117,7 +117,7 @@ class Payever_Api_Refund_Service {
 				'<p style="color: green;">%s</p>',
 				sprintf(
 					/* translators: %s: amount and call id */
-					__( 'Transaction has been refunded successfully. Amount %1$s. Call ID: %2$s', 'payever-payments-gateway' ),
+					__( 'Transaction has been refunded successfully. Amount %1$s. Call ID: %2$s', 'payever-woocommerce-gateway' ),
 					$this->get_wp_wrapper()->wc_price( $amount ),
 					$response_entity->getCall()->getId()
 				)
@@ -179,7 +179,7 @@ class Payever_Api_Refund_Service {
 				'<p style="color: green;">%s</p>',
 				sprintf(
 				/* translators: %s: amount and call id */
-					__( 'Transaction has been refunded successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s', 'payever-payments-gateway' ),
+					__( 'Transaction has been refunded successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s', 'payever-woocommerce-gateway' ),
 					$this->get_helper()->format_payment_items( $items_data['items'] ),
 					$this->get_wp_wrapper()->wc_price( $items_data['amount'] ),
 					$response_entity->getCall()->getId()
@@ -262,7 +262,7 @@ class Payever_Api_Refund_Service {
 				'<p style="color: green;">%s</p>',
 				sprintf(
 					/* translators: %s: amount and call id. */
-					__( 'Transaction has been cancelled successfully. Amount %1$s. Call ID: %2$s', 'payever-payments-gateway' ),
+					__( 'Transaction has been cancelled successfully. Amount %1$s. Call ID: %2$s', 'payever-woocommerce-gateway' ),
 					$this->get_wp_wrapper()->wc_price( $amount ),
 					$response_entity->getCall()->getId()
 				)
@@ -325,7 +325,7 @@ class Payever_Api_Refund_Service {
 				'<p style="color: green;">%s</p>',
 				sprintf(
 					/* translators: %s: amount and call id */
-					__( 'Transaction has been cancelled successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s', 'payever-payments-gateway' ),
+					__( 'Transaction has been cancelled successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s', 'payever-woocommerce-gateway' ),
 					$this->get_helper()->format_payment_items( $items_data['items'] ),
 					$this->get_wp_wrapper()->wc_price( $items_data['amount'] ),
 					$response_entity->getCall()->getId()

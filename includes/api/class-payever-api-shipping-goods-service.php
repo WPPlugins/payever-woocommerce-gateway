@@ -128,7 +128,7 @@ class Payever_Api_Shipping_Goods_Service {
 		if ( $this->get_helper()->is_b2b( $order->get_payment_method() ) ) {
 			$invoice_id = $this->get_invoice_manager_wrapper()->add_invoice( $order );
 			if ( is_wp_error( $invoice_id ) ) {
-				throw new Exception( $invoice_id->get_error_message() );
+				throw new Exception( esc_html( $invoice_id->get_error_message() ) );
 			}
 
 			$shipping_goods_entity->setReference( $invoice_id );
@@ -161,7 +161,7 @@ class Payever_Api_Shipping_Goods_Service {
 				'<p style="color: green;">%s</p>',
 				sprintf(
 					/* translators: %s: amount and call id. */
-					__( 'Transaction has been shipped successfully. Amount: %1$s. Call ID: %2$s', 'payever-payments-gateway' ),
+					__( 'Transaction has been shipped successfully. Amount: %1$s. Call ID: %2$s', 'payever-woocommerce-gateway' ),
 					$this->get_wp_wrapper()->wc_price( $amount ),
 					$response_entity->getCall()->getId()
 				)
@@ -228,7 +228,7 @@ class Payever_Api_Shipping_Goods_Service {
 		if ( $this->get_helper()->is_b2b( $order->get_payment_method() ) ) {
 			$invoice_id = $this->get_invoice_manager_wrapper()->add_invoice( $order );
 			if ( is_wp_error( $invoice_id ) ) {
-				throw new Exception( $invoice_id->get_error_message() );
+				throw new Exception( esc_html( $invoice_id->get_error_message() ) );
 			}
 
 			$shipping_goods_entity->setReference( $invoice_id );
@@ -261,7 +261,7 @@ class Payever_Api_Shipping_Goods_Service {
 				'<p style="color: green;">%s</p>',
 				sprintf(
 					/* translators: %s: amount and call id. */
-					__( 'Transaction has been shipped successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s', 'payever-payments-gateway' ),
+					__( 'Transaction has been shipped successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s', 'payever-woocommerce-gateway' ),
 					$this->get_helper()->format_payment_items( $items_data['items'] ),
 					$this->get_wp_wrapper()->wc_price( $items_data['amount'] ),
 					$response_entity->getCall()->getId()
@@ -347,7 +347,7 @@ class Payever_Api_Shipping_Goods_Service {
 
 		// Call `pe_add_tracking` action
 		do_action(
-			'pewc_add_tracking_data',
+			'pewc_add_tracking_data', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of the third-party shipment tracking plugin.
 			$order,
 			$tracking_number,
 			$shipping_carrier,

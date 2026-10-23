@@ -59,9 +59,9 @@ class Payever_Pending_Status_Page {
 			true
 		);
 
-		$key        = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // WPCS: input var ok, CSRF ok.
-		$payment_id = isset( $_GET[ Payever_Url_Helper::PARAM_PAYMENT_ID ] ) ? // WPCS: input var ok, CSRF ok.
-			sanitize_text_field( wp_unslash( $_GET[ Payever_Url_Helper::PARAM_PAYMENT_ID ] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$key        = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- order key / payment id from the order-received URL, checked against the order.
+		$payment_id = isset( $_GET[ Payever_Url_Helper::PARAM_PAYMENT_ID ] ) ? // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- order key / payment id from the order-received URL, checked against the order.
+			sanitize_text_field( wp_unslash( $_GET[ Payever_Url_Helper::PARAM_PAYMENT_ID ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- order key / payment id from the order-received URL, checked against the order.
 
 		// Localize the script with new data
 		wp_localize_script(
@@ -131,7 +131,7 @@ class Payever_Pending_Status_Page {
 	 */
 	public function thankyou_order_received_title( $title, $endpoint, $action ) {
 		if ( $this->get_url_helper()->is_pending_status_page() ) {
-			return __( 'Thank you, your order has been received.', 'payever-payments-gateway' );
+			return __( 'Thank you, your order has been received.', 'payever-woocommerce-gateway' );
 		}
 
 		return $title;
@@ -148,8 +148,8 @@ class Payever_Pending_Status_Page {
 		if ( $this->get_url_helper()->show_pending_message() ) {
 			return sprintf(
 				'%s <br/> %s',
-				__( 'We will send the order once your loan application has been processed and we have received confirmation from Consumer Bank.', 'payever-payments-gateway' ),
-				__( 'You will receive a response to your loan application via email or SMS and an order confirmation from us when your order is on its way.', 'payever-payments-gateway' )
+				__( 'We will send the order once your loan application has been processed and we have received confirmation from Consumer Bank.', 'payever-woocommerce-gateway' ),
+				__( 'You will receive a response to your loan application via email or SMS and an order confirmation from us when your order is on its way.', 'payever-woocommerce-gateway' )
 			);
 		}
 
@@ -170,12 +170,12 @@ class Payever_Pending_Status_Page {
 
 		try {
 			$payment_id = isset( $_GET[ Payever_Url_Helper::PARAM_PAYMENT_ID ] ) ?
-				sanitize_text_field( wp_unslash( $_GET[ Payever_Url_Helper::PARAM_PAYMENT_ID ] ) ) : ''; // WPCS: input var ok, CSRF ok.
+				sanitize_text_field( wp_unslash( $_GET[ Payever_Url_Helper::PARAM_PAYMENT_ID ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- order key / payment id from the order-received URL, checked against the order.
 			if ( empty( $payment_id ) ) {
 				throw new InvalidArgumentException( 'Payment ID is missing.' );
 			}
 
-			$order_key = isset( $_GET['order_key'] ) ? sanitize_text_field( wp_unslash( $_GET['order_key'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+			$order_key = isset( $_GET['order_key'] ) ? sanitize_text_field( wp_unslash( $_GET['order_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- order key / payment id from the order-received URL, checked against the order.
 			if ( empty( $order_key ) ) {
 				throw new InvalidArgumentException( 'Invalid order key.' );
 			}

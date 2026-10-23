@@ -42,22 +42,37 @@ class Payever_Synchronization {
 	}
 
 	/**
+	 * Admin-only wc-api actions must be POSTed by a shop manager from the settings page
+	 *
+	 * @param string $action nonce action
+	 */
+	private static function admin_request_must_be_authorized( $action ) {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		$nonce  = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		if ( 'POST' !== $method || ! current_user_can( 'manage_woocommerce' ) || ! wp_verify_nonce( $nonce, $action ) ) {
+			wp_die( esc_html__( 'Access denied.', 'payever-woocommerce-gateway' ), 403 );
+		}
+	}
+
+	/**
 	 * Synchronization function
 	 */
 	public static function synchronization() {
+		self::admin_request_must_be_authorized( 'payever_synchronization' );
+
 		try {
 			self::synchronize_payment_options();
 			set_transient(
 				'payever_success_msg',
 				__(
 					'Your settings have been synchronized with your payever account.',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				)
 			);
 		} catch ( Exception $e ) {
 			$message = $e->getMessage();
 			if ( 401 === $e->getCode() ) {
-				$message = __( 'Could not synch - please check if the credentials you entered are correct and match the mode (live/sandbox)', 'payever-payments-gateway' );
+				$message = __( 'Could not synch - please check if the credentials you entered are correct and match the mode (live/sandbox)', 'payever-woocommerce-gateway' );
 			}
 			set_transient( 'payever_error_msg', $message );
 		}
@@ -69,19 +84,21 @@ class Payever_Synchronization {
 	 * Synchronization function
 	 */
 	public static function fe_synchronization() {
+		self::admin_request_must_be_authorized( 'payever_fe_synchronization' );
+
 		try {
 			self::update_payment_widgets();
 			set_transient(
 				'payever_success_msg',
 				__(
 					'The list of express widgets has been updated.',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				)
 			);
 		} catch ( Exception $e ) {
 			$message = $e->getMessage();
 			if ( 401 === $e->getCode() ) {
-				$message = __( 'Could not synch - please check if the credentials you entered are correct and match the mode (live/sandbox)', 'payever-payments-gateway' );
+				$message = __( 'Could not synch - please check if the credentials you entered are correct and match the mode (live/sandbox)', 'payever-woocommerce-gateway' );
 			}
 
 			set_transient( 'payever_error_msg', $message );
@@ -114,6 +131,8 @@ class Payever_Synchronization {
 	 * Sets sandbox api keys
 	 */
 	public static function set_sandbox_api_keys() {
+		self::admin_request_must_be_authorized( 'payever_set_sandbox_api_keys' );
+
 		try {
 			$environment = (int) get_option( Payever_Helper::PAYEVER_ENVIRONMENT );
 			if ( 0 === $environment ) {
@@ -139,7 +158,7 @@ class Payever_Synchronization {
 				'payever_success_msg',
 				__(
 					'You set up sandbox API Keys and your settings have been synchronized with your payever account.',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				)
 			);
 		} catch ( Exception $e ) {
@@ -155,9 +174,9 @@ class Payever_Synchronization {
 	private static function save_sandbox_api_keys() {
 		$sandbox_api = array(
 			Payever_Helper::PAYEVER_ENVIRONMENT   => 1,
-			Payever_Helper::PAYEVER_CLIENT_SECRET => '2fjpkglmyeckg008oowckco4gscc4og4s0kogskk48k8o8wgsc',
-			Payever_Helper::PAYEVER_CLIENT_ID     => '2746_6abnuat5q10kswsk4ckk4ssokw4kgk8wow08sg0c8csggk4o00',
-			Payever_Helper::PAYEVER_BUSINESS_ID   => '815c5953-6881-11e7-9835-52540073a0b6',
+			Payever_Helper::PAYEVER_CLIENT_SECRET => Payever_Helper::SANDBOX_CLIENT_SECRET,
+			Payever_Helper::PAYEVER_CLIENT_ID     => Payever_Helper::SANDBOX_CLIENT_ID,
+			Payever_Helper::PAYEVER_BUSINESS_ID   => Payever_Helper::SANDBOX_BUSINESS_ID,
 		);
 
 		self::$plugin_settings[ Payever_Helper::PAYEVER_BUSINESS_ID ] = $sandbox_api[ Payever_Helper::PAYEVER_BUSINESS_ID ];
@@ -170,6 +189,8 @@ class Payever_Synchronization {
 	 * Sets live api keys
 	 */
 	public static function set_live_api_keys() {
+		self::admin_request_must_be_authorized( 'payever_set_live_api_keys' );
+
 		try {
 			update_option( Payever_Helper::PAYEVER_ENABLED, 'yes' );
 			update_option( Payever_Helper::PAYEVER_ENVIRONMENT, 0 );
@@ -194,7 +215,7 @@ class Payever_Synchronization {
 				'payever_success_msg',
 				__(
 					'You reseted live API keys and your settings have been synchronized with your payever account.',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				)
 			);
 		} catch ( Exception $e ) {
@@ -202,7 +223,7 @@ class Payever_Synchronization {
 				'payever_error_msg',
 				__(
 					'You reseted live API keys and your settings have been synchronized with your payever account.',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				)
 			);
 		}
@@ -531,7 +552,7 @@ class Payever_Synchronization {
 				/* translators: %s: sync link */
 				__(
 					'ATTENTION! Database migration failed for payever payments plugin. You need to <a href="%1$s">synchronize</a> settings manually, otherwhise payever payment methods won\'t be shown in checkout. %2$s',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				),
 				admin_url( 'admin.php?page=wc-settings&tab=payever_settings' ),
 				$e->getMessage()
@@ -616,6 +637,8 @@ class Payever_Synchronization {
 	 * toggle_subscription function
 	 */
 	public static function toggle_subscription() {
+		self::admin_request_must_be_authorized( 'payever_toggle_subscription' );
+
 		static $subscription_manager;
 		if ( null === $subscription_manager ) {
 			$subscription_manager = new Payever_Subscription_Manager();
@@ -626,7 +649,7 @@ class Payever_Synchronization {
 			'payever_success_msg',
 			sprintf(
 				/* translators: %s: sync status */
-				__( 'Synchronization has been %s', 'payever-payments-gateway' ),
+				__( 'Synchronization has been %s', 'payever-woocommerce-gateway' ),
 				( $is_enabled ? 'enabled' : 'disabled' )
 			)
 		);
@@ -644,7 +667,7 @@ class Payever_Synchronization {
 
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
 		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wp_ajax_export_products' ) ) {
-			$api_wrapper->get_logger()->error( __( 'Invalid wp_ajax_export_products nonce.', 'payever-payments-gateway' ) );
+			$api_wrapper->get_logger()->error( __( 'Invalid wp_ajax_export_products nonce.', 'payever-woocommerce-gateway' ) );
 			exit;
 		}
 
@@ -664,8 +687,8 @@ class Payever_Synchronization {
 			$status  = $finished ? 'success' : 'in_process';
 			/* translators: %s: products number */
 			$message = $finished
-				? sprintf( /* translators: %d: number */__( '%d products have been sent to payever', 'payever-payments-gateway' ), $aggregate )
-				: sprintf( /* translators: %d: number */__( 'Exporting packet %1$d of %2$d ...', 'payever-payments-gateway' ), $current_page, $pages );
+				? sprintf( /* translators: %d: number */__( '%d products have been sent to payever', 'payever-woocommerce-gateway' ), $aggregate )
+				: sprintf( /* translators: %d: number */__( 'Exporting packet %1$d of %2$d ...', 'payever-woocommerce-gateway' ), $current_page, $pages );
 		}
 		wp_send_json(
 			array(
@@ -693,7 +716,7 @@ class Payever_Synchronization {
 		wp_send_json(
 			array(
 				'status'  => $result ? 'success' : 'error',
-				'message' => $errors ? implode( ', ', $errors ) : __( 'Action processed.', 'payever-payments-gateway' ),
+				'message' => $errors ? implode( ', ', $errors ) : __( 'Action processed.', 'payever-woocommerce-gateway' ),
 			),
 			$status_code
 		);
@@ -702,13 +725,13 @@ class Payever_Synchronization {
 	public static function uninstall() {
 		global $wpdb;
 
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}options WHERE `option_name` LIKE %s", '%payever_%' ) ); //db call ok; no-cache ok
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}woocommerce_payever_synchronization_queue" ); //db call ok; no-cache ok
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}options WHERE `option_name` LIKE %s", '%payever_%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall cleanup of the plugin's options.
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}woocommerce_payever_synchronization_queue" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall removes the plugin's own table.
 
 		wp_cache_flush();
 	}
 
 	public static function get_subscription_param( $key, $default_value = '' ) {
-		return ! empty( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : $default_value; // WPCS: input var ok, CSRF ok.
+		return ! empty( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : $default_value; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- server-to-server callback authenticated by the product sync token.
 	}
 }

@@ -38,7 +38,7 @@ class Payever_Admin_Shipping {
 			if ( ! empty( $provider ) ) {
 				add_meta_box(
 					'payever-shipping-tracking',
-					__( 'payever Shipping Tracking', 'payever-payments-gateway' ),
+					__( 'payever Shipping Tracking', 'payever-woocommerce-gateway' ),
 					array(
 						$this,
 						'meta_box_shipping',

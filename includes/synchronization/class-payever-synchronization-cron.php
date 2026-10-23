@@ -35,7 +35,7 @@ class Payever_Synchronization_Cron {
 			$this->get_wp_wrapper()->wp_send_json(
 				array(
 					'status'  => 'error',
-					'message' => __( 'Products synchronization has been disabled.', 'payever-payments-gateway' ),
+					'message' => __( 'Products synchronization has been disabled.', 'payever-woocommerce-gateway' ),
 				),
 				200
 			);
@@ -43,7 +43,7 @@ class Payever_Synchronization_Cron {
 			return;
 		}
 
-		$this->get_logger()->debug( __( 'START: Processing payever sync action queue', 'payever-payments-gateway' ) );
+		$this->get_logger()->debug( __( 'START: Processing payever sync action queue', 'payever-woocommerce-gateway' ) );
 
 		$queue_items = $this->get_sync_queue_manager()->get_items_list( static::QUEUE_PROCESSING_SIZE );
 		$processed   = 0;
@@ -62,7 +62,7 @@ class Payever_Synchronization_Cron {
 			} catch ( \Exception $exception ) {
 				$message = sprintf(
 					/* translators: %s: error message */
-					__( 'Processing queue item failed: %s', 'payever-payments-gateway' ),
+					__( 'Processing queue item failed: %s', 'payever-woocommerce-gateway' ),
 					$exception->getMessage()
 				);
 				$this->get_logger()->warning( $message );
@@ -71,7 +71,7 @@ class Payever_Synchronization_Cron {
 		}
 
 		/* translators: %s: number records */
-		$message = sprintf( __( 'FINISH: Processed %d queue records', 'payever-payments-gateway' ), $processed );
+		$message = sprintf( __( 'FINISH: Processed %d queue records', 'payever-woocommerce-gateway' ), $processed );
 		$this->get_wp_wrapper()->wp_send_json(
 			array(
 				'status'  => 'success',
@@ -88,7 +88,7 @@ class Payever_Synchronization_Cron {
 	 */
 	private function update_attempts( $queue_item ) {
 		if ( $queue_item->attempts >= static::QUEUE_PROCESSING_MAX_TRIES ) {
-			$message = __( 'CAUTION: Queue item exceeded max processing tries count and going to be removed. This may lead to data loss and out of sync state.', 'payever-payments-gateway' );
+			$message = __( 'CAUTION: Queue item exceeded max processing tries count and going to be removed. This may lead to data loss and out of sync state.', 'payever-woocommerce-gateway' );
 			$this->get_logger()->critical( $message );
 			$this->get_sync_queue_manager()->delete_item( $queue_item->id );
 

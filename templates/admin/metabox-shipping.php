@@ -27,10 +27,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php
 				printf(
 					/* translators: %s: tracking link */
-					esc_html__( '<a href="%1$s" target="_blank" title="%2$s">%3$s</a>', 'payever-payments-gateway' ),
+					esc_html__( '<a href="%1$s" target="_blank" title="%2$s">%3$s</a>', 'payever-woocommerce-gateway' ),
 					esc_url( $tracking_url ),
-					esc_attr( __( 'Click here to track your shipment', 'payever-payments-gateway' ) ),
-					esc_attr( __( 'Track', 'payever-payments-gateway' ) )
+					esc_attr( __( 'Click here to track your shipment', 'payever-woocommerce-gateway' ) ),
+					esc_attr( __( 'Track', 'payever-woocommerce-gateway' ) )
 				);
 			?>
 		<?php endif; ?>
@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php
 		printf(
 			/* translators: %s:  shipping date */
-			esc_html__( 'Shipped on %s', 'payever-payments-gateway' ),
+			esc_html__( 'Shipped on %s', 'payever-woocommerce-gateway' ),
 			esc_html( date_i18n( wc_date_format(), $shipping_date ) )
 		);
 		?>

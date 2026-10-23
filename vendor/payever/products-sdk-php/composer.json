@@ -20,6 +20,11 @@
          "Payever\\Tests\\" : "tests/"
       }
    },
+   "config" : {
+      "policy" : {
+         "advisories" : false
+      }
+   },
    "description" : "PHP SDK for payever",
    "homepage" : "https://github.com/payever/sdk-php",
    "keywords" : [
@@ -34,13 +39,11 @@
    "require" : {
       "ext-curl" : "*",
       "ext-json" : "*",
-      "payever/core-sdk-php" : "^2.0",
+      "payever/core-sdk-php" : ">=2.0",
       "php" : ">=5.4.0"
    },
    "require-dev" : {
       "friendsofphp/php-cs-fixer" : "^2.18",
-      "laminas/laminas-diactoros" : "^2.5",
-      "laminas/laminas-httphandlerrunner" : "^1.4",
       "phpmd/phpmd" : "^2.9",
       "phpunit/phpunit" : "^7.5",
       "squizlabs/php_codesniffer" : "^3.5"

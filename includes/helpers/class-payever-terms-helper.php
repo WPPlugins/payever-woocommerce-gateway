@@ -35,7 +35,7 @@ class Payever_Terms_Helper {
 	 * @return void
 	 */
 	public static function render_configs( $method, $settings ) {
-		echo sprintf( '<div id="terms_widget_%s"></div>', $method );
+		echo sprintf( '<div id="terms_widget_%s"></div>', esc_attr( $method ) );
 
 		$variant_id = ! empty( $settings['variant_id'] ) ? $settings['variant_id'] : '';
 		$params = self::get_terms_params( $method, $variant_id );
@@ -53,7 +53,7 @@ class Payever_Terms_Helper {
 			'pe_terms_widget_loader',
 			$url,
 			array(),
-			null,
+			null, // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- external payever loader, versioned by payever.
 			true
 		);
 
@@ -92,8 +92,11 @@ class Payever_Terms_Helper {
 		$locale = Payever_Helper::instance()->get_checkout_language();
 		$env = get_option( Payever_Helper::PAYEVER_ENVIRONMENT ) === '1' ? self::MODE_STAGE : self::MODE_LIVE;
 
-		$customer_billing = $customer->get_changes()['billing'];
-		$country = isset( $customer_billing['country'] ) ? $customer_billing['country'] : wc_get_base_location()['country'];
+		// Current billing country (saved or changed during checkout), falling back to the store country
+		$country = $customer ? $customer->get_billing_country() : '';
+		if ( ! $country ) {
+			$country = wc_get_base_location()['country'];
+		}
 
 		return array(
 			'environment'    => $env,

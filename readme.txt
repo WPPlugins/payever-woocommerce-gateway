@@ -1,9 +1,9 @@
-=== payever - WooCommerce Gateway ===
+=== payever Checkout - Composable Payment Gateway ===
 Contributors: payever
 Tags: installments, BNPL, payment, WooCommerce, eCommerce
 Requires at least: 5.7
-Tested up to: 7.0
-Stable tag: 4.6.0
+Tested up to: 7.1
+Stable tag: 4.9.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://getpayever.com/

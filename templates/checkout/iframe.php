@@ -2,6 +2,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables are local to the including method's scope.
+
 /** @var string $payment_url */
 
 $is_local_redirect = false;
@@ -20,6 +22,6 @@ if ( isset( $_SERVER['HTTP_HOST'] ) && strpos( $payment_url, sanitize_text_field
 </iframe>
 <?php else : ?>
 <script>
-	document.location.href = "<?php echo wp_specialchars_decode( esc_url( ( $payment_url ) ) ); ?>";
+	document.location.href = <?php echo wp_json_encode( esc_url_raw( $payment_url ) ); ?>;
 </script>
 <?php endif; ?>

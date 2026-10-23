@@ -162,7 +162,7 @@ class Payever_Widget {
 		<div class="payever-widget-wrapper">
 			<div class="payever-widget-box" style="margin-top:15px;">
 			<?php foreach ( $widgets as $key => $widget ) : ?>
-				<div class="payever-widget-finexp" id="payever-widget-finexp-<?php echo $key; ?>"
+				<div class="payever-widget-finexp" id="payever-widget-finexp-<?php echo esc_attr( $key ); ?>"
 				<?php foreach ( $purchase_unit->to_html_params( $widget, $is_variable_product ) as $attr_name => $attr_value ) : ?>
 					<?php echo esc_attr( $attr_name ); ?>='<?php echo esc_attr( $attr_value ); ?>'
 				<?php endforeach; ?>

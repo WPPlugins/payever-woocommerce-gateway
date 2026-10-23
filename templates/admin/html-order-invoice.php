@@ -2,6 +2,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables are local to the including method's scope.
+
 /** @var WC_Order $order */
 /** @var int $order_id */
 /** @var float $total_invoiced */
@@ -16,7 +18,7 @@ $allowed_tags = array(
 	<div class="wc-order-totals payever-order-totals">
 		<div class="wc-order-row">
 			<span class="label">
-				<?php esc_html_e( 'Amount already invoiced', 'payever-payments-gateway' ); ?>:
+				<?php esc_html_e( 'Amount already invoiced', 'payever-woocommerce-gateway' ); ?>:
 			</span>
 			<span class="total">
 				<?php echo wp_kses( wc_price( $total_invoiced, array( 'currency' => $currency ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -25,7 +27,7 @@ $allowed_tags = array(
 		<div class="wc-order-row">
 			<span class="label">
 				<label for="invoice_amount">
-					<?php esc_html_e( 'Amount of partial payment', 'payever-payments-gateway' ); ?>:
+					<?php esc_html_e( 'Amount of partial payment', 'payever-woocommerce-gateway' ); ?>:
 				</label>
 			</span>
 			<span class="total">
@@ -43,10 +45,10 @@ $allowed_tags = array(
 	<div class="payment-actions">
 		<span id="invoice-spinner" class="spinner" style="float:none;"></span>
 		<button type="button" id="payever-invoice-action" class="button button-primary" data-order-id="<?php echo esc_attr( $order_id ); ?>">
-			<?php esc_html_e( 'Register part payment', 'payever-payments-gateway' ); ?>
+			<?php esc_html_e( 'Register part payment', 'payever-woocommerce-gateway' ); ?>
 		</button>
 		<button type="button" class="button cancel-action">
-			<?php esc_html_e( 'Cancel', 'payever-payments-gateway' ); ?>
+			<?php esc_html_e( 'Cancel', 'payever-woocommerce-gateway' ); ?>
 		</button>
 		<div class="clear"></div>
 	</div>

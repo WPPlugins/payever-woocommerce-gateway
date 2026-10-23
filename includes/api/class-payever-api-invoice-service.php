@@ -70,7 +70,7 @@ class Payever_Api_Invoice_Service {
 			sprintf(
 			/* translators: %s: Order note */
 				'<p style="color: green;">%s</p>',
-				__( 'The invoice was successfully processed.', 'payever-payments-gateway' )
+				__( 'The invoice was successfully processed.', 'payever-woocommerce-gateway' )
 			)
 		);
 	}

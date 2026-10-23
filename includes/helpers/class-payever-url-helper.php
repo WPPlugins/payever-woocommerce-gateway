@@ -171,11 +171,11 @@ class Payever_Url_Helper {
 	 * @return bool True if the current page is the pending status page, false otherwise.
 	 */
 	public function is_pending_status_page() {
-		return is_order_received_page() && isset( $_GET[ Payever_Url_Helper::PENDING_CONFIRM ] ); // WPCS: input var ok, CSRF ok.
+		return is_order_received_page() && isset( $_GET[ Payever_Url_Helper::PENDING_CONFIRM ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current page / callback type.
 	}
 
 	public function show_pending_message() {
-		return $this->is_pending_status_page() && empty( $_GET[ Payever_Url_Helper::SKIP_MESSAGE ] ); // WPCS: input var ok, CSRF ok.
+		return $this->is_pending_status_page() && empty( $_GET[ Payever_Url_Helper::SKIP_MESSAGE ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current page / callback type.
 	}
 
 	/**
@@ -184,7 +184,7 @@ class Payever_Url_Helper {
 	 * @return string The current callback type or an empty string if not set.
 	 */
 	private function get_current_callback_type() {
-		return isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		return isset( $_GET['type'] ) ? sanitize_text_field( wp_unslash( $_GET['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current page / callback type.
 	}
 
 	/**

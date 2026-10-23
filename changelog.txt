@@ -1,5 +1,24 @@
 == Changelog ==
 
+= 4.9.0 =
+* Security fixes: admin actions require shop manager capability and nonce, product image import only accepts verified images
+* Security fixes: hardened logging (info level by default, non-guessable log file names) and token-based endpoints
+* Text domain changed to payever-woocommerce-gateway
+* WordPress coding standards and Plugin Check fixes
+
+= 4.8.2 =
+* Added fix for payment description
+
+= 4.8.1 =
+* Updated translation files with missing translations
+
+= 4.8.0 =
+* Added gtin/ean to payment request
+* Implemented the settlement report
+
+= 4.7.0 =
+* WordPress 7.1-beta1 tested
+
 = 4.6.0 =
 * Payment method type switcher (redirect/submit)
 

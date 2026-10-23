@@ -1,0 +1,938 @@
+# Copyright (C) 2026 payever
+# This file is distributed under the same license as the payever Checkout - Composable Payment Gateway package.
+msgid ""
+msgstr ""
+"Project-Id-Version: payever Checkout - Composable Payment Gateway 4.7.0\n"
+"Report-Msgid-Bugs-To: https://getpayever.com/\n"
+"POT-Creation-Date: 2026-09-16 16:24+0000\n"
+"PO-Revision-Date: 2026-09-16 16:24+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Domain: payever-woocommerce-gateway\n"
+
+#: includes/admin/class-payever-admin-order-edit.php:80
+msgid "Cancelled"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:83
+msgid "Qty to Cancel"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:88
+msgid "Captured"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:91
+msgid "Qty to Capture"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:218
+#: includes/admin/class-payever-admin-order-edit.php:219
+msgid "Capture"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:239
+#: includes/admin/class-payever-admin-order-edit.php:240
+#: templates/admin/html-order-cancel.php:39
+#: templates/admin/html-order-capture.php:158
+#: templates/admin/html-order-claim-upload.php:28
+#: templates/admin/html-order-claim.php:28
+#: templates/admin/html-order-invoice.php:49
+#: templates/admin/html-order-settle.php:15
+msgid "Cancel"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:256
+#: includes/admin/class-payever-admin-order-edit.php:257
+#: templates/admin/html-order-claim-upload.php:25
+msgid "Claim upload"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:272
+#: includes/admin/class-payever-admin-order-edit.php:273
+#: templates/admin/html-order-claim.php:25
+msgid "Claim"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:288
+#: includes/admin/class-payever-admin-order-edit.php:289
+#: templates/admin/html-order-settle.php:12
+msgid "Settle"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:305
+#: includes/admin/class-payever-admin-order-edit.php:306
+#: templates/admin/html-order-invoice.php:46
+msgid "Register part payment"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:346
+msgid "Total Captured:"
+msgstr ""
+
+#: includes/admin/class-payever-admin-order-edit.php:358
+msgid "Total Cancelled:"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:138
+#: includes/admin/class-payever-admin-settings.php:143
+msgid "Need help? Chat with us!"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:139
+msgid "Loading chat..."
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:144
+msgid "Our free english and german speaking support is there for you from Monday to Friday, 8am-7pm. If you want to report a specific technical problem, please include your WordPress, WooCommerce versions and payever plugin version in your message to us, and attach your plugin logs to it."
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:153
+#: includes/admin/class-payever-admin-settings.php:233
+#: includes/admin/class-payever-admin-settings.php:427
+#: includes/admin/class-payever-admin-settings.php:428
+#: includes/admin/class-payever-admin-settings.php:628
+msgid "Synchronization"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:160
+msgid "Synchronize"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:163
+msgid "You need to save settings before synchronization"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:177
+#: includes/admin/class-payever-admin-settings.php:581
+msgid "Express widget synchronization"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:184
+#: includes/admin/class-payever-admin-settings.php:580
+msgid "Synchronize express widgets"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:187
+msgid "You have to have entered your payever api keys in the general settings of plugin"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:198
+#: includes/admin/class-payever-admin-settings.php:204
+#: includes/admin/class-payever-admin-settings.php:536
+#: includes/admin/class-payever-admin-settings.php:537
+msgid "Download logs"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:227
+msgid "Preparing exporting products..."
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:228
+msgid "Something went wrong"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:240
+msgid "Disable"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:240
+#: includes/admin/class-payever-admin-settings.php:627
+msgid "Enable"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:245
+msgid "Export WooCommerce products"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:266
+#: includes/admin/class-payever-admin-settings.php:273
+#: includes/admin/class-payever-admin-settings.php:276
+msgid "Reset live API keys"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:285
+#: includes/admin/class-payever-admin-settings.php:293
+#: includes/admin/class-payever-admin-settings.php:296
+#: includes/admin/class-payever-admin-settings.php:422
+msgid "Set up sandbox API Keys"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:313
+msgid "Default setting"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:319
+msgid "Products App"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:325
+msgid "Express Widget"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:373
+msgid "payever_plugin_description"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:383
+#: includes/class-payever-gateway.php:277
+msgid "Enable / Disable"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:384
+msgid "Enable payever payment gateway"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:392
+#: includes/class-payever-gateway.php:487
+msgid "Mode"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:393
+msgid "Choose mode"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:400
+msgid "Client ID *"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:401
+msgid "Client ID key"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:407
+msgid "Client Secret *"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:408
+msgid "Client secret key"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:414
+msgid "Business UUID *"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:415
+msgid "Business UUID"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:433
+msgid "Overwrite payment labels"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:434
+msgid "Overwrite payment labels during synchronization"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:442
+#: includes/admin/class-payever-admin-settings.php:443
+msgid "Display only active payment methods in settings"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:451
+#: includes/admin/class-payever-admin-settings.php:452
+msgid "Display payment name"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:460
+#: includes/admin/class-payever-admin-settings.php:461
+msgid "Display payment icon"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:469
+msgid "Display payment description"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:470
+msgid "Take description automatically"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:478
+msgid "Default language in checkout"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:479
+msgid "Choose default language in checkout"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:495
+msgid "Shipped status"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:496
+msgid "Choose shipped status"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:504
+msgid "Redirect to payever"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:505
+msgid "Check to get redirected to payever on a new page or leave blank to use an iframe."
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:513
+msgid "Logging level"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:525
+msgid "Send logs via APM"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:562
+msgid "Enable / Disable on product single page"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:563
+msgid "Enable payever express widget on product single page"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:571
+msgid "Enable / Disable on cart"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:572
+msgid "Enable payever express widget on cart"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:586
+msgid "Express widget type"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:587
+msgid "Please choose the express widget type"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:595
+msgid "Widget theme"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:596
+msgid "Only for wallet payments"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:633
+msgid "Processing mode"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:634
+msgid "Using cron mode is highly recommended, but please make sure you have WooCommerce cron job installed. HTTP mode may decrease site performance dramatically on stock-related requests (mostly in checkout process)."
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:639
+msgid "Instantly on HTTP requests"
+msgstr ""
+
+#: includes/admin/class-payever-admin-settings.php:640
+msgid "Cron queue processing"
+msgstr ""
+
+#: includes/admin/class-payever-admin-shipping.php:41
+msgid "payever Shipping Tracking"
+msgstr ""
+
+#: includes/api/class-payever-api-claim-service.php:66
+msgid "The claim was successfully processed."
+msgstr ""
+
+#: includes/api/class-payever-api-claim-service.php:100
+msgid "The claim invoice was successfully uploaded."
+msgstr ""
+
+#: includes/api/class-payever-api-invoice-service.php:73
+msgid "The invoice was successfully processed."
+msgstr ""
+
+#: includes/api/class-payever-api-refund-service.php:120
+msgid "Transaction has been refunded successfully. Amount %1$s. Call ID: %2$s"
+msgstr ""
+
+#: includes/api/class-payever-api-refund-service.php:182
+msgid "Transaction has been refunded successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s"
+msgstr ""
+
+#: includes/api/class-payever-api-refund-service.php:265
+msgid "Transaction has been cancelled successfully. Amount %1$s. Call ID: %2$s"
+msgstr ""
+
+#: includes/api/class-payever-api-refund-service.php:328
+msgid "Transaction has been cancelled successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s"
+msgstr ""
+
+#: includes/api/class-payever-api-settle-service.php:62
+msgid "The settle was successfully processed."
+msgstr ""
+
+#: includes/api/class-payever-api-shipping-goods-service.php:164
+msgid "Transaction has been shipped successfully. Amount: %1$s. Call ID: %2$s"
+msgstr ""
+
+#: includes/api/class-payever-api-shipping-goods-service.php:264
+msgid "Transaction has been shipped successfully:<br />%1$s<br />Amount: %2$s.<br />Call ID: %3$s"
+msgstr ""
+
+#: includes/class-payever-ajax.php:41
+msgid "Invalid wp_ajax_payever_capture_item nonce."
+msgstr ""
+
+#: includes/class-payever-ajax.php:90
+msgid "Invalid wp_ajax_payever_claim nonce."
+msgstr ""
+
+#: includes/class-payever-ajax.php:115
+msgid "Invalid wp_ajax_payever_claim_upload nonce."
+msgstr ""
+
+#: includes/class-payever-ajax.php:244
+msgid "Invalid wp_ajax_payever_cancel_item nonce."
+msgstr ""
+
+#: includes/class-payever-company-search.php:95
+#: includes/class-payever-company-search.php:111
+msgid "B2B Settings"
+msgstr ""
+
+#: includes/class-payever-company-search.php:123
+msgid "Company Search Enabled"
+msgstr ""
+
+#: includes/class-payever-company-search.php:134
+msgid "Company Search Mode"
+msgstr ""
+
+#: includes/class-payever-company-search.php:138
+msgid "Dropdown"
+msgstr ""
+
+#: includes/class-payever-company-search.php:139
+msgid "Popup"
+msgstr ""
+
+#: includes/class-payever-company-search.php:140
+msgid "Mixed"
+msgstr ""
+
+#: includes/class-payever-company-search.php:146
+msgid "Company Search Countries"
+msgstr ""
+
+#: includes/class-payever-company-search.php:154
+msgid "Position"
+msgstr ""
+
+#: includes/class-payever-fees.php:73
+#: includes/helpers/class-payever-order-helper.php:282
+#: includes/payment/class-payever-payment-service.php:146
+#: includes/payment/class-payever-payment-service.php:363
+msgid "payever Fee"
+msgstr ""
+
+#: includes/class-payever-finance-express-api.php:157
+#: includes/payment/class-payever-payment-handler.php:86
+msgid "The payment was not successful. Please try again or choose another payment option."
+msgstr ""
+
+#: includes/class-payever-finance-express-api.php:191
+msgid "Payment has been cancelled."
+msgstr ""
+
+#: includes/class-payever-finance-express-api.php:205
+msgid "Payment has been refused."
+msgstr ""
+
+#: includes/class-payever-gateway.php:227
+msgid "Thank you, your order has been received. You will receive an update once your request has been processed."
+msgstr ""
+
+#: includes/class-payever-gateway.php:253
+msgid "An error occured while page processing. Please try later."
+msgstr ""
+
+#: includes/class-payever-gateway.php:279
+msgid "Enable %s"
+msgstr ""
+
+#: includes/class-payever-gateway.php:283
+msgid "Payment Title <sup>*</sup>"
+msgstr ""
+
+#: includes/class-payever-gateway.php:289
+msgid "Description <sup>*</sup>"
+msgstr ""
+
+#: includes/class-payever-gateway.php:295
+msgid "Enable / Disable Fee"
+msgstr ""
+
+#: includes/class-payever-gateway.php:297
+msgid "Merchant covers fees"
+msgstr ""
+
+#: includes/class-payever-gateway.php:304
+msgid "Fixed Fee"
+msgstr ""
+
+#: includes/class-payever-gateway.php:313
+msgid "Variable Fee"
+msgstr ""
+
+#: includes/class-payever-gateway.php:322
+msgid "Currencies"
+msgstr ""
+
+#: includes/class-payever-gateway.php:331
+msgid "Minimum Order Total"
+msgstr ""
+
+#: includes/class-payever-gateway.php:338
+msgid "Maximum Order Total"
+msgstr ""
+
+#: includes/class-payever-gateway.php:348
+msgid "Is redirect method"
+msgstr ""
+
+#: includes/class-payever-gateway.php:350
+msgid "Enable this option to force redirect to payment gateway"
+msgstr ""
+
+#: includes/class-payever-gateway.php:357
+msgid "Method type"
+msgstr ""
+
+#: includes/class-payever-gateway.php:358
+msgid "Please choose an option to force submit or force redirect to payment gateway"
+msgstr ""
+
+#: includes/class-payever-gateway.php:361
+msgid "Redirect"
+msgstr ""
+
+#: includes/class-payever-gateway.php:362
+msgid "Submit"
+msgstr ""
+
+#: includes/class-payever-gateway.php:368
+msgid "Is submit method"
+msgstr ""
+
+#: includes/class-payever-gateway.php:370
+msgid "Apply submit payment for %s"
+msgstr ""
+
+#: includes/class-payever-gateway.php:589
+msgid "Unable to determine refund entity or refund has already been processed."
+msgstr ""
+
+#: includes/class-payever-gateway.php:613
+msgid "Sorry, but refund is not available now"
+msgstr ""
+
+#: includes/class-payever-helper.php:289
+msgid "--- Choose the widget ---"
+msgstr ""
+
+#: includes/class-payever-helper.php:311
+msgid "%1$s %2$s%3$s"
+msgstr ""
+
+#: includes/class-payever-helper.php:334
+msgid "Light"
+msgstr ""
+
+#: includes/class-payever-helper.php:335
+msgid "Dark"
+msgstr ""
+
+#: includes/class-payever-helper.php:508
+msgid "Live"
+msgstr ""
+
+#: includes/class-payever-helper.php:509
+msgid "Sandbox"
+msgstr ""
+
+#: includes/class-payever-invoice-manager.php:81
+msgid "Failed to insert the invoice to the table."
+msgstr ""
+
+#: includes/class-payever-invoice-manager.php:196
+msgid "Failed to install the invoice table."
+msgstr ""
+
+#: includes/class-payever-log-manager.php:115
+msgid "zip extension is required to perform this operation."
+msgstr ""
+
+#: includes/class-payever-migration.php:248
+msgid "Migration failed"
+msgstr ""
+
+#: includes/class-payever-order-changes.php:48
+msgid "Unable to initiate the payment action. Error: %1$s."
+msgstr ""
+
+#: includes/class-payever-order-changes.php:129
+msgid "Captured items by order status changing"
+msgstr ""
+
+#: includes/class-payever-order-changes.php:145
+msgid "Captured %s by order status changing"
+msgstr ""
+
+#: includes/class-payever-order-totals.php:151
+msgid "Unable to find item %s"
+msgstr ""
+
+#: includes/class-payever-pending-status-page.php:134
+msgid "Thank you, your order has been received."
+msgstr ""
+
+#: includes/class-payever-pending-status-page.php:151
+msgid "We will send the order once your loan application has been processed and we have received confirmation from Consumer Bank."
+msgstr ""
+
+#: includes/class-payever-pending-status-page.php:152
+msgid "You will receive a response to your loan application via email or SMS and an order confirmation from us when your order is on its way."
+msgstr ""
+
+#: includes/class-payever-synchronization.php:53
+msgid "Your settings have been synchronized with your payever account."
+msgstr ""
+
+#: includes/class-payever-synchronization.php:60
+#: includes/class-payever-synchronization.php:84
+msgid "Could not synch - please check if the credentials you entered are correct and match the mode (live/sandbox)"
+msgstr ""
+
+#: includes/class-payever-synchronization.php:77
+msgid "The list of express widgets has been updated."
+msgstr ""
+
+#: includes/class-payever-synchronization.php:141
+msgid "You set up sandbox API Keys and your settings have been synchronized with your payever account."
+msgstr ""
+
+#: includes/class-payever-synchronization.php:196
+#: includes/class-payever-synchronization.php:204
+msgid "You reseted live API keys and your settings have been synchronized with your payever account."
+msgstr ""
+
+#: includes/class-payever-synchronization.php:533
+msgid "ATTENTION! Database migration failed for payever payments plugin. You need to <a href=\"%1$s\">synchronize</a> settings manually, otherwhise payever payment methods won't be shown in checkout. %2$s"
+msgstr ""
+
+#: includes/class-payever-synchronization.php:629
+msgid "Synchronization has been %s"
+msgstr ""
+
+#: includes/class-payever-synchronization.php:647
+msgid "Invalid wp_ajax_export_products nonce."
+msgstr ""
+
+#: includes/class-payever-synchronization.php:667
+msgid "%d products have been sent to payever"
+msgstr ""
+
+#: includes/class-payever-synchronization.php:668
+msgid "Exporting packet %1$d of %2$d ..."
+msgstr ""
+
+#: includes/class-payever-synchronization.php:696
+msgid "Action processed."
+msgstr ""
+
+#: includes/helpers/class-payever-languages-helper.php:60
+msgid "hsbc.name"
+msgstr ""
+
+#: includes/helpers/class-payever-languages-helper.php:75
+msgid "hsbc.description_offer"
+msgstr ""
+
+#: includes/helpers/class-payever-order-helper.php:94
+msgid "Discount"
+msgstr ""
+
+#: includes/helpers/class-payever-order-helper.php:328
+msgid "Fee"
+msgstr ""
+
+#: includes/notification/class-payever-notification-handler.php:142
+msgid "Order status has been updated"
+msgstr ""
+
+#: includes/notification/handlers/class-payever-notification-abstract-handler.php:36
+msgid "Transaction has been shipped successfully. Amount: %s."
+msgstr ""
+
+#: includes/notification/handlers/class-payever-notification-abstract-handler.php:43
+msgid "Transaction has been refunded successfully. Amount: %s."
+msgstr ""
+
+#: includes/notification/handlers/class-payever-notification-abstract-handler.php:50
+msgid "Transaction has been cancelled successfully. Amount: %s."
+msgstr ""
+
+#: includes/notification/handlers/class-payever-notification-abstract-handler.php:69
+msgid "Items: %s"
+msgstr ""
+
+#: includes/notification/handlers/class-payever-notification-abstract-handler.php:77
+msgid "Status: %1$s."
+msgstr ""
+
+#: includes/notification/handlers/class-payever-notification-abstract-handler.php:85
+msgid "Specific status: %1$s."
+msgstr ""
+
+#: includes/payment/class-payever-callback-handler.php:216
+msgid "Payment has been declined."
+msgstr ""
+
+#: includes/payment/class-payever-callback-handler.php:231
+msgid "Payment has been declined"
+msgstr ""
+
+#: includes/payment/class-payever-callback-handler.php:251
+msgid "Order has been cancelled by customer."
+msgstr ""
+
+#: includes/payment/class-payever-callback-handler.php:258
+msgid "Payment was canceled"
+msgstr ""
+
+#: includes/payment/class-payever-payment-handler.php:85
+msgid "Unfortunately, the application was not successful. Please choose another payment option to pay for your order."
+msgstr ""
+
+#: includes/plugin/class-payever-plugin-version.php:105
+msgid "There is a new version of <b>payever Checkout - Composable Payment Gateway</b> available. <a href=\"%s\">Update now</a>, please!"
+msgstr ""
+
+#: includes/synchronization/class-payever-outward-actions.php:181
+msgid "Handling woocommerce_update_product_stock_query event"
+msgstr ""
+
+#: includes/synchronization/class-payever-outward-actions.php:288
+msgid "Handling %s event"
+msgstr ""
+
+#: includes/synchronization/class-payever-synchronization-cron.php:38
+msgid "Products synchronization has been disabled."
+msgstr ""
+
+#: includes/synchronization/class-payever-synchronization-cron.php:46
+msgid "START: Processing payever sync action queue"
+msgstr ""
+
+#: includes/synchronization/class-payever-synchronization-cron.php:65
+msgid "Processing queue item failed: %s"
+msgstr ""
+
+#: includes/synchronization/class-payever-synchronization-cron.php:74
+msgid "FINISH: Processed %d queue records"
+msgstr ""
+
+#: includes/synchronization/class-payever-synchronization-cron.php:91
+msgid "CAUTION: Queue item exceeded max processing tries count and going to be removed. This may lead to data loss and out of sync state."
+msgstr ""
+
+#: includes/synchronization/management/class-payever-export-manager.php:58
+msgid "Synchronization must be enabled in order to export products"
+msgstr ""
+
+#: includes/synchronization/management/class-payever-import-manager.php:55
+msgid "Provided security token is invalid."
+msgstr ""
+
+#: includes/widget/class-payever-widget-success-handler.php:135
+msgid "The amount really paid (%1$s) is not equal to the product amount (%2$s)."
+msgstr ""
+
+#: includes/widget/class-payever-widget-success-handler.php:237
+msgid "Invalid cart hash validation"
+msgstr ""
+
+#: templates/admin/html-order-cancel.php:17
+msgid "Amount already cancelled"
+msgstr ""
+
+#: templates/admin/html-order-cancel.php:21
+msgid "Cancel amount"
+msgstr ""
+
+#: templates/admin/html-order-cancel.php:34
+msgid "Cancel %s"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:22
+msgid "Amount already captured"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:28
+msgid "Remaining order total"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:34
+msgid "Capture amount"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:47
+msgid "Comment (optional):"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:58
+msgid "Shipping Provider"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:64
+msgid "Custom Provider"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:83
+msgid "Shipping Provider Name"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:94
+msgid "Shipping Tracking Number"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:105
+msgid "Shipping Tracking Url"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:115
+msgid "Shipping Date"
+msgstr ""
+
+#: templates/admin/html-order-capture.php:138
+#: templates/admin/html-order-capture.php:150
+msgid "Capture %s"
+msgstr ""
+
+#: templates/admin/html-order-claim-upload.php:13
+msgid "Invoice files"
+msgstr ""
+
+#: templates/admin/html-order-claim.php:13
+msgid "Is invoice disputed"
+msgstr ""
+
+#: templates/admin/html-order-invoice.php:19
+msgid "Amount already invoiced"
+msgstr ""
+
+#: templates/admin/html-order-invoice.php:28
+msgid "Amount of partial payment"
+msgstr ""
+
+#: templates/admin/metabox-shipping.php:30
+msgid "<a href=\"%1$s\" target=\"_blank\" title=\"%2$s\">%3$s</a>"
+msgstr ""
+
+#: templates/admin/metabox-shipping.php:32
+msgid "Click here to track your shipment"
+msgstr ""
+
+#: templates/admin/metabox-shipping.php:33
+msgid "Track"
+msgstr ""
+
+#: templates/admin/metabox-shipping.php:46
+msgid "Shipped on %s"
+msgstr ""
+
+#: templates/checkout/pending-confirm-page.php:10
+msgid "Waiting for an update. It might take several minutes..."
+msgstr ""
+
+#: templates/company-search/modal.php:16
+msgid "Please Confirm Your Company And Address."
+msgstr ""
+
+#: templates/company-search/modal.php:27
+msgid "Apply"
+msgstr ""
+
+#: templates/company-search/modal.php:32
+msgid "I did not find my company. Proceed with my entry."
+msgstr ""
+
+#: templates/company-search/modal.php:38
+msgid "Your Entry"
+msgstr ""
+
+#: templates/company-search/modal.php:44
+msgid "Company"
+msgstr ""
+
+#: templates/company-search/modal.php:48
+msgid "Address"
+msgstr ""
+
+#: templates/company-search/modal.php:60
+msgid "Original Address"
+msgstr ""
+
+#: templates/company-search/modal.php:84
+msgid "New selected address"
+msgstr ""
+
+#: templates/company-search/modal.php:98
+msgid "This will also apply to your shipping address*"
+msgstr ""
+
+#: templates/company-search/modal.php:106
+msgid "Confirm"
+msgstr ""
+
+#: templates/company-search/modal.php:112
+msgid "Back"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:374
+msgid "Configuration"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:388
+msgid "Upgrade finished."
+msgstr ""
+
+#: woocommerce-payever-gateway.php:391
+msgid "WooCommerce plugin must be active for the plugin <b>payever Payment Gateway for WooCommerce</b>. Kindly <a href=\"%1$s\" target=\"_new\">install & activate it</a>"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:476
+msgid "Shipped (partially) (%s)"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:490
+msgid "Refunded (partially) (%s)"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:504
+msgid "Cancelled (partially) (%s)"
+msgstr ""
+
+#: woocommerce-payever-gateway.php:531
+msgid "WooCommerce is inactive or missing."
+msgstr ""
+
+#: woocommerce-payever-gateway.php:535
+msgid "WooCommerce plugin is inactive or missing. Please install and active it."
+msgstr ""
+
+msgid "Billing address"
+msgstr ""
+
+msgid "Shipping address"
+msgstr ""
+
+msgid "Unpaid order cancelled - time limit reached."
+msgstr ""

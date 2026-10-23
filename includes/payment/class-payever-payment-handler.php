@@ -82,8 +82,8 @@ class Payever_Payment_Handler {
 			$this->get_checkout_helper()->add_payever_hidden_method( $payment_method );
 
 			$error = $this->get_helper()->is_santander( $payment_method )
-				? __( 'Unfortunately, the application was not successful. Please choose another payment option to pay for your order.', 'payever-payments-gateway' )
-				: __( 'The payment was not successful. Please try again or choose another payment option.', 'payever-payments-gateway' );
+				? __( 'Unfortunately, the application was not successful. Please choose another payment option to pay for your order.', 'payever-woocommerce-gateway' )
+				: __( 'The payment was not successful. Please try again or choose another payment option.', 'payever-woocommerce-gateway' );
 
 			$this->get_helper()->increase_order_stock( $order );
 

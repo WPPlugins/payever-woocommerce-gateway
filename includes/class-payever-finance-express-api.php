@@ -89,8 +89,8 @@ class Payever_Finance_Express_Api {
 				throw new InvalidArgumentException( '[QuoteCallback]: Shipping was not set.' );
 			}
 
-			$reference = isset( $_GET['reference'] ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
-			$cart_hash = isset( $_GET['hash'] ) ? sanitize_text_field( wp_unslash( $_GET['hash'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+			$reference = isset( $_GET['reference'] ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notice; the payment is fetched from the payever API by this reference.
+			$cart_hash = isset( $_GET['hash'] ) ? sanitize_text_field( wp_unslash( $_GET['hash'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notice; the payment is fetched from the payever API by this reference.
 
 			/** @var WC_Cart $cart */
 			$cart = $this->get_wp_wrapper()->get_transient( 'payever_cart_' . $cart_hash );
@@ -139,7 +139,7 @@ class Payever_Finance_Express_Api {
 	 * @throws Exception
 	 */
 	public function success( $dont_die = null ) {
-		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notice; the payment is fetched from the payever API by this reference.
 		$this->logger->info( sprintf( 'Hit finance-express/success for payment %s', esc_attr( $payment_id ) ) );
 
 		$payment = $this->get_api_payment_service()->retrieve( $payment_id );
@@ -154,7 +154,7 @@ class Payever_Finance_Express_Api {
 			$this->get_wp_wrapper()->wp_redirect(
 				add_query_arg(
 					array(
-						'payever_error' => __( 'The payment was not successful. Please try again or choose another payment option.', 'payever-payments-gateway' ),
+						'payever_error' => __( 'The payment was not successful. Please try again or choose another payment option.', 'payever-woocommerce-gateway' ),
 					),
 					$this->get_rejecting_url( $payment->getReference() )
 				)
@@ -185,10 +185,10 @@ class Payever_Finance_Express_Api {
 	 * @throws Exception
 	 */
 	public function cancel( $dont_die = null ) {
-		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notice; the payment is fetched from the payever API by this reference.
 		$this->logger->info( sprintf( 'Hit finance-express/cancel for payment %s', esc_attr( $payment_id ) ) );
 
-		$this->handle_failure( $payment_id, __( 'Payment has been cancelled.', 'payever-payments-gateway' ) );
+		$this->handle_failure( $payment_id, __( 'Payment has been cancelled.', 'payever-woocommerce-gateway' ) );
 		$dont_die || die();
 	}
 
@@ -199,10 +199,10 @@ class Payever_Finance_Express_Api {
 	 * @throws Exception
 	 */
 	public function failure( $dont_die = null ) {
-		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notice; the payment is fetched from the payever API by this reference.
 		$this->logger->info( sprintf( 'Hit finance-express/failure for payment %s', esc_attr( $payment_id ) ) );
 
-		$this->handle_failure( $payment_id, __( 'Payment has been refused.', 'payever-payments-gateway' ) );
+		$this->handle_failure( $payment_id, __( 'Payment has been refused.', 'payever-woocommerce-gateway' ) );
 		$dont_die || die();
 	}
 
@@ -213,7 +213,7 @@ class Payever_Finance_Express_Api {
 	 * @throws Exception
 	 */
 	public function notice() {
-		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$payment_id = ( isset( $_GET['reference'] ) ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notice; the payment is fetched from the payever API by this reference.
 		$raw_data   = wp_kses_post( sanitize_text_field( $this->get_wp_wrapper()->get_contents( 'php://input' ) ) ); // WPCS: input var ok, CSRF ok.
 		$this->logger->info( sprintf( 'Hit finance-express/notice for payment %s', esc_attr( $payment_id ) ) );
 		$this->logger->info( sprintf( 'Payload: %s', esc_attr( $raw_data ) ) );

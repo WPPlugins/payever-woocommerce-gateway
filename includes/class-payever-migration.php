@@ -245,7 +245,7 @@ class Payever_Migration {
 	 */
 	public static function migration_failed_notice() {
 		echo '<div id="notice" class="error"><p>';
-		echo esc_html__( 'Migration failed', 'payever-payments-gateway' );
+		echo esc_html__( 'Migration failed', 'payever-woocommerce-gateway' );
 		echo '</p></div>';
 	}
 

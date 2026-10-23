@@ -275,16 +275,15 @@ class Payever_Checkout_Helper {
 	 * @throws \Exception
 	 */
 	public function is_blocks_checkout_enabled() {
-		global $wpdb;
-
-		// Get contents of "checkout" page
-		$result = $wpdb->get_col( "SELECT post_content FROM wp_posts WHERE post_name = 'checkout';" );
-		if ( ! $result[0] ) {
+		// Get contents of the WooCommerce "checkout" page
+		$checkout_page_id = wc_get_page_id( 'checkout' );
+		$content          = $checkout_page_id > 0 ? get_post_field( 'post_content', $checkout_page_id ) : '';
+		if ( ! $content ) {
 			return false;
 		}
 
 		// Check for `[woocommerce_checkout]` shortcode
-		return false === strpos( $result[0], '[woocommerce_checkout]' );
+		return false === strpos( $content, '[woocommerce_checkout]' );
 	}
 
 	/**

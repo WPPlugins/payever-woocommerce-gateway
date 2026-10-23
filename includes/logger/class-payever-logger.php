@@ -15,7 +15,18 @@ if ( ! interface_exists( '\Psr\Log\LoggerInterface', true ) ) {
 class Payever_Logger implements LoggerInterface {
 	use Payever_WP_Wrapper_Trait;
 
-	const DEFAULT_LOG_LEVEL = 'debug';
+	const DEFAULT_LOG_LEVEL = 'info';
+
+	const REDACTED = '[redacted]';
+
+	const REDACTED_KEYS = array(
+		'externalid',
+		'token',
+		'access_token',
+		'refresh_token',
+		'client_secret',
+		'authorization',
+	);
 
 	private $source = 'payever';
 
@@ -32,8 +43,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::EMERGENCY,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -53,8 +64,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::ALERT,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -73,8 +84,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::CRITICAL,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -92,8 +103,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::ERROR,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -113,8 +124,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::WARNING,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -131,8 +142,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::NOTICE,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -151,8 +162,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::INFO,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -169,8 +180,8 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			WC_Log_Levels::DEBUG,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
 		);
 	}
 
@@ -190,8 +201,44 @@ class Payever_Logger implements LoggerInterface {
 
 		$this->get_wp_wrapper()->wc_get_logger()->log(
 			$level,
-			$message,
-			$context
+			$this->redact( $message ),
+			$this->redact( $context )
+		);
+	}
+
+	/**
+	 * Masks secrets (callback tokens, OAuth tokens, client secrets) so they never reach the log files
+	 *
+	 * @param mixed $value
+	 * @param string|int|null $key
+	 *
+	 * @return mixed
+	 */
+	private function redact( $value, $key = null ) {
+		if ( is_string( $key ) && in_array( strtolower( $key ), self::REDACTED_KEYS, true ) && is_scalar( $value ) ) {
+			return self::REDACTED;
+		}
+
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item_key => $item ) {
+				$value[ $item_key ] = $this->redact( $item, $item_key );
+			}
+
+			return $value;
+		}
+
+		if ( ! is_string( $value ) ) {
+			return $value;
+		}
+
+		return preg_replace(
+			array(
+				'/([?&](?:token|access_token|client_secret)=)[^&\s"\']+/i',
+				'/("(?:externalId|token|access_token|refresh_token|client_secret)"\s*:\s*")[^"]+/i',
+				'/(Bearer\s+)[A-Za-z0-9._~+\/=-]+/i',
+			),
+			'$1' . self::REDACTED,
+			$value
 		);
 	}
 

@@ -56,7 +56,7 @@ class Payever_Export_Manager {
 			if ( ! $this->is_products_sync_enabled() ) {
 				$this->errors[] = __(
 					'Synchronization must be enabled in order to export products',
-					'payever-payments-gateway'
+					'payever-woocommerce-gateway'
 				);
 				return false;
 			}

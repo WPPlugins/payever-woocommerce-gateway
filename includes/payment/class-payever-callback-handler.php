@@ -51,7 +51,7 @@ class Payever_Callback_Handler {
 	 */
 	public function append_errors_block( $block_content, $block, $instance = null ) {
 		if ( 'woocommerce/cart' === $block['blockName'] ) {
-			$message = ( isset( $_GET['payever_error'] ) ) ? sanitize_text_field( wp_unslash( $_GET['payever_error'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+			$message = ( isset( $_GET['payever_error'] ) ) ? sanitize_text_field( wp_unslash( $_GET['payever_error'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notification; validated by order hash token or fetched from the payever API.
 
 			if ( ! empty( $message ) ) {
 				$error_block = wc_get_template_html(
@@ -77,7 +77,7 @@ class Payever_Callback_Handler {
 	 * @codeCoverageIgnore
 	 */
 	public function show_errors() {
-		$message = ( isset( $_GET['payever_error'] ) ) ? sanitize_text_field( wp_unslash( $_GET['payever_error'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$message = ( isset( $_GET['payever_error'] ) ) ? sanitize_text_field( wp_unslash( $_GET['payever_error'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notification; validated by order hash token or fetched from the payever API.
 
 		if ( ! empty( $message ) && ( is_product() || is_cart() ) ) {
 			wc_get_template(
@@ -146,7 +146,7 @@ class Payever_Callback_Handler {
 	 * Success Callback
 	 */
 	private function success_callback() {
-		$payment_id = isset( $_GET['paymentId'] ) ? sanitize_text_field( wp_unslash( $_GET['paymentId'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$payment_id = isset( $_GET['paymentId'] ) ? sanitize_text_field( wp_unslash( $_GET['paymentId'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notification; validated by order hash token or fetched from the payever API.
 		$this->logger->info( 'Handling callback type: success. Payment ID: ' . $payment_id );
 
 		if ( empty( $payment_id ) ) {
@@ -200,7 +200,7 @@ class Payever_Callback_Handler {
 	 * Error callback handler.
 	 */
 	private function error_callback() {
-		$payment_id = isset( $_GET['paymentId'] ) ? sanitize_text_field( wp_unslash( $_GET['paymentId'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$payment_id = isset( $_GET['paymentId'] ) ? sanitize_text_field( wp_unslash( $_GET['paymentId'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notification; validated by order hash token or fetched from the payever API.
 		$this->logger->info( 'Handling callback type: error. Payment ID: ' . $payment_id );
 
 		$order_id = isset( WC()->session->order_awaiting_payment )
@@ -213,7 +213,7 @@ class Payever_Callback_Handler {
 			$order = $this->get_wp_wrapper()->wc_get_order( $order_id );
 			$order->update_status(
 				'cancelled',
-				__( 'Payment has been declined.', 'payever-payments-gateway' )
+				__( 'Payment has been declined.', 'payever-woocommerce-gateway' )
 			);
 
 			// Retrieve payment
@@ -228,7 +228,7 @@ class Payever_Callback_Handler {
 		}
 
 		$this->get_wp_wrapper()->wc_add_notice(
-			__( 'Payment has been declined', 'payever-payments-gateway' ),
+			__( 'Payment has been declined', 'payever-woocommerce-gateway' ),
 			'error'
 		);
 		$this->web_redirect( $this->get_wp_wrapper()->wc_get_cart_url() );
@@ -248,14 +248,14 @@ class Payever_Callback_Handler {
 			$order = $this->get_wp_wrapper()->wc_get_order( $order_id );
 			$order->update_status(
 				'cancelled',
-				__( 'Order has been cancelled by customer.', 'payever-payments-gateway' )
+				__( 'Order has been cancelled by customer.', 'payever-woocommerce-gateway' )
 			);
 
 			$this->logger->info( sprintf( 'Order %s was cancelled by customer', $order_id ) );
 		}
 
 		$this->get_wp_wrapper()->wc_add_notice(
-			__( 'Payment was canceled', 'payever-payments-gateway' ),
+			__( 'Payment was canceled', 'payever-woocommerce-gateway' ),
 			'error'
 		);
 
@@ -268,8 +268,8 @@ class Payever_Callback_Handler {
 	 * Handles the finish callback type and redirects accordingly.
 	 */
 	private function finish_callback() {
-		$order_id = isset( $_GET['reference'] ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : 0; // WPCS: input var ok, CSRF ok.
-		$token    = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : ''; // WPCS: input var ok, CSRF ok.
+		$order_id = isset( $_GET['reference'] ) ? sanitize_text_field( wp_unslash( $_GET['reference'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notification; validated by order hash token or fetched from the payever API.
+		$token    = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notification; validated by order hash token or fetched from the payever API.
 
 		$this->logger->info( 'Handling callback type: finish. Reference: ' . $order_id );
 		if ( $this->get_helper()->get_hash( $order_id ) !== $token ) {

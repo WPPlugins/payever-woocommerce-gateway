@@ -178,7 +178,7 @@ class Payever_Outward_Actions {
 			return $sql;
 		}
 
-		$this->get_logger()->debug( __( 'Handling woocommerce_update_product_stock_query event', 'payever-payments-gateway' ) );
+		$this->get_logger()->debug( __( 'Handling woocommerce_update_product_stock_query event', 'payever-woocommerce-gateway' ) );
 
 		$product = $this->get_wp_wrapper()->wc_get_product( $product_id_with_stock );
 		$diff    = $product->get_stock_quantity() - $new_stock;
@@ -285,7 +285,7 @@ class Payever_Outward_Actions {
 			return false;
 		}
 		/* translators: %s: event name */
-		$this->get_logger()->debug( sprintf( __( 'Handling %s event', 'payever-payments-gateway' ), $is_new_product ? 'woocommerce_new_product' : 'woocommerce_update_product' ) );
+		$this->get_logger()->debug( sprintf( __( 'Handling %s event', 'payever-woocommerce-gateway' ), $is_new_product ? 'woocommerce_new_product' : 'woocommerce_update_product' ) );
 
 		$product = ( ! is_null( $product ) ) ? $product : $this->get_wp_wrapper()->wc_get_product( $product_id );
 		if ( in_array( $product->get_type(), array( 'simple', 'external', 'variable', 'downloadable', 'virtual' ) ) ) {
@@ -314,13 +314,13 @@ class Payever_Outward_Actions {
 	}
 
 	private function is_atributes_saved() {
-		return ! empty( $_POST['product_type'] ) && ! empty( $_POST['action'] ) && // WPCS: input var ok, CSRF ok.
-			'variable' === sanitize_text_field( wp_unslash( $_POST['product_type'] ) ) && // WPCS: input var ok, CSRF ok.
-			'woocommerce_save_attributes' === sanitize_text_field( wp_unslash( $_POST['action'] ) ); // WPCS: input var ok, CSRF ok.
+		return ! empty( $_POST['product_type'] ) && ! empty( $_POST['action'] ) && // phpcs:ignore WordPress.Security.NonceVerification.Missing -- runs inside WooCommerce AJAX handlers, which verify their own nonce.
+			'variable' === sanitize_text_field( wp_unslash( $_POST['product_type'] ) ) && // phpcs:ignore WordPress.Security.NonceVerification.Missing -- runs inside WooCommerce AJAX handlers, which verify their own nonce.
+			'woocommerce_save_attributes' === sanitize_text_field( wp_unslash( $_POST['action'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- runs inside WooCommerce AJAX handlers, which verify their own nonce.
 	}
 
 	private function is_link_variations_action() {
-		return ! empty( $_POST['action'] ) && 'woocommerce_link_all_variations' === sanitize_text_field( wp_unslash( $_POST['action'] ) ); // WPCS: input var ok, CSRF ok.
+		return ! empty( $_POST['action'] ) && 'woocommerce_link_all_variations' === sanitize_text_field( wp_unslash( $_POST['action'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- runs inside WooCommerce AJAX handlers, which verify their own nonce.
 	}
 
 	/**

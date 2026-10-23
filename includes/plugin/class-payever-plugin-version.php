@@ -52,8 +52,8 @@ class Payever_Plugin_Version {
 			$this->set_api_wrapper( $api_wrapper );
 		}
 
-		$page = isset( $_REQUEST['page'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) : null; // WPCS: input var ok, CSRF ok.
-		$tab = isset( $_REQUEST['tab'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['tab'] ) ) : null; // WPCS: input var ok, CSRF ok.
+		$page = isset( $_REQUEST['page'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin page.
+		$tab = isset( $_REQUEST['tab'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['tab'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin page.
 
 		if ( 'wc-settings' === $page && 'payever_settings' === $tab ) {
 			$this->get_wp_wrapper()->add_action( 'init', array( $this, 'check_plugin_version' ), 5 );
@@ -102,7 +102,7 @@ class Payever_Plugin_Version {
 		echo wp_kses(
 			sprintf(
 				/* translators: %s: update ling */
-				__( 'There is a new version of <b>payever - WooCommerce Gateway</b> available. <a href="%s">Update now</a>, please!', 'payever-payments-gateway' ),
+				__( 'There is a new version of <b>payever Checkout - Composable Payment Gateway</b> available. <a href="%s">Update now</a>, please!', 'payever-woocommerce-gateway' ),
 				esc_url( admin_url( 'plugins.php' ) )
 			),
 			array(

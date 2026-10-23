@@ -119,7 +119,7 @@ class Payever_Hooks {
 		global $wp;
 
 		$order_id  = isset( $wp->query_vars['order-received'] ) ? $wp->query_vars['order-received'] : null;
-		$order_key = empty( $_GET['key'] ) ? '' : sanitize_text_field( wp_unslash( $_GET['key'] ) ); // WPCS: input var ok, CSRF ok.
+		$order_key = empty( $_GET['key'] ) ? '' : sanitize_text_field( wp_unslash( $_GET['key'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- order key from the WooCommerce order-received URL, checked against the order.
 
 		if ( absint( $order_id ) > 0 ) {
 			$order = wc_get_order( $order_id );

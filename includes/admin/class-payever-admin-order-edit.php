@@ -77,18 +77,18 @@ class Payever_Admin_Order_Edit {
 			?>
 			<?php if ( $this->is_cancel_action_allowed( $order, true ) ) : ?>
 				<th class="payever-item-head-cancel">
-					<?php esc_html_e( 'Cancelled', 'payever-payments-gateway' ); ?>
+					<?php esc_html_e( 'Cancelled', 'payever-woocommerce-gateway' ); ?>
 				</th>
 				<th class="payever-item-head-cancel-qty">
-					<?php esc_html_e( 'Qty to Cancel', 'payever-payments-gateway' ); ?>
+					<?php esc_html_e( 'Qty to Cancel', 'payever-woocommerce-gateway' ); ?>
 				</th>
 			<?php endif; ?>
 			<?php if ( $this->is_shipping_action_allowed( $order, true ) ) : ?>
 				<th class="payever-item-head-capture">
-					<?php esc_html_e( 'Captured', 'payever-payments-gateway' ); ?>
+					<?php esc_html_e( 'Captured', 'payever-woocommerce-gateway' ); ?>
 				</th>
 				<th class="payever-item-head-capture-qty">
-					<?php esc_html_e( 'Qty to Capture', 'payever-payments-gateway' ); ?>
+					<?php esc_html_e( 'Qty to Capture', 'payever-woocommerce-gateway' ); ?>
 				</th>
 			<?php endif; ?>
 			<?php
@@ -215,8 +215,8 @@ class Payever_Admin_Order_Edit {
 		$totals = $this->get_order_total_model()->get_totals( $order );
 		?>
 		<?php if ( $this->is_shipping_action_allowed( $order ) ) : ?>
-			<button type="button" class="button wc-payever-capture-button" title="<?php esc_html_e( 'Capture', 'payever-payments-gateway' ); ?>">
-				<?php esc_html_e( 'Capture', 'payever-payments-gateway' ); ?>
+			<button type="button" class="button wc-payever-capture-button" title="<?php esc_html_e( 'Capture', 'payever-woocommerce-gateway' ); ?>">
+				<?php esc_html_e( 'Capture', 'payever-woocommerce-gateway' ); ?>
 			</button>
 			<?php
 			wc_get_template(
@@ -236,8 +236,8 @@ class Payever_Admin_Order_Edit {
 			?>
 		<?php endif; ?>
 		<?php if ( $this->is_cancel_action_allowed( $order ) ) : ?>
-			<button type="button" class="button wc-payever-cancel-button" title="<?php esc_html_e( 'Cancel', 'payever-payments-gateway' ); ?>">
-				<?php esc_html_e( 'Cancel', 'payever-payments-gateway' ); ?>
+			<button type="button" class="button wc-payever-cancel-button" title="<?php esc_html_e( 'Cancel', 'payever-woocommerce-gateway' ); ?>">
+				<?php esc_html_e( 'Cancel', 'payever-woocommerce-gateway' ); ?>
 			</button>
 			<?php
 			wc_get_template(
@@ -253,8 +253,8 @@ class Payever_Admin_Order_Edit {
 			?>
 		<?php endif; ?>
 		<?php if ( $this->is_claim_upload_action_allowed( $order ) ) : ?>
-			<button type="button" class="button wc-payever-claim-upload-button" title="<?php esc_html_e( 'Claim upload', 'payever-payments-gateway' ); ?>">
-				<?php esc_html_e( 'Claim upload', 'payever-payments-gateway' ); ?>
+			<button type="button" class="button wc-payever-claim-upload-button" title="<?php esc_html_e( 'Claim upload', 'payever-woocommerce-gateway' ); ?>">
+				<?php esc_html_e( 'Claim upload', 'payever-woocommerce-gateway' ); ?>
 			</button>
 			<?php
 			wc_get_template(
@@ -269,8 +269,8 @@ class Payever_Admin_Order_Edit {
 			?>
 		<?php endif; ?>
 		<?php if ( $this->is_claim_action_allowed( $order ) ) : ?>
-			<button type="button" class="button wc-payever-claim-button" title="<?php esc_html_e( 'Claim', 'payever-payments-gateway' ); ?>">
-				<?php esc_html_e( 'Claim', 'payever-payments-gateway' ); ?>
+			<button type="button" class="button wc-payever-claim-button" title="<?php esc_html_e( 'Claim', 'payever-woocommerce-gateway' ); ?>">
+				<?php esc_html_e( 'Claim', 'payever-woocommerce-gateway' ); ?>
 			</button>
 			<?php
 			wc_get_template(
@@ -285,8 +285,8 @@ class Payever_Admin_Order_Edit {
 			?>
 		<?php endif; ?>
 		<?php if ( $this->is_settle_action_allowed( $order ) ) : ?>
-			<button type="button" class="button wc-payever-settle-button" title="<?php esc_html_e( 'Settle', 'payever-payments-gateway' ); ?>">
-				<?php esc_html_e( 'Settle', 'payever-payments-gateway' ); ?>
+			<button type="button" class="button wc-payever-settle-button" title="<?php esc_html_e( 'Settle', 'payever-woocommerce-gateway' ); ?>">
+				<?php esc_html_e( 'Settle', 'payever-woocommerce-gateway' ); ?>
 			</button>
 			<?php
 			wc_get_template(
@@ -302,8 +302,8 @@ class Payever_Admin_Order_Edit {
 		<?php endif; ?>
 
 		<?php if ( $this->is_invoice_action_allowed( $order ) ) : ?>
-			<button type="button" class="button wc-payever-invoice-button" title="<?php esc_html_e( 'Register part payment', 'payever-payments-gateway' ); ?>">
-				<?php esc_html_e( 'Register part payment', 'payever-payments-gateway' ); ?>
+			<button type="button" class="button wc-payever-invoice-button" title="<?php esc_html_e( 'Register part payment', 'payever-woocommerce-gateway' ); ?>">
+				<?php esc_html_e( 'Register part payment', 'payever-woocommerce-gateway' ); ?>
 			</button>
 			<?php
 			wc_get_template(
@@ -343,7 +343,7 @@ class Payever_Admin_Order_Edit {
 		if ( $totals['captured'] > 0.0 ) {
 			?>
 			<tr>
-				<td class="label"><?php esc_html_e( 'Total Captured:', 'payever-payments-gateway' ); ?></td>
+				<td class="label"><?php esc_html_e( 'Total Captured:', 'payever-woocommerce-gateway' ); ?></td>
 				<td></td>
 				<td class="total">
 					<?php echo wp_kses( wc_price( $totals['captured'], array( 'currency' => $order->get_currency() ) ), $allowed_tags );// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -355,7 +355,7 @@ class Payever_Admin_Order_Edit {
 		if ( $totals['cancelled'] > 0.0 ) {
 			?>
 			<tr>
-				<td class="label"><?php esc_html_e( 'Total Cancelled:', 'payever-payments-gateway' ); ?></td>
+				<td class="label"><?php esc_html_e( 'Total Cancelled:', 'payever-woocommerce-gateway' ); ?></td>
 				<td></td>
 				<td class="total">
 					<?php echo wp_kses( wc_price( $totals['cancelled'], array( 'currency' => $order->get_currency() ) ), $allowed_tags ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

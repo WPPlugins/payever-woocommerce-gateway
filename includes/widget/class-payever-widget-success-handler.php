@@ -132,7 +132,7 @@ class Payever_Widget_Success_Handler {
 			$order_amount += floatval( $payment_fee ? $payment_fee->get_total() : 0 );
 			if ( floatval( $order_amount ) !== floatval( $payment->getTotal() ) ) {
 				/* translators: %s: amount */
-				$message = sprintf( __( 'The amount really paid (%1$s) is not equal to the product amount (%2$s).', 'payever-payments-gateway' ), $payment->getTotal(), $order_amount );
+				$message = sprintf( __( 'The amount really paid (%1$s) is not equal to the product amount (%2$s).', 'payever-woocommerce-gateway' ), $payment->getTotal(), $order_amount );
 				throw new \UnexpectedValueException( esc_html( $message ) );
 			}
 
@@ -234,7 +234,7 @@ class Payever_Widget_Success_Handler {
 			$payment->getReference()
 		);
 		if ( $cart_hash !== $reference ) {
-			throw new \UnexpectedValueException( esc_html__( 'Invalid cart hash validation', 'payever-payments-gateway' ) );
+			throw new \UnexpectedValueException( esc_html__( 'Invalid cart hash validation', 'payever-woocommerce-gateway' ) );
 		}
 
 		$items = WC()->cart->get_cart();

@@ -63,7 +63,7 @@ class Payever_Api_Claim_Service {
 			sprintf(
 			/* translators: %s: Order note */
 				'<p style="color: green;">%s</p>',
-				__( 'The claim was successfully processed.', 'payever-payments-gateway' )
+				__( 'The claim was successfully processed.', 'payever-woocommerce-gateway' )
 			)
 		);
 	}
@@ -97,7 +97,7 @@ class Payever_Api_Claim_Service {
 			sprintf(
 				/* translators: %s: Order note */
 				'<p style="color: green;">%s</p>',
-				__( 'The claim invoice was successfully uploaded.', 'payever-payments-gateway' )
+				__( 'The claim invoice was successfully uploaded.', 'payever-woocommerce-gateway' )
 			)
 		);
 	}

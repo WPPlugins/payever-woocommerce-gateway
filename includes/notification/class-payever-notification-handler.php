@@ -139,7 +139,7 @@ class Payever_Notification_Handler implements NotificationHandlerInterface {
 			}
 
 			$notificationResult
-				->addMessage( __( 'Order status has been updated', 'payever-payments-gateway' ) )
+				->addMessage( __( 'Order status has been updated', 'payever-woocommerce-gateway' ) )
 				->setOrderId( $order_id )
 				->setPreviousOrderStatus( $order_status )
 				->setCurrentOrderStatus( $this->get_wp_wrapper()->wc_get_order( $order )->get_status() );

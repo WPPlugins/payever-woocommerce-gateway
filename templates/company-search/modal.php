@@ -50,7 +50,7 @@ defined( 'ABSPATH' ) || exit;
 							</li>
 						</ul>
 					</div>
-					<img class="payever-icon" loading="lazy" alt="" src="<?php echo PAYEVER_PLUGIN_URL . '/assets/images/pevrpayeverintegration/payever.svg'; ?>" />
+					<img class="payever-icon" loading="lazy" alt="" src="<?php echo esc_url( PAYEVER_PLUGIN_URL . '/assets/images/pevrpayeverintegration/payever.svg' ); ?>" />
 				</div>
 			</div>
 
@@ -113,7 +113,7 @@ defined( 'ABSPATH' ) || exit;
 								</span>
 							</div>
 						</button>
-						<img class="payever-icon" loading="lazy" alt="" src="<?php echo PAYEVER_PLUGIN_URL . '/assets/images/pevrpayeverintegration/payever.svg'; ?>" />
+						<img class="payever-icon" loading="lazy" alt="" src="<?php echo esc_url( PAYEVER_PLUGIN_URL . '/assets/images/pevrpayeverintegration/payever.svg' ); ?>" />
 					</div>
 				</div>
 			</div>

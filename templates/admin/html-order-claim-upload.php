@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 		<div class="wc-order-row">
 			<span class="label">
 				<label for="claim_upload_files">
-					<?php esc_html_e( 'Invoice files', 'payever-payments-gateway' ); ?>:
+					<?php esc_html_e( 'Invoice files', 'payever-woocommerce-gateway' ); ?>:
 				</label>
 			</span>
 			<span class="total">
@@ -22,10 +22,10 @@ defined( 'ABSPATH' ) || exit;
 	<div class="claim-upload-actions">
 		<span id="claim-upload-spinner" class="spinner" style="float:none;"></span>
 		<button type="button" id="payever-claim-upload-action" class="button button-primary" data-order-id="<?php echo esc_attr( $order_id ); ?>" disabled="disabled">
-			<?php esc_html_e( 'Claim upload', 'payever-payments-gateway' ); ?>
+			<?php esc_html_e( 'Claim upload', 'payever-woocommerce-gateway' ); ?>
 		</button>
 		<button type="button" class="button cancel-action">
-			<?php esc_html_e( 'Cancel', 'payever-payments-gateway' ); ?>
+			<?php esc_html_e( 'Cancel', 'payever-woocommerce-gateway' ); ?>
 		</button>
 		<div class="clear"></div>
 	</div>
