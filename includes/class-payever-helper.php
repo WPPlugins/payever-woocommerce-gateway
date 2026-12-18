@@ -32,6 +32,8 @@ class Payever_Helper {
 
 	const LOG_FILE_SOURCE = 'payever-plugin';
 
+	const HASH_PREFIX_FINISH_TOKEN = 'payever-finish-token';
+
 	// Shared public payever demo sandbox account, used by the "Set up sandbox API Keys" button
 	const SANDBOX_CLIENT_ID     = '2746_6abnuat5q10kswsk4ckk4ssokw4kgk8wow08sg0c8csggk4o00';
 	const SANDBOX_CLIENT_SECRET = '2fjpkglmyeckg008oowckco4gscc4og4s0kogskk48k8o8wgsc';
@@ -41,6 +43,7 @@ class Payever_Helper {
 	const SANTANDER_PREFIX           = 'santander_';
 
 	const DEFAULT_SHIPPED_STATUS     = 'wc-completed';
+	const SHIPPED_STATUS_NEVER       = 'never';
 	const PARTIAL_SHIPPED_STATUS     = 'wc-partial_shipped';
 	const PARTIAL_REFUNDED_STATUS     = 'wc-partial_refunded';
 	const PARTIAL_CANCELLED_STATUS     = 'wc-partial_cancelled';
@@ -71,11 +74,11 @@ class Payever_Helper {
 	const PAYEVER_DISPLAY_TITLE                      = 'payever_display_payment_name';
 	const PAYEVER_DISPLAY_ICON                       = 'payever_display_payment_icon';
 	const PAYEVER_DISPLAY_DESCRIPTION                = 'payever_display_payment_description';
-	const PAYEVER_SHIPPED_STATUS                     = 'payever_shipped_status';
 	const PAYEVER_LANGUAGES                          = 'payever_languages';
 	const PAYEVER_REDIRECT_MODE                      = 'payever_redirect_to_payever';
 	const PAYEVER_LOG_LEVEL                          = 'payever_log_level';
 	const PAYEVER_LOG_DIAGNOSTIC                     = 'payever_log_diagnostic';
+	const PAYEVER_LOCK_TYPE                          = 'payever_lock_type';
 	const PAYEVER_APM_SECRET_SANDBOX                 = 'payever_apm_secret_sandbox';
 	const PAYEVER_APM_SECRET_LIVE                    = 'payever_apm_secret_live';
 	const PAYEVER_ACTIVE_PAYMENTS                    = 'woocommerce_payever_active_payments';
@@ -102,6 +105,9 @@ class Payever_Helper {
 	const PAYEVER_ALLOW_IFRAME = true;
 	const WIDGET_THEME_DARK  = 'dark';
 	const WIDGET_THEME_LIGHT = 'light';
+
+	const LOCK_TYPE_FILE  = 'file';
+	const LOCK_TYPE_MYSQL = 'mysql';
 
 	private static $instance;
 
@@ -137,7 +143,6 @@ class Payever_Helper {
 			self::PAYEVER_DISPLAY_TITLE            => $this->get_wp_wrapper()->get_option( self::PAYEVER_DISPLAY_TITLE ),
 			self::PAYEVER_DISPLAY_ICON             => $this->get_wp_wrapper()->get_option( self::PAYEVER_DISPLAY_ICON ),
 			self::PAYEVER_DISPLAY_DESCRIPTION      => $this->get_wp_wrapper()->get_option( self::PAYEVER_DISPLAY_DESCRIPTION ),
-			self::PAYEVER_SHIPPED_STATUS           => $this->get_wp_wrapper()->get_option( self::PAYEVER_SHIPPED_STATUS ),
 			self::PAYEVER_LANGUAGES                => $this->get_wp_wrapper()->get_option( self::PAYEVER_LANGUAGES ),
 			self::PAYEVER_REDIRECT_MODE            => $this->get_wp_wrapper()->get_option( self::PAYEVER_REDIRECT_MODE ),
 			self::PAYEVER_LOG_LEVEL                => $this->get_wp_wrapper()->get_option( self::PAYEVER_LOG_LEVEL ),
@@ -344,22 +349,42 @@ class Payever_Helper {
 	}
 
 	/**
-	 * Get Transition Shipped Status.
+	 * Get Transition Shipped Status. Empty string if the gateway is set to "Never" trigger the
+	 * shipping goods action on order status change.
+	 *
+	 * @param WC_Order $order
 	 *
 	 * @return string
 	 */
-	public function get_transition_shipping_status() {
-		return str_replace( 'wc-', '', $this->get_shipping_status() );
+	public function get_transition_shipping_status( WC_Order $order ) {
+		$status = $this->get_shipping_status( $order );
+
+		return $status ? str_replace( 'wc-', '', $status ) : '';
 	}
 
 	/**
-	 * Shipped Order Status
+	 * Shipped Order Status. Configured per payment method (gateway "Order Status for Shipping
+	 * Goods Action" setting), falling back to DEFAULT_SHIPPED_STATUS if the gateway has no
+	 * explicit value. Returns an empty string when the gateway is explicitly set to "Never"
+	 * (SHIPPED_STATUS_NEVER), so callers fall back to their own default status mapping instead
+	 * of forcing a status.
 	 *
-	 * @return bool|mixed|string
+	 * @param WC_Order $order
+	 *
+	 * @return string
 	 */
-	public function get_shipping_status() {
-		return $this->get_wp_wrapper()->get_option( Payever_Helper::PAYEVER_SHIPPED_STATUS ) ?:
-			Payever_Helper::DEFAULT_SHIPPED_STATUS;
+	public function get_shipping_status( WC_Order $order ) {
+		$settings = $this->get_wp_wrapper()->get_option( 'woocommerce_' . $order->get_payment_method() . '_settings', array() );
+
+		if ( ! is_array( $settings ) || empty( $settings['shipped_status'] ) ) {
+			return Payever_Helper::DEFAULT_SHIPPED_STATUS;
+		}
+
+		if ( Payever_Helper::SHIPPED_STATUS_NEVER === $settings['shipped_status'] ) {
+			return '';
+		}
+
+		return $settings['shipped_status'];
 	}
 
 	/**
@@ -619,6 +644,8 @@ class Payever_Helper {
 	}
 
 	/**
+	 * Notification signature hash.
+	 *
 	 * @param string|int $key
 	 *
 	 * @return false|string
@@ -628,6 +655,25 @@ class Payever_Helper {
 		$client_config = Payever_Api::get_instance()->get_plugins_api_client()->getConfiguration();
 
 		return hash_hmac( 'sha256', $client_config->getClientId() . $key, $client_config->getClientSecret() );
+	}
+
+	/**
+	 * Token for the frontend finish URL.
+	 *
+	 * The prefix is placed before the client id, so the token can never match a notification
+	 * signature (get_hash): there the message always starts with the client id, and the caller
+	 * only controls what follows it (the payment id from the notification body).
+	 *
+	 * @param string|int $order_id
+	 *
+	 * @return string
+	 * @throws Exception
+	 */
+	public function get_finish_token( $order_id ) {
+		$client_config = Payever_Api::get_instance()->get_plugins_api_client()->getConfiguration();
+		$message = self::HASH_PREFIX_FINISH_TOKEN . '|' . $client_config->getClientId() . $order_id;
+
+		return hash_hmac( 'sha256', $message, $client_config->getClientSecret() );
 	}
 
 	/**

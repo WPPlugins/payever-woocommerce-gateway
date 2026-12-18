@@ -91,9 +91,9 @@ class Payever_Notification_Processor extends NotificationRequestProcessor {
 	public function validate_signature( $payment_id, $signature ) {
 		$signature_hash = $this->get_helper()->get_hash( $payment_id );
 
-		$this->logger->debug( sprintf( 'Validating signature %s %s', $signature, $signature_hash ) );
+		$this->logger->debug( sprintf( 'Validating notification signature for payment %s', $payment_id ) );
 
-		if ( $signature === $signature_hash ) {
+		if ( is_string( $signature ) && hash_equals( $signature_hash, $signature ) ) {
 			$this->is_valid_signature = true;
 		}
 

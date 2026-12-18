@@ -39,7 +39,7 @@ class Payever_Order_Total {
 		}
 
 		// Refund for Allianz payment available without capture
-		$isAllianz = strpos( $order->payment_method, 'allianz' ) !== false;
+		$isAllianz = strpos( (string) $order->get_payment_method(), 'allianz' ) !== false;
 
 		return array(
 			'cancelled'         => $cancelled,

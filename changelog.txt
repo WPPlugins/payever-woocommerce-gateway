@@ -1,10 +1,17 @@
 == Changelog ==
 
+= 4.10.0 =
+* Security fixes: finance express payment validation improvements
+
+= 4.9.1 =
+* Security fixes: callback signature improvements
+
 = 4.9.0 =
 * Security fixes: admin actions require shop manager capability and nonce, product image import only accepts verified images
 * Security fixes: hardened logging (info level by default, non-guessable log file names) and token-based endpoints
 * Text domain changed to payever-woocommerce-gateway
 * WordPress coding standards and Plugin Check fixes
+* WordPress 7.2 and WooCommerce 11.3 tested
 
 = 4.8.2 =
 * Added fix for payment description

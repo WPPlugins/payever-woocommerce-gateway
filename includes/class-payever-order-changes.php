@@ -81,7 +81,7 @@ class Payever_Order_Changes {
 			return true;
 		}
 
-		if ( $status_action === $this->get_helper()->get_transition_shipping_status() &&
+		if ( $status_action === $this->get_helper()->get_transition_shipping_status( $order ) &&
 			$this->get_api_shipping_goods_service()->is_capture_allowed( $order, $totals['available_capture'] )
 		) {
 			// Capture by items or by amount

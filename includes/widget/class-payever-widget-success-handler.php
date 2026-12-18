@@ -7,6 +7,9 @@ use Payever\Sdk\Payments\Http\MessageEntity\AddressEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\RetrievePaymentResultEntity;
 use Psr\Log\LoggerInterface;
 
+/**
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ */
 class Payever_Widget_Success_Handler {
 	use Payever_WP_Wrapper_Trait;
 	use Payever_Api_Wrapper_Trait;
@@ -15,6 +18,11 @@ class Payever_Widget_Success_Handler {
 	use Payever_Helper_Trait;
 
 	const LOCK_WAIT_SECONDS = 30;
+
+	/**
+	 * Rounding slack allowed between the amount paid and the amount expected.
+	 */
+	const AMOUNT_TOLERANCE_CENTS = 1;
 
 	/**
 	 * @var LockInterface
@@ -30,6 +38,11 @@ class Payever_Widget_Success_Handler {
 	 * @var Payever_Payment_Handler
 	 */
 	private $payment_handler;
+
+	/**
+	 * @var Payever_Widget_Cart_Snapshot|null
+	 */
+	private $cart_snapshot;
 
 	public function __construct() {
 		$this->locker          = $this->get_api_wrapper()->get_locker();
@@ -66,7 +79,16 @@ class Payever_Widget_Success_Handler {
 		}
 
 		if ( ! $order ) {
-			$order = $this->create_order( $payment );
+			try {
+				$order = $this->create_order( $payment );
+			} catch ( \UnexpectedValueException $exception ) {
+				$this->logger->critical(
+					sprintf( 'Finance express order rejected for payment %s: %s', $payment_id, $exception->getMessage() )
+				);
+				$this->locker->releaseLock( $payment_id );
+
+				throw $exception;
+			}
 			$this->logger->info( sprintf( 'Generated order %s', $order->get_id() ) );
 		}
 
@@ -91,14 +113,11 @@ class Payever_Widget_Success_Handler {
 	 *
 	 * @return WC_Order The created order.
 	 *
-	 * @throws UnexpectedValueException If the amount paid is not equal to the product amount.
+	 * @throws UnexpectedValueException If the payment does not match what the widget was rendered for.
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	private function create_order( RetrievePaymentResultEntity $payment ) {
-		$widget_cart     = array();
-		$clear_cart      = false;
-		$reference       = $payment->getReference();
 		$shipping_option = $payment->getShippingOption();
 
 		// create shipping object
@@ -116,31 +135,14 @@ class Payever_Widget_Success_Handler {
 			$payment_fee->set_total( $payment->getPaymentFee() );
 		}
 
-		if ( false !== strpos( $reference, Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX ) ) {
-			$widget_cart = $this->build_widget_cart( $payment );
-			$clear_cart  = true;
-		}
-		if ( false !== strpos( $reference, Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX ) ) {
-			$reference = str_replace(
-				Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX,
-				'',
-				$reference
-			);
-			$product       = wc_get_product( $reference );
-			$product_price = ( is_a( $product, WC_Product::class ) ) ? wc_get_price_including_tax( $product ) : 0;
-			$order_amount = floatval( $product_price ) + floatval( $shipping ? $shipping->get_total() : 0 );
-			$order_amount += floatval( $payment_fee ? $payment_fee->get_total() : 0 );
-			if ( floatval( $order_amount ) !== floatval( $payment->getTotal() ) ) {
-				/* translators: %s: amount */
-				$message = sprintf( __( 'The amount really paid (%1$s) is not equal to the product amount (%2$s).', 'payever-woocommerce-gateway' ), $payment->getTotal(), $order_amount );
-				throw new \UnexpectedValueException( esc_html( $message ) );
-			}
+		$extra_amount = floatval( $shipping_option ? $shipping_option->getPrice() : 0 ) +
+			floatval( $payment->getPaymentFee() );
 
-			$widget_cart[] = array(
-				'product'  => $product,
-				'quantity' => 1,
-			);
-		}
+		$reference  = (string) $payment->getReference();
+		$clear_cart = $this->is_cart_reference( $reference );
+
+		// Throws before anything is written if the payment does not match the widget.
+		$widget_cart = $this->resolve_widget_cart( $payment, $extra_amount );
 
 		/** @var AddressEntity $payment_address */
 		$payment_address = $payment->getAddress();
@@ -181,7 +183,7 @@ class Payever_Widget_Success_Handler {
 
 		$order->calculate_totals();
 
-		if ( $clear_cart ) {
+		if ( $clear_cart && WC()->cart ) {
 			WC()->cart->empty_cart();
 		}
 
@@ -208,45 +210,159 @@ class Payever_Widget_Success_Handler {
 	}
 
 	/**
-	 * @param $payment
+	 * Returns the order lines for the payment, after checking that the amount really paid matches
+	 * what the widget was rendered for. Nothing the payment reports about its own items is trusted:
+	 * the widget's amount, cart and reference come from HTML the buyer can edit.
 	 *
-	 * @return array
+	 * @param RetrievePaymentResultEntity $payment
+	 * @param float $extra_amount Shipping and payment fee, as charged by payever.
+	 *
+	 * @return array List of [ 'product' => WC_Product, 'quantity' => int ].
+	 *
+	 * @throws UnexpectedValueException If the payment does not match.
 	 */
-	private function build_widget_cart( $payment ) {
-		$widget_cart   = array();
-		$payment_items = $payment->getItems();
-		if ( ! empty( $payment_items && count( $payment_items ) ) ) {
-			foreach ( $payment_items as $item ) {
-				$product       = wc_get_product( $item->getIdentifier() );
-				$widget_cart[] = array(
-					'product'  => $product,
-					'quantity' => intval( $item->getQuantity() ),
+	private function resolve_widget_cart( $payment, $extra_amount ) {
+		$reference = (string) $payment->getReference();
+
+		$cart_hash = Payever_Widget_Purchase_Unit::parse_reference( $reference, Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX );
+		if ( null !== $cart_hash ) {
+			$snapshot = $this->get_cart_snapshot()->get( $cart_hash );
+			if ( ! $snapshot ) {
+				throw new \UnexpectedValueException(
+					esc_html__( 'Invalid cart hash validation', 'payever-woocommerce-gateway' )
 				);
 			}
 
-			return $widget_cart;
+			$this->assert_paid_total(
+				$payment,
+				floatval( $snapshot['amount'] ) + floatval( $extra_amount ),
+				$snapshot['currency'],
+				/* translators: 1: amount paid, 2: cart amount */
+				__( 'The amount really paid (%1$s) is not equal to the cart amount (%2$s).', 'payever-woocommerce-gateway' )
+			);
+
+			return $this->build_widget_cart( $snapshot['items'] );
 		}
 
-		$cart_hash = WC()->cart->get_cart_hash();
-		$reference = str_replace(
-			Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX,
-			'',
-			$payment->getReference()
+		$product_id = Payever_Widget_Purchase_Unit::parse_reference( $reference, Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX );
+		if ( null !== $product_id ) {
+			$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
+			if ( ! is_a( $product, WC_Product::class ) ) {
+				throw new \UnexpectedValueException(
+					esc_html__( 'The product of this payment was not found.', 'payever-woocommerce-gateway' )
+				);
+			}
+
+			$this->assert_paid_total(
+				$payment,
+				floatval( $this->get_wp_wrapper()->wc_get_price_including_tax( $product ) ) + floatval( $extra_amount ),
+				$this->get_wp_wrapper()->get_woocommerce_currency(),
+				/* translators: 1: amount paid, 2: product amount */
+				__( 'The amount really paid (%1$s) is not equal to the product amount (%2$s).', 'payever-woocommerce-gateway' )
+			);
+
+			return array(
+				array(
+					'product'  => $product,
+					'quantity' => 1,
+				),
+			);
+		}
+
+		throw new \UnexpectedValueException(
+			esc_html__( 'Unknown finance express payment reference.', 'payever-woocommerce-gateway' )
 		);
-		if ( $cart_hash !== $reference ) {
-			throw new \UnexpectedValueException( esc_html__( 'Invalid cart hash validation', 'payever-woocommerce-gateway' ) );
+	}
+
+	/**
+	 * @param RetrievePaymentResultEntity $payment
+	 * @param float $expected_total
+	 * @param string $expected_currency
+	 * @param string $message Translated message with the paid (%1$s) and expected (%2$s) amounts.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException If the currency or the total differs.
+	 */
+	private function assert_paid_total( $payment, $expected_total, $expected_currency, $message ) {
+		if ( strtoupper( (string) $payment->getCurrency() ) !== strtoupper( (string) $expected_currency ) ) {
+			throw new \UnexpectedValueException(
+				esc_html(
+					sprintf(
+						/* translators: 1: currency paid, 2: expected currency */
+						__( 'The currency really paid (%1$s) is not equal to the order currency (%2$s).', 'payever-woocommerce-gateway' ),
+						$payment->getCurrency(),
+						$expected_currency
+					)
+				)
+			);
 		}
 
-		$items = WC()->cart->get_cart();
+		$paid_cents     = (int) round( floatval( $payment->getTotal() ) * 100 );
+		$expected_cents = (int) round( floatval( $expected_total ) * 100 );
+		if ( abs( $paid_cents - $expected_cents ) > self::AMOUNT_TOLERANCE_CENTS ) {
+			throw new \UnexpectedValueException(
+				esc_html( sprintf( $message, $payment->getTotal(), round( floatval( $expected_total ), 2 ) ) )
+			);
+		}
+	}
+
+	/**
+	 * @param string $reference
+	 *
+	 * @return bool
+	 */
+	private function is_cart_reference( $reference ) {
+		return null !== Payever_Widget_Purchase_Unit::parse_reference( $reference, Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX );
+	}
+
+	/**
+	 * @param array $items Snapshot items: [ 'product_id' => int, 'quantity' => int ].
+	 *
+	 * @return array
+	 *
+	 * @throws UnexpectedValueException If a product no longer exists.
+	 */
+	private function build_widget_cart( array $items ) {
+		$widget_cart = array();
 		foreach ( $items as $item ) {
-			$product_id    = isset( $item['variation_id'] ) ? $item['variation_id'] : $item['product_id'];
-			$product       = wc_get_product( $product_id );
+			$product = $this->get_wp_wrapper()->wc_get_product( (int) $item['product_id'] );
+			if ( ! is_a( $product, WC_Product::class ) ) {
+				throw new \UnexpectedValueException(
+					esc_html__( 'The product of this payment was not found.', 'payever-woocommerce-gateway' )
+				);
+			}
+
 			$widget_cart[] = array(
 				'product'  => $product,
-				'quantity' => intval( $item['quantity'] ),
+				'quantity' => (int) $item['quantity'],
 			);
 		}
 
 		return $widget_cart;
+	}
+
+	/**
+	 * @param Payever_Widget_Cart_Snapshot $cart_snapshot
+	 *
+	 * @return $this
+	 * @internal
+	 */
+	public function set_cart_snapshot( Payever_Widget_Cart_Snapshot $cart_snapshot ) {
+		$this->cart_snapshot = $cart_snapshot;
+
+		return $this;
+	}
+
+	/**
+	 * @return Payever_Widget_Cart_Snapshot
+	 * @codeCoverageIgnore
+	 */
+	private function get_cart_snapshot() {
+		if ( null === $this->cart_snapshot ) {
+			$this->cart_snapshot = new Payever_Widget_Cart_Snapshot();
+		}
+
+		return $this->cart_snapshot;
 	}
 }

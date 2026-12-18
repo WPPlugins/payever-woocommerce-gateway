@@ -381,11 +381,6 @@ class Payever_Admin_Settings extends WC_Settings_Page {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
 	private function get_default_settings() {
-		$statuses = wc_get_order_statuses();
-		if ( ! $this->get_wp_wrapper()->get_option( self::PAYEVER_OPTION_PREFIX . '_shipped_status' ) ) {
-			$this->get_wp_wrapper()->update_option( self::PAYEVER_OPTION_PREFIX . '_shipped_status', Payever_Helper::DEFAULT_SHIPPED_STATUS );
-		}
-
 		return $this->get_wp_wrapper()->apply_filters(
 			'woocommerce_' . $this->id,
 			array(
@@ -514,15 +509,6 @@ class Payever_Admin_Settings extends WC_Settings_Page {
 					),
 				),
 				array(
-					'title'   => __( 'Shipped status', 'payever-woocommerce-gateway' ),
-					'desc'    => __( 'Choose shipped status', 'payever-woocommerce-gateway' ),
-					'id'      => self::PAYEVER_OPTION_PREFIX . '_shipped_status',
-					'css'     => $this->element_width,
-					'type'    => 'select',
-					'options' => $statuses,
-					'default' => Payever_Helper::DEFAULT_SHIPPED_STATUS,
-				),
-				array(
 					'title'    => __( 'Redirect to payever', 'payever-woocommerce-gateway' ),
 					'desc'     => __( 'Check to get redirected to payever on a new page or leave blank to use an iframe.', 'payever-woocommerce-gateway' ),
 					'desc_tip' => true,
@@ -530,6 +516,19 @@ class Payever_Admin_Settings extends WC_Settings_Page {
 					'css'      => 'width:25em;',
 					'type'     => Payever_Helper::PAYEVER_ALLOW_IFRAME ? 'checkbox' : 'hidden',
 					'default'  => ! Payever_Helper::PAYEVER_ALLOW_IFRAME,
+				),
+				array(
+					'title'    => __( 'Locking mechanism', 'payever-woocommerce-gateway' ),
+					'desc'     => __( 'Choose how payment processing locks are synchronized. Use MySQL when the shop runs behind a load balancer / multiple web server instances, so a lock taken on one instance is honoured by the others.', 'payever-woocommerce-gateway' ),
+					'desc_tip' => true,
+					'id'       => self::PAYEVER_OPTION_PREFIX . '_lock_type',
+					'css'      => $this->element_width,
+					'type'     => 'select',
+					'options'  => array(
+						Payever_Helper::LOCK_TYPE_FILE  => __( 'File lock (local filesystem)', 'payever-woocommerce-gateway' ),
+						Payever_Helper::LOCK_TYPE_MYSQL => __( 'MySQL lock (cluster-safe)', 'payever-woocommerce-gateway' ),
+					),
+					'default'  => Payever_Helper::LOCK_TYPE_FILE,
 				),
 				array(
 					'title'   => __( 'Logging level', 'payever-woocommerce-gateway' ),

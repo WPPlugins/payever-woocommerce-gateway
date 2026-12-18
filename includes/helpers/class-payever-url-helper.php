@@ -106,7 +106,7 @@ class Payever_Url_Helper {
 			self::TYPE_FINISH,
 			array(
 				'reference' => $order_id,
-				'token'     => $this->get_helper()->get_hash( $order_id ),
+				'token'     => $this->get_helper()->get_finish_token( $order_id ),
 			)
 		);
 	}

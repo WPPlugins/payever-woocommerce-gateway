@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit5829d63413d3392e18b5b440ed6ea11d
+class ComposerStaticInit54bed6aca4e781332a4cd7ae1c9cd8af
 {
     public static $prefixLengthsPsr4 = array (
         'P' => 
@@ -332,6 +332,7 @@ class ComposerStaticInit5829d63413d3392e18b5b440ed6ea11d
         'Payever_Logger' => __DIR__ . '/../..' . '/includes/logger/class-payever-logger.php',
         'Payever_Logger_Trait' => __DIR__ . '/../..' . '/includes/logger/trait-payever-logger.php',
         'Payever_Migration' => __DIR__ . '/../..' . '/includes/class-payever-migration.php',
+        'Payever_MySQL_Locker' => __DIR__ . '/../..' . '/includes/locker/class-payever-mysql-locker.php',
         'Payever_Notification_Abstract_Handler' => __DIR__ . '/../..' . '/includes/notification/handlers/class-payever-notification-abstract-handler.php',
         'Payever_Notification_Cancel_Amount_Handler' => __DIR__ . '/../..' . '/includes/notification/handlers/class-payever-notification-cancel-amount-handler.php',
         'Payever_Notification_Entity' => __DIR__ . '/../..' . '/includes/notification/class-payever-notification-entity.php',
@@ -388,6 +389,7 @@ class ComposerStaticInit5829d63413d3392e18b5b440ed6ea11d
         'Payever_WP_Wrapper_Trait' => __DIR__ . '/../..' . '/includes/wrappers/trait-payever-wp-wrapper.php',
         'Payever_Widget' => __DIR__ . '/../..' . '/includes/widget/class-payever-widget.php',
         'Payever_Widget_Cart' => __DIR__ . '/../..' . '/includes/widget/entity/class-payever-cart.php',
+        'Payever_Widget_Cart_Snapshot' => __DIR__ . '/../..' . '/includes/widget/class-payever-widget-cart-snapshot.php',
         'Payever_Widget_Notification_Handler' => __DIR__ . '/../..' . '/includes/widget/class-payever-widget-notification-handler.php',
         'Payever_Widget_Purchase_Unit' => __DIR__ . '/../..' . '/includes/widget/entity/class-payever-purchase-unit.php',
         'Payever_Widget_Quote_Helper' => __DIR__ . '/../..' . '/includes/widget/class-payever-widget-quote-helper.php',
@@ -411,9 +413,9 @@ class ComposerStaticInit5829d63413d3392e18b5b440ed6ea11d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit5829d63413d3392e18b5b440ed6ea11d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit5829d63413d3392e18b5b440ed6ea11d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit5829d63413d3392e18b5b440ed6ea11d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit54bed6aca4e781332a4cd7ae1c9cd8af::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit54bed6aca4e781332a4cd7ae1c9cd8af::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit54bed6aca4e781332a4cd7ae1c9cd8af::$classMap;
 
         }, null, ClassLoader::class);
     }

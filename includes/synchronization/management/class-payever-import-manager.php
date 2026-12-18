@@ -14,7 +14,7 @@ class Payever_Import_Manager {
 
 	/**
 	 * @param string $action
-	 * @param string $ex ternal_id
+	 * @param string $external_id
 	 * @param string $payload
 	 * @return bool
 	 */

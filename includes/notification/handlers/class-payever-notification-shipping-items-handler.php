@@ -81,7 +81,7 @@ class Payever_Notification_Shipping_Items_Handler extends Payever_Notification_A
 		// Update order status
 		$order_status = $this->get_order_helper()->get_order_status( Payever_Helper::PARTIAL_SHIPPED_STATUS );
 		if ( $order->get_total() - $total_captured <= 0.01 ) {
-			$order_status = $this->get_helper()->get_shipping_status();
+			$order_status = $this->get_helper()->get_shipping_status( $order );
 		}
 		$this->get_order_helper()->update_status( $order, $payment->getId(), $payment->getStatus(), $order_status );
 

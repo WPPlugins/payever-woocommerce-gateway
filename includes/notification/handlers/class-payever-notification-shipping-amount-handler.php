@@ -73,7 +73,7 @@ class Payever_Notification_Shipping_Amount_Handler extends Payever_Notification_
 		$status_update = true;
 		$order_status = $this->get_order_helper()->get_order_status( Payever_Helper::PARTIAL_SHIPPED_STATUS );
 		if ( $order->get_total() - $payment->getTotalCapturedAmount() <= 0.01 ) {
-			$order_status = $this->get_helper()->get_shipping_status();
+			$order_status = $this->get_helper()->get_shipping_status( $order );
 			if ( $payment->getStatus() !== STATUS::STATUS_PAID ) {
 				$status_update = false;
 			}

@@ -20,6 +20,11 @@ class Payever_Widget {
 	 */
 	private $widget_settings = array();
 
+	/**
+	 * @var Payever_Widget_Cart_Snapshot|null
+	 */
+	private $cart_snapshot;
+
 	public function __construct() {
 		$this->set_widget_settings( $this->get_helper()->get_payever_widget_settings() );
 		$this->render_wrapper();
@@ -128,7 +133,9 @@ class Payever_Widget {
 	private function render_widget_code( Payever_Widget_Purchase_Unit $purchase_unit, $is_variable_product = null ) {
 		$this->get_wp_wrapper()->wp_enqueue_script(
 			'payever-widget',
-			PAYEVER_PLUGIN_URL . '/assets/js/frontend/payever_widget.js'
+			PAYEVER_PLUGIN_URL . '/assets/js/frontend/payever_widget.js',
+			array(),
+			PAYEVER_PLUGIN_VERSION
 		);
 		$this->get_wp_wrapper()->wp_add_inline_script(
 			'payever-widget',
@@ -184,9 +191,10 @@ class Payever_Widget {
 		}
 
 		$cart_hash   = WC()->cart->get_cart_hash();
-		$reference   = Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX . $cart_hash;
-		$widget_cart = array();
-		$cart_items  = WC()->cart->get_cart();
+		$reference   = Payever_Widget_Purchase_Unit::build_reference( Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX, $cart_hash );
+		$widget_cart    = array();
+		$snapshot_items = array();
+		$cart_items     = WC()->cart->get_cart();
 		foreach ( $cart_items as $cart_item ) {
 			$product       = $cart_item['data'];
 			$product_id    = $cart_item['variation_id'] ?? $cart_item['product_id'];
@@ -208,6 +216,11 @@ class Payever_Widget {
 				intval( $quantity ),
 				strval( $thumbnail_url )
 			);
+
+			$snapshot_items[] = array(
+				'product_id' => ( is_a( $product, WC_Product::class ) ) ? (int) $product->get_id() : 0,
+				'quantity'   => (int) $quantity,
+			);
 		}
 
 		$amount          = (float) WC()->cart->get_total( 'raw' );
@@ -215,6 +228,14 @@ class Payever_Widget {
 		if ( $shipping_option ) {
 			$amount -= floatval( $shipping_option->price() );
 		}
+
+		// The widget's amount and cart travel through editable HTML: keep what we really asked for.
+		$this->get_cart_snapshot()->save(
+			$cart_hash,
+			$amount,
+			$this->get_wp_wrapper()->get_woocommerce_currency(),
+			$snapshot_items
+		);
 
 		$purchase_unit = new Payever_Widget_Purchase_Unit(
 			$amount,
@@ -239,7 +260,7 @@ class Payever_Widget {
 			$this->get_wp_wrapper()->wc_get_price_including_tax( $product ) : 0;
 
 		$product_id    = $product->get_id();
-		$reference     = Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX . $product_id;
+		$reference     = Payever_Widget_Purchase_Unit::build_reference( Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX, $product_id );
 		$thumb         = $this->get_wp_wrapper()->wp_get_attachment_image_src( $product->get_image_id(), 'thumbnail' );
 		$thumbnail_url = $thumb ? array_shift( $thumb ) : wc_placeholder_img_src( 'thumbnail' );
 
@@ -414,5 +435,29 @@ class Payever_Widget {
 	 */
 	public function set_widget_settings( $widget_settings ) {
 		$this->widget_settings = $widget_settings;
+	}
+
+	/**
+	 * @param Payever_Widget_Cart_Snapshot $cart_snapshot
+	 *
+	 * @return $this
+	 * @internal
+	 */
+	public function set_cart_snapshot( Payever_Widget_Cart_Snapshot $cart_snapshot ) {
+		$this->cart_snapshot = $cart_snapshot;
+
+		return $this;
+	}
+
+	/**
+	 * @return Payever_Widget_Cart_Snapshot
+	 * @codeCoverageIgnore
+	 */
+	private function get_cart_snapshot() {
+		if ( null === $this->cart_snapshot ) {
+			$this->cart_snapshot = new Payever_Widget_Cart_Snapshot();
+		}
+
+		return $this->cart_snapshot;
 	}
 }

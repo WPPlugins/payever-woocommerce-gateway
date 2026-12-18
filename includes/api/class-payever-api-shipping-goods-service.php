@@ -405,7 +405,7 @@ class Payever_Api_Shipping_Goods_Service {
 
 		// Update order status
 		if ( $payment->getStatus() === Status::STATUS_PAID ) {
-			$order_status = $this->get_helper()->get_shipping_status();
+			$order_status = $this->get_helper()->get_shipping_status( $order );
 			$this->get_order_helper()->update_status( $order, $payment_id, $payment->getStatus(), $order_status );
 
 			return;

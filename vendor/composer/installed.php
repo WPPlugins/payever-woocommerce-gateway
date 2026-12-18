@@ -5,7 +5,7 @@
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => 'd02f2124b3dc07d462f2021418fec0e9cee6f61c',
+        'reference' => 'bafe22a354ee20e547daed733633445c8251e3e5',
         'name' => 'payever/payever-woocommerce-gateway',
         'dev' => false,
     ),
@@ -34,7 +34,7 @@
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => 'd02f2124b3dc07d462f2021418fec0e9cee6f61c',
+            'reference' => 'bafe22a354ee20e547daed733633445c8251e3e5',
             'dev_requirement' => false,
         ),
         'payever/payments-sdk-php' => array(

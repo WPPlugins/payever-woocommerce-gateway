@@ -98,14 +98,9 @@ class Payever_Finance_Express_Api {
 				throw new InvalidArgumentException( '[QuoteCallback]: Cart error.' );
 			}
 
-			if ( false !== strpos( $reference, Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX ) ) {
+			$product_id = Payever_Widget_Purchase_Unit::parse_reference( $reference, Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX );
+			if ( null !== $product_id ) {
 				$cart->empty_cart( false );
-
-				$product_id = str_replace(
-					Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX,
-					'',
-					$reference
-				);
 
 				// @todo Add variation_id
 				$cart->add_to_cart( $product_id, 1 );
@@ -148,18 +143,26 @@ class Payever_Finance_Express_Api {
 			$payment->toArray()
 		);
 
-		$order = $this->success_handler->handle( $payment );
+		try {
+			$order = $this->success_handler->handle( $payment );
+		} catch ( \UnexpectedValueException $exception ) {
+			// The payment does not match what the widget was rendered for: no order was created.
+			$this->redirect_with_error(
+				$payment->getReference(),
+				__( 'Your payment could not be matched to your order. Please contact the shop.', 'payever-woocommerce-gateway' ),
+				$dont_die
+			);
+
+			return;
+		}
+
 		if ( ! $order ) {
 			$this->get_api_wrapper()->get_locker()->releaseLock( $payment_id );
-			$this->get_wp_wrapper()->wp_redirect(
-				add_query_arg(
-					array(
-						'payever_error' => __( 'The payment was not successful. Please try again or choose another payment option.', 'payever-woocommerce-gateway' ),
-					),
-					$this->get_rejecting_url( $payment->getReference() )
-				)
+			$this->redirect_with_error(
+				$payment->getReference(),
+				__( 'The payment was not successful. Please try again or choose another payment option.', 'payever-woocommerce-gateway' ),
+				$dont_die
 			);
-			$dont_die || die();
 
 			return;
 		}
@@ -236,6 +239,27 @@ class Payever_Finance_Express_Api {
 	}
 
 	/**
+	 * Redirects back to the product or cart page the widget was on, showing the message.
+	 *
+	 * @param string $reference The widget reference of the payment.
+	 * @param string $message
+	 * @param mixed $dont_die
+	 *
+	 * @return void
+	 */
+	private function redirect_with_error( $reference, $message, $dont_die ) {
+		$this->get_wp_wrapper()->wp_redirect(
+			add_query_arg(
+				array(
+					'payever_error' => $message,
+				),
+				$this->get_rejecting_url( $reference )
+			)
+		);
+		$dont_die || die();
+	}
+
+	/**
 	 * Returns rejecting url
 	 *
 	 * @param $reference
@@ -243,13 +267,13 @@ class Payever_Finance_Express_Api {
 	 * @return string
 	 */
 	private function get_rejecting_url( $reference ) {
-		if ( strpos( $reference, Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX ) !== false ) {
+		$product_id = Payever_Widget_Purchase_Unit::parse_reference( $reference, Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX );
+		if ( null !== $product_id ) {
 			/** @var WC_Product $product */
-			$product = $this->get_wp_wrapper()->wc_get_product(
-				str_replace( Payever_Widget_Purchase_Unit::PROD_REFERENCE_PREFIX, '', $reference )
-			);
-
-			return $product->get_permalink();
+			$product = $this->get_wp_wrapper()->wc_get_product( $product_id );
+			if ( is_a( $product, WC_Product::class ) ) {
+				return $product->get_permalink();
+			}
 		}
 
 		return esc_url( $this->get_wp_wrapper()->wc_get_cart_url() );
@@ -266,7 +290,7 @@ class Payever_Finance_Express_Api {
 	private function handle_failure( $payment_id, $message ) {
 		$payment   = $this->get_api_payment_service()->retrieve( $payment_id );
 		$reference = $payment->getReference();
-		if ( strpos( $reference, Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX ) !== false &&
+		if ( null !== Payever_Widget_Purchase_Unit::parse_reference( $reference, Payever_Widget_Purchase_Unit::CART_REFERENCE_PREFIX ) &&
 			WC()->cart->is_empty()
 		) {
 			$items = $payment->getItems();

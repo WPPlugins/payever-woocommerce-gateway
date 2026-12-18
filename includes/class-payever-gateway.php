@@ -342,6 +342,13 @@ class Payever_Gateway extends WC_Payment_Gateway {
 				'description' => $currency_min_max,
 				'default'     => '',
 			),
+			'shipped_status'  => array(
+				'title'   => __( 'Order Status for Shipping Goods Action', 'payever-woocommerce-gateway' ),
+				'desc'    => __( 'When an order for this payment method reaches this status, the remaining amount/items are captured (shipping goods action). Choose "Never" to disable automatic triggering on order status change.', 'payever-woocommerce-gateway' ),
+				'type'    => 'select',
+				'options' => array( Payever_Helper::SHIPPED_STATUS_NEVER => __( 'Never', 'payever-woocommerce-gateway' ) ) + wc_get_order_statuses(),
+				'default' => Payever_Helper::DEFAULT_SHIPPED_STATUS,
+			),
 		);
 
 		if ( array_key_exists( 'is_redirect_method', $this->settings ) && Payever_Helper::PAYEVER_ALLOW_IFRAME ) {

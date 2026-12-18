@@ -19,6 +19,7 @@ class Payever_Widget_Purchase_Unit {
 
 	const CART_REFERENCE_PREFIX = 'cart_';
 	const PROD_REFERENCE_PREFIX = 'prod_';
+	const REFERENCE_SEPARATOR   = '_';
 
 	/**
 	 * The active widgets list.
@@ -157,6 +158,38 @@ class Payever_Widget_Purchase_Unit {
 
 		// Save cart in session get the url
 		$this->quote_callback_url = $this->get_widget_callback_url( $wc_cart );
+	}
+
+	/**
+	 * Builds a widget reference unique to this rendering: <prefix><id>_<timestamp><random>.
+	 *
+	 * @param string $prefix CART_REFERENCE_PREFIX or PROD_REFERENCE_PREFIX.
+	 * @param string|int $identifier The cart hash or the product id.
+	 *
+	 * @return string
+	 */
+	public static function build_reference( $prefix, $identifier ) {
+		return $prefix . $identifier . self::REFERENCE_SEPARATOR . time() . bin2hex( random_bytes( 3 ) );
+	}
+
+	/**
+	 * Returns the cart hash or product id of a widget reference, or null if it does not start with the prefix.
+	 * References without the unique suffix, issued by earlier plugin versions, are accepted too.
+	 *
+	 * @param string $reference
+	 * @param string $prefix CART_REFERENCE_PREFIX or PROD_REFERENCE_PREFIX.
+	 *
+	 * @return string|null
+	 */
+	public static function parse_reference( $reference, $prefix ) {
+		$reference = (string) $reference;
+		if ( 0 !== strpos( $reference, $prefix ) ) {
+			return null;
+		}
+
+		$parts = explode( self::REFERENCE_SEPARATOR, substr( $reference, strlen( $prefix ) ), 2 );
+
+		return '' === $parts[0] ? null : $parts[0];
 	}
 
 	/**

@@ -48,9 +48,8 @@ class Payever_Notification_Handler implements NotificationHandlerInterface {
 			$notification->toArray()
 		);
 
-		$shipped_status = $this->get_helper()->get_shipping_status();
-		$order_id       = (int) $payment->getReference();
-		$order_status   = null;
+		$order_id     = (int) $payment->getReference();
+		$order_status = null;
 
 		try {
 			$order = $this->get_order_helper()->get_order_by_payment_id( $payment_id );
@@ -62,7 +61,8 @@ class Payever_Notification_Handler implements NotificationHandlerInterface {
 				throw new \BadMethodCallException( 'Order not found. Payment ID: ' . $payment_id );
 			}
 
-			$order_id     = $order->get_id();
+			$shipped_status = $this->get_helper()->get_shipping_status( $order );
+			$order_id       = $order->get_id();
 			$order_status = $order->get_status();
 
 			if ( ! $this->validate( $order, $notification, $notificationResult, $payment_status ) ) {

@@ -3,7 +3,7 @@
  * Plugin Name: payever Checkout - Composable Payment Gateway
  * Plugin URI: https://getpayever.com/
  * Description: Extends WooCommerce by Adding the payever Gateway.
- * Version: 4.9.0
+ * Version: 4.10.0
  * Author: payever
  * Author URI: https://getpayever.com/
  * License: GPLv3
@@ -13,7 +13,7 @@
  * Domain Path: /languages/
  *
  * WC requires at least: 5.9.0
- * WC tested up to: 10.7.0
+ * WC tested up to: 11.3.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Required minimums and constants
  */
-define( 'PAYEVER_PLUGIN_VERSION', '4.9.0' );
+define( 'PAYEVER_PLUGIN_VERSION', '4.10.0' );
 define( 'PAYEVER_PLUGIN_MIN_PHP_VER', '7.4.0' );
 define( 'PAYEVER_PLUGIN_MIN_WC_VER', '5.9.0' );
 define( 'PAYEVER_PLUGIN_FILE', __FILE__ );

@@ -22,6 +22,7 @@ class Payever_Migration {
 		'3.2.0'  => 'update_3_2_0_action',
 		'3.3.0'  => 'update_3_3_0_customer_company',
 		'4.6.0'  => 'update_4_6_0_set_submit_method',
+		'4.9.0'  => 'update_4_9_0_migrate_shipped_status_per_gateway',
 	);
 
 	/** @var wpdb */
@@ -238,6 +239,38 @@ class Payever_Migration {
 				update_option( 'woocommerce_' . $code . '_settings', $settings );
 			}
 		}
+	}
+
+	/**
+	 * The "Order Status for Shipping Goods Action" setting (formerly "Shipped status") moved from
+	 * a single plugin-wide option to a per-payment-method gateway setting. Carry the previously
+	 * configured global value over to each active payment method's own settings, then remove the
+	 * now-unused global option.
+	 *
+	 * @return void
+	 */
+	public static function update_4_9_0_migrate_shipped_status_per_gateway() {
+		$global_status = get_option( 'payever_shipped_status' );
+		if ( $global_status ) {
+			$payments = get_option( Payever_Helper::PAYEVER_ACTIVE_PAYMENTS );
+			foreach ( array_keys( (array) $payments ) as $code ) {
+				// Load the payment method settings
+				$settings = get_option( 'woocommerce_' . $code . '_settings' );
+				if ( ! is_array( $settings ) ) {
+					continue;
+				}
+
+				// Skip if it's already migrated
+				if ( isset( $settings['shipped_status'] ) ) {
+					continue;
+				}
+
+				$settings['shipped_status'] = $global_status;
+				update_option( 'woocommerce_' . $code . '_settings', $settings );
+			}
+		}
+
+		delete_option( 'payever_shipped_status' );
 	}
 
 	/**

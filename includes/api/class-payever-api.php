@@ -39,7 +39,7 @@ class Payever_Api {
 	/** @var Payever_Api_TokenList */
 	private $token_list;
 
-	/** @var FileLock */
+	/** @var LockInterface */
 	private $locker;
 
 	/** @var LoggerInterface */
@@ -296,6 +296,12 @@ class Payever_Api {
 	}
 
 	private function prepare_locker() {
+		$lock_type = $this->get_wp_wrapper()->get_option( Payever_Helper::PAYEVER_LOCK_TYPE, Payever_Helper::LOCK_TYPE_FILE );
+
+		if ( Payever_Helper::LOCK_TYPE_MYSQL === $lock_type ) {
+			return new Payever_MySQL_Locker();
+		}
+
 		$basedir     = wp_upload_dir()['basedir'];
 		$payever_dir = $basedir . '/payever';
 

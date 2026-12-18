@@ -272,7 +272,7 @@ class Payever_Callback_Handler {
 		$token    = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- payever redirect/notification; validated by order hash token or fetched from the payever API.
 
 		$this->logger->info( 'Handling callback type: finish. Reference: ' . $order_id );
-		if ( $this->get_helper()->get_hash( $order_id ) !== $token ) {
+		if ( ! hash_equals( $this->get_helper()->get_finish_token( $order_id ), $token ) ) {
 			$this->logger->debug( 'Token is invalid' );
 			return;
 		}

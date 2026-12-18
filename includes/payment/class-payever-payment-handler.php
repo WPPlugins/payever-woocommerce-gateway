@@ -149,7 +149,7 @@ class Payever_Payment_Handler {
 		$order_status = null;
 
 		if ( $this->get_api_payment_service()->is_paid( $payment_result ) ) {
-			$order_status = $this->get_helper()->get_shipping_status();
+			$order_status = $this->get_helper()->get_shipping_status( $order );
 		}
 
 		// Update order status
